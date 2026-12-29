@@ -32,6 +32,7 @@ def build():
             .replace("RETRIEVAL LAB", "INTERACTIVE DEMO")
         )
         (out / "index.html").write_text(html)
+        series = []
         for method in ("BM25", "TF-IDF", "Auto"):
             for width in range(1, 9):
                 key = f"{method}-{width}"
@@ -46,10 +47,21 @@ def build():
                 if state["events"][-1]["name"] != "Published":
                     raise RuntimeError(state["events"])
                 (out / f"{key}.zip").write_bytes(lab.bundle(key).body)
+                if method != "Auto":
+                    series.append(
+                        dict(
+                            width=width,
+                            method=method,
+                            mrr=state["result"]["candidate"],
+                            baseline=state["result"]["baseline"],
+                        )
+                    )
                 del state["code"]
                 for paper in state["data"]["papers"]:
                     del paper["terms"]
                 (out / f"{key}.json").write_text(json.dumps(state))
+
+        (out / "series.json").write_text(json.dumps(series))
 
 
 if __name__ == "__main__":

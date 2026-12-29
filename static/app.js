@@ -205,6 +205,7 @@ if (document.documentElement.dataset.demo) {
     "p",
     "Precomputed on 40 arXiv papers. Download any study to replay it locally.",
   ).style.color = "#ccdfdb";
+  const series = api("./series.json");
   async function demo() {
     const id = $("method").value + "-" + $("width").value;
     active = id;
@@ -222,6 +223,36 @@ if (document.documentElement.dataset.demo) {
       " · UP TO " +
       s.plan.width +
       " TERMS";
+    const points = await series;
+    $("compare").hidden = s.plan.method === "Auto";
+    const chart = $("series");
+    chart.replaceChildren();
+    function inspect(width) {
+      const values = points.filter((x) => x.width === width);
+      $("readout").textContent =
+        width +
+        (width === 1 ? " term" : " terms") +
+        "  ·  Overlap " +
+        values[0].baseline.toFixed(3) +
+        "  ·  BM25 " +
+        values[0].mrr.toFixed(3) +
+        "  ·  TF-IDF " +
+        values[1].mrr.toFixed(3);
+      for (const btn of chart.children)
+        btn.setAttribute("aria-pressed", String(+btn.value === width));
+    }
+    for (let width = 1; width <= 8; width++) {
+      const values = points.filter((x) => x.width === width);
+      const btn = add(chart, "button", "");
+      btn.value = width;
+      btn.setAttribute("aria-label", "Inspect " + width + " terms");
+      const bars = add(btn, "span", "");
+      for (const score of [values[0].baseline, values[0].mrr, values[1].mrr])
+        add(bars, "i", "").style.height = score * 100 + "%";
+      add(btn, "b", width);
+      btn.onclick = () => inspect(width);
+    }
+    inspect(s.plan.width);
     $("download").href = "./" + id + ".zip";
     $("run").disabled = false;
   }

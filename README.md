@@ -8,9 +8,13 @@ every regression, then replay the exported study with Python alone.
 
 ![Aether dashboard](dashboard.png)
 
+## Try your own search
+
+[Search the 40-paper corpus](https://ved9619.github.io/aether/#search) in the browser. Type “query expansion”, compare the three ranks beside each paper, then filter for papers containing both terms. Rankings use abstract term frequencies. Queries stay on your device. CI compares 1,280 reciprocal rank values from the JavaScript scorer with the Python engine.
+
 ## Explore the results
 
-The public demo contains 24 precomputed studies. Pick a ranker and a query length from one to eight terms, select **View study**, then click a bar to inspect the corresponding paper. Every download includes the exact input vectors, scoring code, report, trace and checksums.
+The interactive chart compares token overlap, BM25 and TF-IDF at eight query lengths. Auto mode uses a different query set and is excluded from this chart. The public demo contains 24 precomputed studies. Pick a ranker and a query length from one to eight terms, select **View study**, then click a bar to inspect the corresponding paper. Every download includes the exact input vectors, scoring code, report, trace and checksums.
 
 | Three-term experiment | Queries scored | Overlap MRR | Candidate MRR | Paired 95% interval for the difference |
 | --- | ---: | ---: | ---: | ---: |

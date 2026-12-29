@@ -61,6 +61,13 @@
       <div id="results" hidden>
         <section hidden id="selection"></section>
         <div id="metrics"></div>
+        <section id="compare" hidden>
+        <div class="row"><h2>How much context helps?</h2><small>40 QUERIES</small></div>
+        <p>Compare mean reciprocal rank across query lengths. A first-place match scores 1, second place scores ½. Higher is better.</p>
+        <div id="legend"><span>Overlap</span><span>BM25</span><span>TF-IDF</span></div><div id="series"></div>
+        <p id="readout" aria-live="polite"></p>
+        <small>SELECT A COLUMN TO INSPECT SCORES</small>
+        </section>
         <section>
           <div class="row">
             <h2>Rank changes</h2>
@@ -100,7 +107,7 @@
     <section>
       <div class="row"><input type="text" id="query" aria-label="Search abstract terms" maxlength="120" value="neural retrieval" placeholder="Search abstract terms"><select id="sort" aria-label="Sort results by"><option>BM25</option><option>TF-IDF</option><option>Overlap</option></select></div>
       <div id="examples"><button>language models</button><button>image retrieval</button><button>query expansion</button></div>
-      <details><summary>How do I read the ranks?</summary><p>Each column shows rank above raw score. Equal scores share a rank. Compare ranks across columns, since the score scales differ. The counts below each title show how often your words appeared in the abstract.</p><p>Overlap counts distinct matching words. BM25 rewards uncommon words and limits the benefit of repetition. TF-IDF compares weighted word vectors using cosine similarity.</p></details>
+      <label><input type="checkbox" id="allTerms"> Only show papers matching every search term</label><details><summary>How do I read the ranks?</summary><p>Each column shows rank above raw score. Equal scores share a rank. Filtering keeps the original ranks across all 40 papers. Compare ranks across columns, since the score scales differ. The counts below each title show how often your words appeared in the abstract.</p><p>Overlap counts distinct matching words. BM25 rewards uncommon words and limits the benefit of repetition. TF-IDF compares weighted word vectors using cosine similarity.</p></details>
     </section>
     <h2 id="summary" aria-live="polite">Loading papers…</h2>
     <section id="hits"></section>
