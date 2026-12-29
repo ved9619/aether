@@ -6,6 +6,14 @@ Find papers, organize the evidence and write a cited draft in your browser. No a
 
 ![Aether discovery screen](preview.png)
 
+## [Check an essay against sources](https://ved9619.github.io/aether/essay.html)
+
+Choose **Try an example**, then **Check essay**. Or paste your own essay and evidence, select a project, or open **Check my essay** from Writing. Citation numbers refer to the displayed source order. Verify the order when copying from another editor. Click a sentence to read its closest excerpts and export a plain text report.
+
+The checker segments English sentences and retrieves up to three passages by word overlap. It handles numeric citations such as [1] and simple parenthetical author-year references. Unrecognized formats may search the whole selection. An exact match means the wording appears in the source. For other close matches a browser worker compares the top two passages with the sentence using [MobileBERT MNLI](https://huggingface.co/Xenova/mobilebert-uncased-mnli). The leading passage drives the verdict. Numerical differences and negation trigger review. Text matching can miss paraphrases, and the model can misread quantities, causal claims and context. Always verify the original.
+
+Aether processes essay text locally. First use fetches model files from Hugging Face (about 99 MB for WebGPU or 27 MB for CPU) and a runtime of about 21 MB. If WebGPU fails it tries WebAssembly on the CPU. **Passages only** skips AI downloads. For a live inference smoke test on a machine with Chrome and Playwright, run `python tests/inference.py public`. The normal CI browser tests exercise draft import, source excerpts and report export without needing model downloads.
+
 ## [Check a reference](https://ved9619.github.io/aether/check.html)
 
 Paste one DOI, paper title or reference. When you press Check reference, Aether sends the DOI alone when detected, otherwise the entered text, to Crossref and Semantic Scholar. The checker compares the returned metadata locally. Green means an indexed record matched, amber means review the details or retry an incomplete lookup, and red means neither index returned a close match. Coverage varies. This tool cannot establish whether a claim follows from a paper.

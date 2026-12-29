@@ -62,6 +62,11 @@ $("reviewForm").onreset = () => {
   setTimeout(select);
 };
 $("demo").onclick = () => {
+  if (
+    ($("essay").value || $("evidence").value) &&
+    !confirm("Replace your pasted text with the sample?")
+  )
+    return;
   reset();
   $("collection").value = "";
   select();
@@ -155,6 +160,7 @@ $("reviewForm").onsubmit = (e) => {
   const essay = $("essay").value.trim(),
     mode = $("mode").value;
   const checks = $("sourceList").querySelectorAll("input");
+  status("Preparing your sources…");
   sources = selected()
     ? selected().sources.map((s, i) => ({
         title: s.title,
@@ -198,7 +204,12 @@ $("reviewForm").onsubmit = (e) => {
           wasm: "Local AI · CPU",
           text: "Passages only · no model needed",
         }[data.used];
-        status(engine + " · " + results.length + " sentences checked");
+        status(
+          engine +
+            " · " +
+            results.length +
+            (results.length === 1 ? " sentence checked" : " sentences checked"),
+        );
         $("status").scrollIntoView({ block: "nearest" });
       }
     };

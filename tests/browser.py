@@ -122,6 +122,7 @@ with sync_playwright() as pw:
         "document.querySelector('#essay').value.includes('My literature review.')"
     )
     assert "[1]" in p.input_value("#essay")
+    p.once("dialog", lambda dialog: dialog.accept())
     p.click("#demo")
     p.select_option("#mode", "text")
     p.click("#start")
@@ -137,3 +138,13 @@ with sync_playwright() as pw:
     assert not p.is_visible("#report")
     assert not errors, errors
     print("PASS")
+    # A blocked model host must leave usable excerpts and a clear status.
+    p.route("https://huggingface.co/**", lambda route: route.abort())
+    p.fill("#essay", "The solar panels produced more power during summer.")
+    p.select_option("#mode", "wasm")
+    p.click("#start")
+    p.wait_for_function(
+        "document.querySelector('#status').textContent.includes('AI unavailable')"
+    )
+    assert p.locator("#results blockquote").count() > 0
+    print("Model outage fallback passed")

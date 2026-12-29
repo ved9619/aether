@@ -73,7 +73,7 @@ async function run({ essay, sources, mode }) {
               pending.length,
           );
           for (const h of claim.hits.slice(0, 2)) await score(active, claim, h);
-          if (count % 5 === 0) send();
+          if (count % Math.max(5, Math.ceil(pending.length / 10)) === 0) send();
         }
         send();
         break;
