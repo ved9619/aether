@@ -33,7 +33,7 @@ for path in Path("workspace").iterdir():
 
 
 def home_checker(html):
-    # Reuse the standalone checker's controls and evidence report on Discover.
+    # Reuse the standalone checker's controls and evidence report on the homepage.
     template = Path("workspace/essay.html").read_text()
 
     def fragment(name):
@@ -59,9 +59,9 @@ def home_checker(html):
 
 
 for destination in ("discover.html", "library.html"):
-    shutil.copy(out/"index.html",out/destination)
-shutil.copy(out/"projects.html",out/"ask.html")
-(out/"index.html").write_text(Path("workspace/home.page").read_text())
+    shutil.copy(out / "index.html", out / destination)
+shutil.copy(out / "projects.html", out / "ask.html")
+(out / "index.html").write_text(Path("workspace/home.page").read_text())
 
 for name in [
     "index.html",
@@ -81,9 +81,11 @@ for name in [
     if name == "index.html":
         s = home_checker(s)
     if name == "library.html":
-        s = s.replace("Discover papers · Aether","My library · Aether")
+        s = s.replace("Discover papers · Aether", "My library · Aether")
     if name == "ask.html":
-        s = s.replace("PROJECTS</small", "ASK AI</small").replace("Projects · Aether","Ask AI · Aether")
+        s = s.replace("PROJECTS</small", "ASK AI</small").replace(
+            "Projects · Aether", "Ask AI · Aether"
+        )
     if "<header>" in s:
         s = s[: s.index("<header>")] + s[s.index("</header>") + 9 :]
     s = s.replace(

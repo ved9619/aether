@@ -41,8 +41,8 @@ if (quick) {
 }
 function preview() {
   if (quick) {
-    const words=$("essay").value.match(/\S+/g)?.length||0
-    $("wordCount").textContent=words+(words===1?" word":" words")
+    const words = $("essay").value.match(/\S+/g)?.length || 0;
+    $("wordCount").textContent = words + (words === 1 ? " word" : " words");
     const empty = !$("essay").value.trim();
     $("clearEssay").hidden = empty;
     $("preview").hidden = empty;

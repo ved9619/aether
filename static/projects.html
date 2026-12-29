@@ -18,15 +18,21 @@
     <main>
       <div id="bar">
         <div>
-          <small>PROJECTS</small
+          <small class="eyebrow">PROJECTS</small
           ><select id="projects" aria-label="Switch project"></select>
         </div>
         <div class="row">
-          <a id="switchDesk" href="./ask.html">Ask AI →</a><button id="new">+ New project</button
-          ><button id="review">Review sources</button
-          ><button id="rename">Rename</button
-          ><button id="export">Export notes</button
-          ><button id="bib">BibTeX</button>
+          <a id="switchDesk" href="./ask.html">Ask AI →</a
+          ><button id="new">+ New project</button
+          ><button id="review">Review sources</button>
+          <details id="projectTools">
+            <summary>More</summary>
+            <div>
+              <button id="rename">Rename project</button
+              ><button id="export">Export notes</button
+              ><button id="bib">Export BibTeX</button>
+            </div>
+          </details>
         </div>
       </div>
       <p id="state" role="status">Opening local library…</p>

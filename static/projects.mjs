@@ -2,13 +2,22 @@ import { save, store, create, insert } from "./store.mjs";
 import { paperLink, bibtex } from "./library.mjs";
 import { retrieve, citation, markdown } from "./evidence.mjs";
 const $ = (id) => document.getElementById(id);
-const askMode = location.pathname.endsWith("/ask.html") || new URLSearchParams(location.search).has("ask");
+const askMode =
+  location.pathname.endsWith("/ask.html") ||
+  new URLSearchParams(location.search).has("ask");
 document.body.classList.toggle("askMode", askMode);
 let project,
   current,
   page = 0,
   worker,
   objectURL;
+document.addEventListener("click", (e) => {
+  if (e.target.closest("#projectTools summary")) return;
+  $("projectTools").open = false;
+});
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") $("projectTools").open = false;
+});
 function state(t) {
   $("state").textContent = t;
 }
@@ -82,7 +91,10 @@ function sources() {
       persist();
       sources();
     };
-    const btn = button(row, s.title, () => show(s));
+    const btn = button(row, s.title, () => {
+      show(s);
+      $("reader").scrollIntoView({ block: "nearest" });
+    });
     btn.setAttribute("aria-current", current === s);
     el(
       btn,
@@ -147,7 +159,7 @@ async function show(s, n = 0, quote = "") {
   $("original").hidden = !!s.file;
   $("original").href = paperLink(s);
   readPage(n, quote);
-  if (innerWidth < 690 && (!askMode || quote)) $("reader").scrollIntoView();
+  if (quote) $("reader").scrollIntoView({ block: "nearest" });
   if (s.file) {
     const file = await store("get", s.fileKey || s.id, null, "files");
     if (current !== s || !file) return;
@@ -259,14 +271,15 @@ async function open(id) {
     ...projects.map((p) => new Option(p.name, p.id)),
   );
   $("projects").value = project.id;
-  $("switchDesk").href=(askMode?"./projects.html#":"./ask.html#")+project.id;
-  $("switchDesk").textContent=askMode?"Open project →":"Ask AI →";
+  $("switchDesk").href =
+    (askMode ? "./projects.html#" : "./ask.html#") + project.id;
+  $("switchDesk").textContent = askMode ? "Open project →" : "Ask AI →";
   $("notes").value = project.notes;
   $("statusFilter").selectedIndex = 0;
   $("search").value = "";
   answers();
   show(project.sources[0]);
-  if (askMode) $("question").focus();
+  if (askMode && innerWidth > 980) $("question").focus({ preventScroll: true });
   state("Local workspace · " + project.sources.length + " sources");
 }
 async function ingest(file, target) {
@@ -469,7 +482,7 @@ $("remove").onclick = async () => {
     (h) => !h.hits.some((hit) => hit.id === old.id),
   );
   show(project.sources[0]);
-  if (askMode) $("question").focus();
+  if (askMode && innerWidth > 980) $("question").focus({ preventScroll: true });
   answers();
   await persist();
   if (old.file) await store("delete", old.fileKey || old.id, null, "files");

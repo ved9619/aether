@@ -506,14 +506,20 @@ function paint() {
   const sort = $("sort").selectedIndex;
   if (sort) visible.sort((a, b) => (a.year - b.year) * (sort === 1 ? -1 : 1));
   for (const p of visible) card(p);
-  if (!visible.length)
+  if (view === "saved") {
+    $("folder").hidden = $("toProject").hidden = !pool.length;
+    $("libraryIntro").classList.toggle("empty", !pool.length);
+    $("heading").textContent = pool.length ? "Your reading list" : "";
+    $("message").hidden = !pool.length;
+  } else $("message").hidden = false;
+  if (!visible.length && (view !== "saved" || pool.length))
     add(
       $("paperResults"),
       "p",
       filter
         ? "No matches. Try another filter."
         : view === "saved"
-          ? "Save a paper from a search or a reading guide to start your library."
+          ? "No papers in this collection match these filters."
           : "No papers found. Try fewer keywords.",
     );
   $("tools").hidden = $("localFilters").hidden = !pool.length;
@@ -658,11 +664,17 @@ async function route() {
   controller = new AbortController();
   const { signal } = controller;
   const params = new URLSearchParams(location.hash.slice(1));
-  const libraryPage=location.pathname.endsWith("/library.html")
-  if(libraryPage&&location.hash&&!params.has("saved")){location.replace("./discover.html"+location.hash);return}
-  if(!libraryPage&&params.has("saved")){location.replace("./library.html");return}
-  $("finder").hidden=$("advanced").hidden=libraryPage
-  $("libraryIntro").hidden=!libraryPage
+  const libraryPage = location.pathname.endsWith("/library.html");
+  if (libraryPage && location.hash && !params.has("saved")) {
+    location.replace("./discover.html" + location.hash);
+    return;
+  }
+  if (!libraryPage && params.has("saved")) {
+    location.replace("./library.html");
+    return;
+  }
+  $("finder").hidden = $("advanced").hidden = libraryPage;
+  $("libraryIntro").hidden = !libraryPage;
   view = libraryPage
     ? "saved"
     : params.has("list")

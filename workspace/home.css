@@ -26,13 +26,6 @@ body #intro {
 #quickCheck form:focus-within {
   border-color: var(--accent);
 }
-.hiddenLabel {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-}
 #quickCheck #essay {
   border: 0;
   padding: 3px 2px;
@@ -97,25 +90,6 @@ body #intro {
 #quickCheck #status:not(:empty) {
   margin: 22px 0;
 }
-#intro .searchHeading {
-  display: flex;
-  align-items: center;
-  gap: 18px;
-  margin: 28px auto 0;
-  max-width: 740px;
-  font-size: 17px;
-  color: var(--muted);
-  letter-spacing: -0.02em;
-}
-.searchHeading:before,
-.searchHeading:after {
-  content: "";
-  flex: 1;
-  border-top: 1px solid var(--line);
-}
-#intro:not([hidden]) + #finder {
-  margin-top: 15px;
-}
 @media (max-width: 600px) {
   body #intro {
     padding-top: 20px;
@@ -156,32 +130,118 @@ body #intro {
     font-size: 12px;
   }
 }
-body #landing{width:min(840px,90%)}
-#landing #intro>p{margin:0;max-width:620px;text-wrap:pretty}
-#landing #quickCheck{max-width:none;padding:0;margin:30px 0 0}
-#landing #reviewForm{padding:24px 26px 18px;border-radius:22px}
-#landing #reviewForm:focus-within{border-color:var(--accent)}
-.editorHead,.legend{display:flex;align-items:center;gap:15px}
-.editorHead{justify-content:space-between;margin-bottom:14px}
-.editorHead label{font-size:16px;color:var(--ink)}
-#wordCount{font-size:13px;font-variant-numeric:tabular-nums;color:var(--muted)}
-#landing #essay{height:clamp(185px,29vh,345px);font-size:17px;line-height:1.6}
-#landing #essay::placeholder{color:var(--muted);opacity:.77}
-#quickCheck .quickBar{padding:16px 0 0;border-top:1px solid var(--line)}
-#landing #autoDemo{background:var(--tint);color:var(--accent);border:1px solid transparent}
-#landing #start{border-radius:11px;padding:14px 24px;font-weight:650}
-#lookupHint{border:none}
-#lookupHint .fine{color:var(--muted)}
-.legend{font-size:13px;color:var(--muted);gap:22px;flex-wrap:wrap;margin:20px 2px}
-.legend span{display:flex;gap:8px;align-items:center}
-.legend span:before{content:"";width:9px;height:9px;border-radius:50%;background:#31946c}
-.legend span:nth-child(2):before{background:#d19226}
-.legend span:last-child:before{background:#d06555}
-#quickCheck:has(#report:not([hidden])) .legend{display:none}
-@media(max-width:600px){
- #landing #reviewForm{padding:17px 15px}
- #landing #quickCheck{margin:22px auto}
- #landing #essay{font-size:16px;height:clamp(145px,23vh,215px)}
- #landing .legend{gap:9px 15px;font-size:12px}
- #landing #start{padding:13px}
+body #landing {
+  width: min(840px, 90%);
+}
+#landing #intro > p {
+  margin: 0;
+  max-width: 620px;
+  text-wrap: pretty;
+}
+#landing #quickCheck {
+  max-width: none;
+  padding: 0;
+  margin: 30px 0 0;
+}
+#landing #reviewForm {
+  padding: 24px 26px 18px;
+  border-radius: 22px;
+}
+#landing #reviewForm:focus-within {
+  border-color: var(--accent);
+}
+.editorHead,
+.legend {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+.editorHead {
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+.editorHead label {
+  font-size: 16px;
+  color: var(--ink);
+}
+#wordCount {
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+#landing #essay {
+  height: clamp(185px, 29vh, 345px);
+  font-size: 17px;
+  line-height: 1.6;
+}
+#landing #essay::placeholder {
+  color: var(--muted);
+  opacity: 0.77;
+}
+#quickCheck .quickBar {
+  padding: 16px 0 0;
+  border-top: 1px solid var(--line);
+}
+#landing #autoDemo {
+  background: var(--tint);
+  color: var(--accent);
+  border: 1px solid transparent;
+}
+#landing #start {
+  border-radius: 11px;
+  padding: 14px 24px;
+  font-weight: 650;
+}
+#lookupHint {
+  border: none;
+}
+#lookupHint .fine {
+  color: var(--muted);
+}
+.legend {
+  font-size: 13px;
+  color: var(--muted);
+  gap: 22px;
+  flex-wrap: wrap;
+  margin: 20px 2px;
+}
+.legend span {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.legend span:before {
+  content: "";
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #31946c;
+}
+.legend span:nth-child(2):before {
+  background: #d19226;
+}
+.legend span:last-child:before {
+  background: #d06555;
+}
+#quickCheck:has(#report:not([hidden])) .legend {
+  display: none;
+}
+@media (max-width: 600px) {
+  #landing #reviewForm {
+    padding: 17px 15px;
+  }
+  #landing #quickCheck {
+    margin: 22px auto;
+  }
+  #landing #essay {
+    font-size: 16px;
+    height: clamp(145px, 23vh, 215px);
+  }
+  #landing .legend {
+    gap: 9px 15px;
+    font-size: 12px;
+  }
+  #landing #start {
+    padding: 13px;
+  }
 }

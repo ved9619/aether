@@ -1,6 +1,6 @@
 # Aether · Research workspace
 
-[Open Aether](https://ved9619.github.io/aether/) · [Try a reading guide](https://ved9619.github.io/aether/#guide=0) · [Automated checks](https://github.com/ved9619/aether/actions/workflows/test.yml)
+[Open Aether](https://ved9619.github.io/aether/) · [Try a reading guide](https://ved9619.github.io/aether/discover.html#guide=0) · [Automated checks](https://github.com/ved9619/aether/actions/workflows/test.yml)
 
 Find papers, organize the evidence and write a cited draft in your browser. No account, API key or software installation required.
 
@@ -21,6 +21,10 @@ Aether processes essay text locally. First use fetches model files from Hugging 
 ## [Check a reference](https://ved9619.github.io/aether/check.html)
 
 Paste one DOI, paper title or reference. When you press Check reference, Aether sends the DOI alone when detected, otherwise the entered text, to Crossref and Semantic Scholar. The checker compares the returned metadata locally. Green means an indexed record matched, amber means review the details or retry an incomplete lookup, and red means neither index returned a close match. Coverage varies. This tool cannot establish whether a claim follows from a paper.
+
+## Workspace pages
+
+Use the sidebar or open **Menu** on smaller screens. [Discover](https://ved9619.github.io/aether/discover.html) handles paper search and [My Library](https://ved9619.github.io/aether/library.html) holds saved references. [Projects](https://ved9619.github.io/aether/projects.html), [Ask AI](https://ved9619.github.io/aether/ask.html) and [Writing](https://ved9619.github.io/aether/write.html) share the selected project. The essay and reference checkers each have their own page.
 
 ## Try a literature review
 
