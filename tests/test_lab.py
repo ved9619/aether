@@ -78,3 +78,19 @@ class Lab(unittest.TestCase):
         self.assertEqual(result["development"], other["development"])
         self.assertEqual(result["method"], other["method"])
         self.assertEqual(other["delta"], 0)
+
+    def test_question_evidence(self):
+        from sources import evidence, keywords
+
+        question = "How does graph search affect graph retrieval?"
+        self.assertEqual(keywords(question), ["graph", "search", "retrieval"])
+        entry = "<entry><id>https://arxiv.org/abs/2501.0000{}v1</id><title>Graph search</title><summary>Prior findings vary widely across many diverse experimental settings. Graph search improves retrieval.</summary></entry>"
+        papers = parse(
+            "<feed>" + "".join(entry.format(i) for i in range(5)) + "</feed>"
+        )
+        hits = evidence(papers, question)
+        self.assertEqual(len(hits), 3)
+        for hit in hits:
+            self.assertEqual(hit["excerpt"], "Graph search improves retrieval.")
+            self.assertIn(hit["id"], {p["id"] for p in papers})
+        self.assertNotIn("abstract", papers[0])

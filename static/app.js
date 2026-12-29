@@ -64,6 +64,20 @@ function display(s){
  })
  $('filter').oninput=list
  list()
+ const evidence=$('abstracts')
+ evidence.replaceChildren()
+ evidence.hidden=!s.excerpts?.length
+ if(s.excerpts?.length){
+  add(evidence,'h2','Abstract excerpts')
+  add(evidence,'p','Sentences matched by keyword coverage. Open each paper to check context.')
+  for(const item of s.excerpts){
+   const link=add(evidence,'a',item.id+' ↗')
+   link.href='https://arxiv.org/abs/'+item.id
+   link.target='_blank'
+   add(evidence,'p','“'+item.excerpt+'”')
+  }
+  if(s.brief)add(evidence,'p',s.brief)
+ }
  const lead=$('lead')
  lead.hidden=!s.lead
  lead.replaceChildren()

@@ -8,7 +8,7 @@
 <form>
 <h2>New experiment</h2>
 <label>Corpus<select id="source"><option>arXiv · Frozen demo</option><option>arXiv · Live search</option></select></label>
-<label hidden id="topicBox">Topic keywords<input id="topic" maxlength="120" placeholder="graph neural networks"></label>
+<label hidden id="topicBox">Question or keywords<input id="topic" maxlength="120" placeholder="graph neural networks"></label>
 <label>Candidate ranker<select id="method"><option>BM25</option><option>TF-IDF</option><option value="Auto">Auto · held-out test</option></select></label>
 <label>Query length <output id="count">3 terms</output><input type="range" id="width" min="1" max="8" value="3"></label>
 <label><input type="checkbox" id="ai"> Local AI review · Ollama</label>
@@ -26,7 +26,7 @@
 <p>Change in reciprocal rank per query, sorted from largest loss to largest gain.</p>
 <div id="chart"></div><div class="row"><small>● REGRESSION</small><small>GAIN ●</small></div>
 <p id="review"></p></section>
-<section id="lead" hidden></section><section><div class="row"><h2>Evidence</h2><input id="filter" type="search" placeholder="Filter papers" aria-label="Filter papers"></div><div id="papers"></div></section>
+<section id="abstracts" hidden></section><section id="lead" hidden></section><section><div class="row"><h2>Evidence</h2><input id="filter" type="search" placeholder="Filter papers" aria-label="Filter papers"></div><div id="papers"></div></section>
 </div>
 </article>
 </main><script src="/static/app.js"></script></html>

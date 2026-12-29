@@ -59,7 +59,7 @@ def parse(raw):
     papers = {}
     for e in ET.fromstring(raw).findall("{*}entry"):
 
-        def field(k):
+        def field(k, e=e):
             return " ".join((e.findtext("{*}" + k) or "").split())
 
         key = field("id").split("/abs/")[-1]
@@ -72,6 +72,7 @@ def parse(raw):
                 title=field("title"),
                 year=field("published")[:4],
                 terms=dict(counts),
+                abstract=field("summary"),
             )
     if len(papers) < 5:
         raise ValueError("Fewer than five usable papers. Try a broader topic.")
@@ -81,7 +82,7 @@ def parse(raw):
 def search(topic):
     if not topic:
         return json.loads(Path(__file__).with_name("demo.json").read_text())
-    q = " AND ".join("all:" + w for w in words(topic)[:5])
+    q = " AND ".join("all:" + w for w in keywords(topic))
     if not q:
         raise ValueError("Enter search keywords.")
     url = (
@@ -90,3 +91,27 @@ def search(topic):
         + "&max_results=40"
     )
     return parse(httpx.get(url, timeout=20).raise_for_status().content)
+
+
+def keywords(topic):
+    filler = set(
+        "could would should between affect impact influence improve compare explain why when where about role effect effects".split()
+    )
+    return list(dict.fromkeys(t for t in words(topic) if t not in filler))[:5]
+
+
+def evidence(papers, topic):
+    """Select verbatim excerpts with maximal unique query coverage, one per source."""
+    terms = set(keywords(topic))
+    hits = []
+    for paper in papers:
+        abstract = paper.pop("abstract", "")
+        sentences = re.split(r"(?<=[.!?]) +", abstract)
+
+        def score(sentence):
+            return len(terms.intersection(words(sentence)))
+
+        best = max(sentences, key=score)
+        if score(best):
+            hits.append({"id": paper["id"], "excerpt": best, "coverage": score(best)})
+    return sorted(hits, key=lambda hit: -hit["coverage"])[:3]
