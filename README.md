@@ -88,4 +88,4 @@ python -m pip install playwright
 python smoke.py
 ```
 
-The browser check writes dashboard.png and creates a local demo run. GitHub Actions tests the API, checks JavaScript syntax and replays all 24 bundles before deploying to GitHub Pages. Model tests simulate Ollama responses.
+The browser check writes dashboard.png and uses a temporary database. GitHub Actions tests the API, checks JavaScript syntax and replays all 24 bundles before deploying to GitHub Pages. Model tests simulate Ollama responses.
