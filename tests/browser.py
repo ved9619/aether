@@ -264,3 +264,40 @@ with sync_playwright() as pw:
     assert "Abstract only" in p.inner_text("#papers")
     assert not errors, errors
     print("Open PDF, XML article, mismatched DOI and opt-out passed")
+    # Discover and the embedded checker must not overwrite each other's results.
+    p.unroute("https://api.openalex.org/**")
+    p.route("https://api.openalex.org/**", automatic)
+    p.goto(url)
+    p.wait_for_function(
+        "typeof document.querySelector('#reviewForm')?.onsubmit==='function'"
+    )
+    assert p.evaluate(
+        "new Set([...document.querySelectorAll('[id]')].map(e=>e.id)).size===document.querySelectorAll('[id]').length"
+    )
+    assert p.evaluate(
+        "document.querySelector('#start').getBoundingClientRect().bottom < innerHeight-70"
+    )
+    p.click("#autoDemo")
+    assert "reference detected" in p.inner_text("#detected")
+    lookups.clear()
+    essay = "Solar power increased [1]. Privatecanary.\nReferences\n[1] 10.1234/solar"
+    p.fill("#essay", essay)
+    assert not lookups
+    p.click("#settingsToggle")
+    p.select_option("#mode", "text")
+    p.click("#settingsToggle")
+    p.click("#start")
+    p.wait_for_selector("#quickCheck #results .match")
+    assert len(lookups) == 1 and "privatecanary" not in lookups[0].lower()
+    assert p.url == url
+    assert p.evaluate("document.documentElement.scrollWidth<=390")
+    p.locator("#guides a, #guides button").first.click()
+    p.wait_for_selector("#paperResults article")
+    assert not p.is_visible("#quickCheck")
+    p.go_back()
+    p.wait_for_selector("#quickCheck #results .match")
+    assert p.input_value("#essay") == essay
+    p.click("#clearEssay")
+    assert not p.input_value("#essay") and not p.is_visible("#report")
+    assert not errors, errors
+    print("Homepage check, privacy, mobile and guide navigation passed")

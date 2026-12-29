@@ -8,7 +8,7 @@ Find papers, organize the evidence and write a cited draft in your browser. No a
 
 ## [Check an essay against sources](https://ved9619.github.io/aether/essay.html)
 
-Paste an English essay including its **References**, **Bibliography** or **Works Cited** section. Select **Check essay** to find papers automatically. Choose **Try a cited essay** for a sample. The preview shows what may be sent to research indexes. An inline DOI or arXiv identifier also works without a bibliography.
+On the [homepage](https://ved9619.github.io/aether/), paste an English essay including its **References**, **Bibliography** or **Works Cited** section. Select **Check essay** to find papers automatically. Choose **Try an example** for a sample. Open **Settings** to change sources or analysis mode. The preview shows what may be sent to research indexes. An inline DOI or arXiv identifier also works without a bibliography.
 
 Automatic lookup sends detected reference entries or identifiers to Crossref, OpenAlex and Europe PMC. With **Read open full text** selected by default, the browser requests public article XML from Europe PMC and open PDFs from supported repositories and publishers. Aether verifies article DOIs or PDF titles, extracts text locally and links excerpts to sections or PDF pages. An abstract is used when a readable copy cannot be obtained. Each reference shows its coverage. Unmatched citations stay visible.
 
