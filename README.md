@@ -1,18 +1,23 @@
-# Aether · Retrieval research lab
+# Aether · Research reading lists and retrieval experiments
 
-[**Run live arXiv research**](https://ved9619.github.io/aether/) · [Automated checks](https://github.com/ved9619/aether/actions/workflows/test.yml)
+[**Find papers**](https://ved9619.github.io/aether/) · [Language models guide](https://ved9619.github.io/aether/#guide=0) · [AI lab](https://ved9619.github.io/aether/lab.html) · [Automated checks](https://github.com/ved9619/aether/actions/workflows/test.yml)
 
-Can a search engine find a paper from three words of its title? Aether turns that
-question into a reproducible experiment. Choose a corpus and a ranker, inspect
-every regression, then replay the exported study with Python alone.
+![Aether research discovery](preview.png)
 
-![Aether dashboard](dashboard.png)
+## Build a reading list
+
+1. Search for a topic or paste an arXiv identifier. Start with a curated guide to language models, computer vision or diffusion.
+2. Select two or three papers to compare them. Open a PDF or read the abstract where available.
+3. Save papers and add private notes. The Saved tab uses local browser storage. Export your notes before clearing site data.
+4. Copy a link to a list of up to 40 papers or export BibTeX for a reference manager. Links contain public arXiv IDs in reading order. Notes stay on the device. Verify author lists against the original paper before publication.
+
+Discover sends up to six keywords to OpenAlex with a DataCite fallback. Identifier lookups use DataCite first. The browser ranks up to 40 candidates using BM25 with double title weight. **Run in AI lab** carries the topic into a new experiment. Its independent search may return different papers. The public discovery interface is built by the Pages build step. The local FastAPI server opens the experiment lab.
 
 ## Research online
 
-Open [Aether](https://ved9619.github.io/aether/), enter a topic such as **graph neural networks** and select **Run live research**. No account or software installation is required. Choose **Search papers** to rerank your study, or **Export bundle** to save the report, matched excerpts, input data and replay code.
+Open [the AI lab](https://ved9619.github.io/aether/lab.html), enter a topic such as **graph neural networks** and select **Run live research**. No account or software installation is required. Choose **Search papers** to rerank your study, or **Export bundle** to save the report, matched excerpts, input data and replay code.
 
-The website sends up to five keywords to [DataCite](https://api.datacite.org/) and reads up to 40 arXiv DOI records. If the request fails or yields fewer than five usable abstracts, the same keywords go to [OpenAlex](https://openalex.org/) with a filter for arXiv. The report identifies the index used. Index coverage, ordering, versions and update times can differ from the direct arXiv feed used locally. At least five usable abstracts are required. On first use, the site loads a browser Python runtime (Pyodide) and runs the shared analysis in a Web Worker. The five most recent studies stay in session storage when space permits. Closing the tab clears that history. Optional Ollama commentary and persistent SQLite storage are local features.
+The AI lab sends up to five keywords to [DataCite](https://api.datacite.org/) and reads up to 40 arXiv DOI records. If the request fails or yields fewer than five usable abstracts, the same keywords go to [OpenAlex](https://openalex.org/) with a filter for arXiv. The report identifies the index used. Index coverage, ordering, versions and update times can differ from the direct arXiv feed used locally. At least five usable abstracts are required. On first use, the site loads a browser Python runtime (Pyodide) and runs the shared analysis in a Web Worker. The five most recent studies stay in session storage when space permits. Closing the tab clears that history. Optional Ollama commentary and persistent SQLite storage are local features.
 
 [Explore the frozen sample](https://ved9619.github.io/aether/#demo) without a live metadata request.
 
@@ -107,6 +112,7 @@ python -m unittest discover -s tests -v
 npm ci --ignore-scripts
 python build_demo.py
 python verify_demo.py
+node tests/library.mjs
 # Optional browser check with installed Google Chrome, port 8741 free
 python -m pip install playwright
 python smoke.py
