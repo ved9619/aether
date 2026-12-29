@@ -16,6 +16,17 @@ The website sends up to five keywords to [DataCite](https://api.datacite.org/) a
 
 [Explore the frozen sample](https://ved9619.github.io/aether/#demo) without a live metadata request.
 
+## Browser AI commentary
+
+After opening a study, use **AI commentary → Generate commentary**. Both reviewers run in a browser worker using Transformers.js and WebAssembly. No API key, account or Ollama installation is required on the website.
+
+- **MiniLM** loads [23 MB of model weights](https://huggingface.co/Xenova/all-MiniLM-L6-v2) to find titles with similar meanings. A rule-based explanation connects that pair to its measured rank change. A close match does not establish that both papers are relevant.
+- **Qwen** loads [about 520 MB](https://huggingface.co/onnx-community/Qwen2.5-0.5B-Instruct) to draft a summary from two abstract excerpts, or suggest a follow-up experiment when no excerpts are available. Check the linked sources. Generated statements can be inaccurate.
+
+Both choices load an additional 21 MB inference runtime. Models are fetched from Hugging Face on demand and cached when browser storage allows. The review inputs stay in your browser. Use MiniLM on memory-constrained devices. Cancel a review at any time.
+
+The report and export include completed reviews. The ZIP records model revisions in commentary.json. Replaying the experiment reproduces the scores independently of any commentary.
+
 ## Try your own search
 
 [Search the 40-paper corpus](https://ved9619.github.io/aether/#search) in the browser. Type “query expansion”, compare the three ranks beside each paper, then filter for papers containing both terms. Rankings use abstract term frequencies. Queries stay on your device. CI compares 1,280 reciprocal rank values from the JavaScript scorer with the Python engine.
