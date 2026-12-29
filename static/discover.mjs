@@ -512,7 +512,7 @@ function pages(params, page, more, provider) {
 }
 async function route() {
   if (["#demo", "#experiments", "#search"].includes(location.hash)) {
-    location.replace("./lab.html" + location.hash);
+    location.replace("./");
     return;
   }
   controller?.abort();

@@ -10,7 +10,7 @@
     />
     <meta
       property="og:title"
-      content="Aether · Build a reading list from arXiv"
+      content="Aether · Your research workspace"
     />
     <meta
       property="og:description"
@@ -22,10 +22,6 @@
     />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="stylesheet" href="./discover.css" />
-    <script>
-      if (["#search", "#demo", "#experiments"].includes(location.hash))
-        location.replace("./lab.html" + location.hash);
-    </script>
   </head>
   <body>
     <header>
@@ -92,16 +88,6 @@
           <small>4 PAPERS EACH</small>
         </div>
         <div id="guides"></div>
-        <div id="lab">
-          <div>
-            <small>EXPERIMENTS</small>
-            <h2>How good is your search?</h2>
-            <p>
-              Test ranking methods and generate AI commentary in your browser.
-            </p>
-          </div>
-          <a href="./lab.html#demo">Open arXiv experiments ↗</a>
-        </div>
       </div>
       <div id="workspace" hidden>
         <div class="row">
