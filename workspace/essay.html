@@ -34,6 +34,7 @@
           autocomplete="off"
           placeholder="Paste your essay here, including the References, Bibliography or Works Cited section…"
         ></textarea>
+        <!-- options-start -->
         <div class="row">
           <label for="collection">Evidence</label
           ><select id="collection">
@@ -55,7 +56,9 @@
             ><input id="readFull" type="checkbox" checked /> Read open full
             text</label
           >
+          <!-- example-start -->
           <button id="autoDemo" type="button">Try a cited essay</button>
+          <!-- example-end -->
           <p class="fine">
             When you check, Aether sends detected DOIs or bibliography entries
             to Crossref, OpenAlex and Europe PMC. Open papers download directly
@@ -63,10 +66,12 @@
             Your essay body stays on this device. Review the lookup list before
             checking.
           </p>
+          <!-- preview-start -->
           <details id="preview">
             <summary id="detected">Waiting for references</summary>
             <ul id="queries"></ul>
           </details>
+          <!-- preview-end -->
         </div>
         <p id="manualHelp" hidden class="fine">
           Use [1] for the first source, [2] for the second, or (Lee, 2022) for a
@@ -88,12 +93,14 @@
           Face on first use (~99 MB on WebGPU or ~27 MB on CPU, plus a 21 MB
           runtime). No account or key required.
         </p>
+        <!-- options-end -->
         <div class="row actions">
           <button class="primary" id="start">Check essay →</button
           ><button type="button" hidden id="stop">Stop</button
           ><button type="reset">Clear</button>
         </div>
       </form>
+      <!-- report-start -->
       <p role="status" id="status"></p>
       <div id="papers" hidden></div>
       <div id="report" hidden>
@@ -108,6 +115,7 @@
         </p>
         <div id="results"></div>
       </div>
+      <!-- report-end -->
     </main>
     <script type="module" src="./essay.mjs"></script>
   </body>

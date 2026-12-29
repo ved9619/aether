@@ -212,7 +212,7 @@ function noteBox(card, p) {
   };
 }
 function card(p) {
-  const c = add($("results"), "article", "");
+  const c = add($("paperResults"), "article", "");
   add(
     c,
     "small",
@@ -481,7 +481,7 @@ for (const id of ["authorFilter", "subjectFilter", "freeOnly"])
   $(id).oninput = paint;
 function paint() {
   tray();
-  $("results").replaceChildren();
+  $("paperResults").replaceChildren();
   const filter = $("filter").value.toLowerCase().trim();
   const folder = $("folder").value;
   const visible = pool.filter(
@@ -508,7 +508,7 @@ function paint() {
   for (const p of visible) card(p);
   if (!visible.length)
     add(
-      $("results"),
+      $("paperResults"),
       "p",
       filter
         ? "No matches. Try another filter."
@@ -707,7 +707,7 @@ async function route() {
   tray();
   $("tools").hidden = true;
   $("actions").replaceChildren();
-  $("results").replaceChildren();
+  $("paperResults").replaceChildren();
   query = (params.get("q") || "").slice(0, 120);
   $("q").value = query;
   window.scrollTo(0, 0);

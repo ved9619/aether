@@ -23,7 +23,30 @@ let job,
 const selected = () => projects.find((p) => p.id === $("collection").value);
 let controller;
 const online = () => $("collection").value === "online";
+const quick = $("quickCheck");
+if (quick) {
+  $("settingsToggle").onclick = () => {
+    const settings = $("checkSettings");
+    settings.hidden = !settings.hidden;
+    $("settingsToggle").setAttribute("aria-expanded", String(!settings.hidden));
+  };
+  $("reviewForm").addEventListener(
+    "invalid",
+    (e) => {
+      if ($("checkSettings").contains(e.target) && $("checkSettings").hidden)
+        $("settingsToggle").click();
+    },
+    true,
+  );
+}
 function preview() {
+  if (quick) {
+    const empty = !$("essay").value.trim();
+    $("clearEssay").hidden = empty;
+    $("preview").hidden = empty;
+    $("lookupHint").hidden = !online();
+    $("autoDemo").hidden = !online();
+  }
   if (!online()) return;
   const { entries } = parseEssay($("essay").value);
   $("detected").textContent = entries.length
@@ -162,6 +185,7 @@ $("demo").onclick = () => {
     "The solar panels generated more power in summer [1]. The solar panels generated less power in summer [1]. The study tracked 80 rooftops [1]. Electricity bills fell across the city [1].";
   $("evidence").value =
     "In summer the solar panels generated more power than in winter. The study tracked 40 rooftops.";
+  preview();
 };
 $("draft").onclick = async () => {
   const p = selected();
@@ -183,6 +207,7 @@ $("draft").onclick = async () => {
   for (const el of box.querySelectorAll("br,p,div,li,h1,h2,h3")) el.after("\n");
   reset();
   $("essay").value = box.textContent.trim();
+  preview();
 };
 function evidence(h) {
   const s = sources[h.source];
@@ -381,7 +406,8 @@ $("reviewForm").onsubmit = async (e) => {
             results.length +
             (results.length === 1 ? " sentence checked" : " sentences checked"),
         );
-        $("status").scrollIntoView({ block: "start" });
+        if (!$("status").closest("[hidden]"))
+          $("status").scrollIntoView({ block: "start" });
       }
     };
     worker.postMessage({ essay, sources, mode });
@@ -392,7 +418,7 @@ $("reviewForm").onsubmit = async (e) => {
 try {
   projects = await store("getAll");
   for (const p of projects) $("collection").add(new Option(p.name, p.id));
-  if (location.hash === "#draft" && projects.length) {
+  if (!quick && location.hash === "#draft" && projects.length) {
     $("collection").value =
       localStorage.getItem("aether-active") || projects[0].id;
     select();

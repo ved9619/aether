@@ -3,15 +3,15 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Aether · Find, read and share research</title>
+    <title>Aether · Check essay claims and find papers</title>
     <meta
       name="description"
-      content="Search research papers, compare abstracts, save reading notes and share a bibliography. Free, with no account required."
+      content="Check essay claims against cited research, search for papers and save reading notes. Free, with no account required."
     />
     <meta property="og:title" content="Aether · Your research workspace" />
     <meta
       property="og:description"
-      content="Find papers, compare abstracts and export citations in your browser."
+      content="Paste your essay to check its claims against the papers you cite."
     />
     <meta
       property="og:image"
@@ -31,10 +31,53 @@
     </header>
     <main>
       <div id="intro">
-        <h1>Find your next <em>paper.</em></h1>
+        <h1>Check your essay’s <em>claims.</em></h1>
         <p>
-          Search any subject. Read the abstracts or ask a question about them.
+          Paste your essay and references. Aether finds the papers and shows the
+          evidence for each claim.
         </p>
+        <div class="checker" id="quickCheck">
+          <form id="reviewForm">
+            <label class="hiddenLabel" for="essay"
+              >Your essay and references</label
+            >
+            <textarea
+              id="essay"
+              rows="5"
+              required
+              spellcheck="false"
+              autocomplete="off"
+              placeholder="Paste your essay here, including the reference list…"
+            ></textarea>
+            <div class="row quickBar">
+              <button id="autoDemo" type="button">Try an example</button>
+              <button
+                id="settingsToggle"
+                type="button"
+                aria-controls="checkSettings"
+                aria-expanded="false"
+              >
+                Settings
+              </button>
+              <button type="reset" id="clearEssay" hidden>Clear</button>
+              <button id="start" class="primary">Check essay →</button>
+              <button id="stop" type="button" hidden>Stop</button>
+            </div>
+            <div id="checkSettings" hidden>
+              <button id="demo" type="button">Local example</button>
+              <!-- checker-options -->
+            </div>
+            <div id="lookupHint">
+              <p class="fine">
+                Your essay stays on this device. Reference details go to
+                research indexes. <a href="./about.html">Privacy</a>
+              </p>
+              <!-- checker-preview -->
+            </div>
+          </form>
+          <!-- checker-report -->
+        </div>
+        <h2 class="searchHeading">Find research papers</h2>
       </div>
       <form id="finder" role="search">
         <span aria-hidden="true">⌕</span
@@ -76,13 +119,14 @@
         </div>
       </details>
       <div id="suggest">
-        <span>Try</span><button>Machine learning</button><button>Climate change</button>
+        <span>Try</span><button>Machine learning</button
+        ><button>Climate change</button>
       </div>
       <div id="home">
         <div id="tracked"></div>
         <div id="pdfStart">
           <a href="./projects.html">Open a PDF →</a> &nbsp; · &nbsp;
-          <a href="./essay.html">Check an essay →</a>
+          <a href="./check.html">Check a reference →</a>
         </div>
         <div class="row">
           <h2>Start with a reading guide</h2>
@@ -134,7 +178,7 @@
           <div id="extras" class="row"></div>
         </details>
         <div id="paging" class="row"></div>
-        <div id="results"></div>
+        <div id="paperResults"></div>
         <div id="bottom" class="row"></div>
       </div>
     </main>

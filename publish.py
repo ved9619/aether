@@ -30,6 +30,34 @@ for path in Path("workspace").iterdir():
 (out / "lab.html").write_text(
     '<!doctype html><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=./"><title>Aether</title><a href="./">Open Aether</a>'
 )
+
+
+def home_checker(html):
+    # Reuse the standalone checker's controls and evidence report on Discover.
+    template = Path("workspace/essay.html").read_text()
+
+    def fragment(name):
+        start = template.index(f"<!-- {name}-start -->")
+        end = template.index(f"<!-- {name}-end -->", start)
+        return template[start : end + len(f"<!-- {name}-end -->")]
+
+    options = (
+        fragment("options")
+        .replace(fragment("example"), "")
+        .replace(fragment("preview"), "")
+    )
+    return (
+        html.replace("<!-- checker-options -->", options)
+        .replace("<!-- checker-preview -->", fragment("preview"))
+        .replace("<!-- checker-report -->", fragment("report"))
+        .replace(
+            "</head>",
+            '<link rel="stylesheet" href="./check.css"><link rel="stylesheet" href="./essay.css"><link rel="stylesheet" href="./home.css"></head>',
+        )
+        .replace("</body>", '<script type="module" src="./essay.mjs"></script></body>')
+    )
+
+
 for name in [
     "index.html",
     "projects.html",
@@ -42,6 +70,8 @@ for name in [
     if not p.exists():
         continue
     s = p.read_text()
+    if name == "index.html":
+        s = home_checker(s)
     if "<header>" in s:
         s = s[: s.index("<header>")] + s[s.index("</header>") + 9 :]
     s = s.replace(
