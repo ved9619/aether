@@ -68,6 +68,7 @@ with sync_playwright() as pw:
 
     p.set_viewport_size(dict(width=390, height=830))
     assert p.evaluate("document.documentElement.scrollWidth<=390")
+    p.click("#menu")
     p.click("#askNav")
     p.wait_for_selector("#projects option", state="attached")
     p.set_input_files(
@@ -87,6 +88,7 @@ with sync_playwright() as pw:
     p.click("#submit")
     p.wait_for_selector("#answers article")
     assert "37 degrees" in p.inner_text("#answers")
+    p.click("#menu")
     p.click("#checkNav")
     p.wait_for_selector("#ref")
 
@@ -291,13 +293,19 @@ with sync_playwright() as pw:
     assert len(lookups) == 1 and "privatecanary" not in lookups[0].lower()
     assert p.url == url
     assert p.evaluate("document.documentElement.scrollWidth<=390")
-    p.locator("#guides a, #guides button").first.click()
-    p.wait_for_selector("#paperResults article")
-    assert not p.is_visible("#quickCheck")
-    p.go_back()
-    p.wait_for_selector("#quickCheck #results .match")
-    assert p.input_value("#essay") == essay
+    assert not p.locator("#finder").count()
     p.click("#clearEssay")
     assert not p.input_value("#essay") and not p.is_visible("#report")
+    p.click("#menu")
+    p.click("#browse")
+    p.wait_for_selector("#finder")
+    assert not p.locator("#essay").count()
+    p.locator("#guides a, #guides button").first.click()
+    p.wait_for_selector("#paperResults article")
+    p.click("#menu")
+    p.click("#library")
+    p.wait_for_selector("#libraryIntro")
+    assert not p.is_visible("#finder")
+    assert p.evaluate("document.documentElement.scrollWidth<=390")
     assert not errors, errors
-    print("Homepage check, privacy, mobile and guide navigation passed")
+    print("Dedicated essay, discovery and library pages passed")

@@ -658,7 +658,12 @@ async function route() {
   controller = new AbortController();
   const { signal } = controller;
   const params = new URLSearchParams(location.hash.slice(1));
-  view = params.has("saved")
+  const libraryPage=location.pathname.endsWith("/library.html")
+  if(libraryPage&&location.hash&&!params.has("saved")){location.replace("./discover.html"+location.hash);return}
+  if(!libraryPage&&params.has("saved")){location.replace("./library.html");return}
+  $("finder").hidden=$("advanced").hidden=libraryPage
+  $("libraryIntro").hidden=!libraryPage
+  view = libraryPage
     ? "saved"
     : params.has("list")
       ? "list"
@@ -695,8 +700,7 @@ async function route() {
   const home = view === "home";
   $("home").hidden = $("intro").hidden = $("suggest").hidden = !home;
   $("workspace").hidden = home;
-  $("library").toggleAttribute("aria-current", view === "saved");
-  $("browse").toggleAttribute("aria-current", home);
+
   $("filter").value = "";
   $("sort").selectedIndex = 0;
   $("sort").options[0].textContent =

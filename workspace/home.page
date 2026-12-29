@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Essay checker · Aether</title>
+    <meta
+      name="description"
+      content="Check essay claims against cited research, search for papers and save reading notes. Free, with no account required."
+    />
+    <meta property="og:title" content="Aether · Your research workspace" />
+    <meta
+      property="og:description"
+      content="Paste your essay to check its claims against the papers you cite."
+    />
+    <meta
+      property="og:image"
+      content="https://ved9619.github.io/aether/preview.png"
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="stylesheet" href="./discover.css" />
+  </head>
+  <body>
+    <main id="landing">
+      <div id="intro">
+        <div class="eyebrow">Essay checker</div>
+        <h1>Check your <em>claims.</em></h1>
+        <p>
+          Paste your essay with its references. Compare each claim with the cited research.
+        </p>
+        <div class="checker" id="quickCheck">
+          <form id="reviewForm">
+            <div class="editorHead"><label for="essay"
+              >Your essay</label><span id="wordCount">0 words</span></div>
+            <textarea
+              id="essay"
+              rows="8"
+              required
+              spellcheck="false"
+              autocomplete="off"
+              placeholder="Paste your essay here, including the reference list…"
+            ></textarea>
+            <div class="row quickBar">
+              <button id="autoDemo" type="button">Try an example</button>
+              <button
+                id="settingsToggle"
+                type="button"
+                aria-controls="checkSettings"
+                aria-expanded="false"
+              >
+                Settings
+              </button>
+              <button type="reset" id="clearEssay" hidden>Clear</button>
+              <button id="start" class="primary">Check essay →</button>
+              <button id="stop" type="button" hidden>Stop</button>
+            </div>
+            <div id="checkSettings" hidden>
+              <button id="demo" type="button">Local example</button>
+              <!-- checker-options -->
+            </div>
+            <div id="lookupHint">
+              <p class="fine">
+                Your essay stays on this device. Reference details go to
+                research indexes. <a href="./about.html">Privacy</a>
+              </p>
+              <!-- checker-preview -->
+            </div>
+          </form>
+          <div class="legend" id="legend"><span>Matching evidence</span><span>Needs review</span><span>Conflict or no match</span></div>
+          <!-- checker-report -->
+        </div>
+      </div>
+    </main>
+  </body>
+</html>

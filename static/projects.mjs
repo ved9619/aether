@@ -2,7 +2,7 @@ import { save, store, create, insert } from "./store.mjs";
 import { paperLink, bibtex } from "./library.mjs";
 import { retrieve, citation, markdown } from "./evidence.mjs";
 const $ = (id) => document.getElementById(id);
-const askMode = new URLSearchParams(location.search).has("ask");
+const askMode = location.pathname.endsWith("/ask.html") || new URLSearchParams(location.search).has("ask");
 document.body.classList.toggle("askMode", askMode);
 let project,
   current,
@@ -259,6 +259,8 @@ async function open(id) {
     ...projects.map((p) => new Option(p.name, p.id)),
   );
   $("projects").value = project.id;
+  $("switchDesk").href=(askMode?"./projects.html#":"./ask.html#")+project.id;
+  $("switchDesk").textContent=askMode?"Open project →":"Ask AI →";
   $("notes").value = project.notes;
   $("statusFilter").selectedIndex = 0;
   $("search").value = "";

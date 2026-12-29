@@ -58,8 +58,16 @@ def home_checker(html):
     )
 
 
+for destination in ("discover.html", "library.html"):
+    shutil.copy(out/"index.html",out/destination)
+shutil.copy(out/"projects.html",out/"ask.html")
+(out/"index.html").write_text(Path("workspace/home.page").read_text())
+
 for name in [
     "index.html",
+    "discover.html",
+    "library.html",
+    "ask.html",
     "projects.html",
     "write.html",
     "about.html",
@@ -72,6 +80,10 @@ for name in [
     s = p.read_text()
     if name == "index.html":
         s = home_checker(s)
+    if name == "library.html":
+        s = s.replace("Discover papers · Aether","My library · Aether")
+    if name == "ask.html":
+        s = s.replace("PROJECTS</small", "ASK AI</small").replace("Projects · Aether","Ask AI · Aether")
     if "<header>" in s:
         s = s[: s.index("<header>")] + s[s.index("</header>") + 9 :]
     s = s.replace(
