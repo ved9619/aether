@@ -1,16 +1,26 @@
-import io, json, os, sqlite3, uuid, zipfile, time, hashlib
+import hashlib
+import io
+import json
+import os
+import sqlite3
+import time
+import uuid
+import zipfile
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import closing
 from pathlib import Path
+from typing import Literal
+
 import httpx
 from fastapi import FastAPI, HTTPException
-from fastapi.responses import Response, FileResponse, StreamingResponse
-from fastapi.staticfiles import StaticFiles
 from fastapi.middleware.trustedhost import TrustedHostMiddleware
+from fastapi.responses import FileResponse, Response, StreamingResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
-from typing import Literal
-from sources import search
+
+from discovery import discover
 from runner import prepare, run
+from sources import search
 
 ROOT = Path(__file__).parent
 DB = os.getenv("AETHER_DB", str(ROOT / "runs.sqlite"))
@@ -44,6 +54,13 @@ class Plan(BaseModel):
 
 
 def agent(prompt):
+    try:
+        return "Local model · " + completion(prompt)
+    except (httpx.HTTPError, KeyError, ValueError, TypeError):
+        return "Local model unavailable. Check Ollama and AETHER_MODEL."
+
+
+def completion(prompt):
     response = httpx.post(
         "http://127.0.0.1:11434/api/generate",
         json={
@@ -68,6 +85,7 @@ def study(s):
             "Librarian", "Searching arXiv" if p.topic else "Loading frozen arXiv sample"
         )
         papers = search(p.topic)
+        s["lead"] = discover(papers, s["title"])
         data = prepare(papers, p.method, p.width)
         s["data"] = data
         s["hypothesis"] = (
@@ -120,6 +138,17 @@ def study(s):
 
 def report(s):
     r = s["result"]
+    lead = s["lead"]
+    extra = ""
+    if lead:
+        extra = (
+            "## Exploratory question\n\n"
+            + lead["question"]
+            + " "
+            + lead["detail"]
+            + " "
+            + " ".join(f"[{i}](https://arxiv.org/abs/{i})" for i in lead["sources"])
+        )
     return f"""# {s["title"]}
 
 ## {s["verdict"]}
@@ -134,6 +163,8 @@ Paired difference {r["delta"]:+.4f} with 95% bootstrap interval [{r["ci"][0]:.4f
 {s["review"]}
 
 {s.get("critique", "")}
+
+{extra}
 
 ## Design and limits
 
@@ -153,6 +184,7 @@ Model commentary, when enabled, is unverified.
 
 @app.post("/runs", status_code=202)
 def create(plan: Plan):
+    plan.topic = plan.topic.strip()
     key = uuid.uuid4().hex
     s = dict(
         id=key,

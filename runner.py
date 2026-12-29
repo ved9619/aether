@@ -1,5 +1,9 @@
+import json
+import shutil
+import subprocess
+import sys
 from pathlib import Path
-import sys, subprocess, json, shutil
+
 from sources import words
 
 

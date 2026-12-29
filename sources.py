@@ -1,10 +1,51 @@
-import json, re, urllib.parse, xml.etree.ElementTree as ET
+import json
+import re
+import urllib.parse
+import xml.etree.ElementTree as ET
 from collections import Counter
 from pathlib import Path
+
 import httpx
 
 STOP = set(
-    "the a and or to of at from is this that an it its be has have on in for we with by using as are can our how does do which what than more via".split()
+    [
+        "the",
+        "a",
+        "and",
+        "or",
+        "to",
+        "of",
+        "at",
+        "from",
+        "is",
+        "this",
+        "that",
+        "an",
+        "it",
+        "its",
+        "be",
+        "has",
+        "have",
+        "on",
+        "in",
+        "for",
+        "we",
+        "with",
+        "by",
+        "using",
+        "as",
+        "are",
+        "can",
+        "our",
+        "how",
+        "does",
+        "do",
+        "which",
+        "what",
+        "than",
+        "more",
+        "via",
+    ]
 )
 
 

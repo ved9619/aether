@@ -62,6 +62,19 @@ function display(s){
  })
  $('filter').oninput=list
  list()
+ const lead=$('lead')
+ lead.hidden=!s.lead
+ lead.replaceChildren()
+ if(s.lead){
+  add(lead,'small','EXPLORATORY QUESTION')
+  add(lead,'h2',s.lead.question)
+  add(lead,'p',s.lead.detail)
+  for(const id of s.lead.sources){
+   const link=add(lead,'a',id+' ↗  ')
+   link.href='https://arxiv.org/abs/'+id
+   link.target='_blank'
+  }
+ }
  $('review').textContent=[s.review,s.rationale,s.critique,'MRR averages reciprocal ranks. Only the source abstract counts as relevant. The interval uses 2,000 paired bootstrap samples.'].filter(Boolean).join('\n\n')
 }
 async function openRun(id){
@@ -74,7 +87,7 @@ async function openRun(id){
  const s=await api('/runs/'+id)
  if(active!==id)return
  $('title').textContent=s.title
- $('hyp').textContent=s.hypothesis||'Preparing study…'
+ $('hyp').textContent=s.hypothesis?'Hypothesis · '+s.hypothesis:'Preparing study…'
  if(terminal.includes(s.events.at(-1)?.name)){
   s.events.forEach(log)
   if(s.report)display(s)

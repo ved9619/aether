@@ -1,8 +1,11 @@
 """Reproduce with python3 -I -S experiment.py < input.json"""
 
-import json, math, random, sys
-from statistics import mean
+import json
+import math
+import random
+import sys
 from collections import Counter
+from statistics import mean
 
 
 def evaluate(data):
