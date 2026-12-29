@@ -1,5 +1,5 @@
 import {
-  valid,
+  valid, scholar, isWork, paperLink,
   unique,
   terms,
   findPapers,
@@ -189,7 +189,7 @@ $("compare").onclick = () => {
     );
     if (saved.get(p.id)?.note)
       add(c, "p", "My notes · " + saved.get(p.id).note);
-    link(c, "Read on arXiv ↗", abs(p.id));
+    link(c, "Read paper ↗", paperLink(p));
   }
 };
 function noteBox(card, p) {
@@ -211,9 +211,9 @@ function card(p) {
   add(
     c,
     "small",
-    [p.year, "ARXIV " + p.id, p.source].filter(Boolean).join("  ·  "),
+    [p.year, isWork(p.id)?p.venue:"ARXIV " + p.id, p.source].filter(Boolean).join("  ·  "),
   );
-  link(add(c, "h3", ""), p.title, abs(p.id));
+  link(add(c, "h3", ""), p.title, paperLink(p));
   if (p.authors.length) add(c, "p", authors(p), "authors");
   if (hint.has(p.id)) add(c, "p", hint.get(p.id));
 
@@ -273,7 +273,15 @@ function card(p) {
     button(actions, "BibTeX", () =>
       download("arxiv-" + p.id.replace("/", "-") + ".bib", bibtex([p])),
     );
-  link(actions, "PDF ↗", "https://arxiv.org/pdf/" + p.id);
+  if(isWork(p.id)){
+    if(p.url)link(actions,"Open access ↗",p.url)
+    if(p.citations)link(actions,"Cited by "+p.citations,"#cites="+p.id)
+  }else link(actions, "PDF ↗", "https://arxiv.org/pdf/" + p.id);
+  button(actions,"+ Project",async()=>{
+    const {addPaper}=await import('./store.mjs')
+    modal('Add to a project')
+    await addPaper($('inside'),p)
+  })
   if (saved.has(p.id)) noteBox(c, saved.get(p.id));
 }
 function paint() {
@@ -308,7 +316,7 @@ function paint() {
       () => copy(location.href),
       "primary",
     );
-  if (view === "search" && terms(query).length) {
+  if (view === "search" && terms(query).length && !isWork(query)) {
     link(
       $("actions"),
       "Run in AI lab ↗",
@@ -329,7 +337,7 @@ function paint() {
           visible
             .map(
               (p) =>
-                "## " + p.title + "\n\n" + abs(p.id) + "\n\n" + (p.note || ""),
+                "## " + p.title + "\n\n" + paperLink(p) + "\n\n" + (p.note || ""),
             )
             .join("\n\n"),
         ),
@@ -360,7 +368,10 @@ function search(text) {
     .replace(/^https?:\/\/arxiv\.org\/abs\/|^arxiv:\s*/i, "")
     .replace(/^(\d{4}\.\d{4,5})v\d+$/, "$1");
   if (!value) return;
-  const target = "#q=" + encodeURIComponent(value);
+  const args=new URLSearchParams({q:value,scope:$("scope").value})
+  if($("year").value)args.set('year',$("year").value)
+  if($("order").value&&$("scope").value==='all')args.set("order",$("order").value)
+  const target = "#"+args;
   if (location.hash === target) route();
   else location.hash = target;
 }
@@ -370,6 +381,16 @@ $("finder").onsubmit = (e) => {
 };
 for (const btn of $("suggest").querySelectorAll("button"))
   btn.onclick = () => search(btn.textContent);
+$("scope").onchange=()=>{$("order").hidden=$("scope").value!=="all"}
+function pages(params,page,more,provider){
+ for(const id of ['paging','bottom']){
+  const box=$(id)
+  const href=n=>{const next=new URLSearchParams(params);next.set('page',n);if(provider)next.set('via',provider);return '#'+next}
+  if(page>1)link(box,"← Previous",href(page-1),'pill')
+  add(box,'small','PAGE '+page)
+  if(more)link(box,"Next page →",href(page+1),'pill')
+ }
+}
 async function route() {
   if (["#demo", "#experiments", "#search"].includes(location.hash)) {
     location.replace("./lab.html" + location.hash);
@@ -388,6 +409,15 @@ async function route() {
         : params.has("q")
           ? "search"
           : "home";
+  const cites=params.get('cites')
+  if(isWork(cites))view='search'
+  const page=Math.min(500,Math.max(1,parseInt(params.get('page'))||1))
+  const year=/^[12]\d{3}$/.test(params.get('year'))?params.get('year'):''
+  $("scope").value=params.get('scope')==="arxiv"?"arxiv":"all"
+  $("scope").onchange()
+  $("order").value=params.get('order')||""
+  $("year").value=year
+  for(const id of ['paging','bottom'])$(id).replaceChildren()
   const home = view === "home";
   $("home").hidden = $("intro").hidden = $("suggest").hidden = !home;
   $("workspace").hidden = home;
@@ -421,6 +451,17 @@ async function route() {
         "Saved on this browser. Shared links include paper IDs only. Export notes to keep a separate copy.",
       );
     } else {
+      if(view==="search"&&!valid(query)&&$("scope").value==='all'){
+       message("Searching OpenAlex…")
+       const opts={page,year,cites,order:$("order").value}
+       const result=await scholar(query,signal,opts)
+       if(signal.aborted)return
+       pool=result.papers
+       $("heading").textContent=result.total.toLocaleString()+(cites?" works citing "+cites:" results for “"+query+"”")
+       message("OpenAlex · Filters below apply to this page. Open a citing work or add papers to a project.")
+       pages(params,page,result.more)
+       paint();return
+      }
       const g = guides[Number(params.get("guide"))];
       let ids =
         view === "guide"
@@ -432,7 +473,7 @@ async function route() {
               : null;
       if (
         (view === "guide" && !g) ||
-        (ids && (ids.length > 40 || !ids.every(valid)))
+        (ids && (ids.length > 40 || !ids.every(id=>valid(id)||isWork(id))))
       )
         throw Error("Invalid reading list link.");
       const catalog = ids
@@ -440,10 +481,14 @@ async function route() {
         : {};
       if (signal.aborted) return;
       const missing = ids?.filter((id) => !catalog[id]);
+      const opts={page,year,provider:params.get('via')}
       let papers = [];
       try {
-        if (!ids || missing.length)
-          papers = await findPapers(query, missing, signal, message);
+        const works=missing?.filter(isWork)
+        if(works?.length)papers=(await scholar('',signal,{ids:works})).papers
+        const arxiv=missing?.filter(valid)
+        if (!ids || arxiv.length)
+          papers.push(...await findPapers(query,arxiv,signal,message,opts));
       } catch (e) {
         if (!ids) throw e;
       }
@@ -453,7 +498,7 @@ async function route() {
         pool = ids.map(
           (id) =>
             byId.get(id) ||
-            catalog[id] || { id, title: "arXiv " + id, authors: [], year: "" },
+            catalog[id] || { id, title: (isWork(id)?"OpenAlex ":"arXiv ") + id, authors: [], year: "" },
         );
         if (view === "guide") {
           ids.forEach((id, i) => hint.set(id, g[3][i]));
@@ -472,6 +517,7 @@ async function route() {
           );
         }
       } else {
+        pages(params,page,opts.more&&page<250,opts.provider)
         const vectors = papers.map((p) => {
           const frequencies = Object.create(null);
           for (const t of (p.title + " " + p.title + " " + p.abstract)
@@ -488,7 +534,7 @@ async function route() {
           .map((x) => x.paper);
         $("heading").textContent = pool.length + " papers for “" + query + "”";
         message(
-          "Up to 40 arXiv results · BM25 ranks abstracts with extra weight on titles. Select two or three papers to compare.",
+          "arXiv · BM25 ranks results within this page. Filters apply to this page.",
         );
       }
     }
