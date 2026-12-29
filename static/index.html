@@ -9,7 +9,7 @@
 <h2>New experiment</h2>
 <label>Corpus<select id="source"><option>arXiv · Frozen demo</option><option>arXiv · Live search</option></select></label>
 <label hidden id="topicBox">Topic keywords<input id="topic" maxlength="120" placeholder="graph neural networks"></label>
-<label>Candidate ranker<select id="method"><option>BM25</option><option>TF-IDF</option></select></label>
+<label>Candidate ranker<select id="method"><option>BM25</option><option>TF-IDF</option><option value="Auto">Auto · held-out test</option></select></label>
 <label>Query length <output id="count">3 terms</output><input type="range" id="width" min="1" max="8" value="3"></label>
 <label><input type="checkbox" id="ai"> Local AI review · Ollama</label>
 <button id="run">Run experiment ↗</button>
@@ -21,7 +21,7 @@
 <h1 id="title">Information retrieval</h1>
 <p id="hyp">Compare two search methods on real paper abstracts. Start the frozen demo to explore the evidence.</p>
 <div id="results" hidden>
-<div id="metrics"></div>
+<section hidden id="selection"></section><div id="metrics"></div>
 <section><div class="row"><h2>Rank changes</h2><small id="n"></small></div>
 <p>Change in reciprocal rank per query, sorted from largest loss to largest gain.</p>
 <div id="chart"></div><div class="row"><small>● REGRESSION</small><small>GAIN ●</small></div>

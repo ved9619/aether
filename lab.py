@@ -48,7 +48,7 @@ def read(key):
 
 class Plan(BaseModel):
     topic: str = Field("", max_length=120)
-    method: Literal["BM25", "TF-IDF"] = "BM25"
+    method: Literal["BM25", "TF-IDF", "Auto"] = "BM25"
     width: int = Field(3, ge=1, le=8)
     ai: bool = False
 
@@ -89,7 +89,7 @@ def study(s):
         data = prepare(papers, p.method, p.width)
         s["data"] = data
         s["hypothesis"] = (
-            f"{p.method} improves mean reciprocal rank over token overlap with up to {p.width} title terms."
+            f"{'The ranker selected on development queries' if p.method == 'Auto' else p.method} improves mean reciprocal rank over token overlap with up to {p.width} title terms."
         )
         stage("Designer", s["hypothesis"])
         if p.ai:
@@ -111,7 +111,15 @@ def study(s):
         )
         worst = min(r["rows"], key=lambda x: x["delta"])
         losses = sum(x["delta"] < 0 for x in r["rows"])
-        s["review"] = f"{losses} of {len(papers)} queries regressed."
+        s["review"] = f"{losses} of {len(r['rows'])} queries regressed."
+        s["selection"] = ""
+        if r["development"]:
+            scores = " · ".join(
+                f"{name} {score:.4f}" for name, score in r["development"].items()
+            )
+            s["selection"] = (
+                f"Development MRR · {scores}. Selected {r['method']}. All reported comparisons below use {len(r['rows'])} held-out queries against the full index."
+            )
         if losses:
             s["review"] += (
                 f" Largest drop {worst['delta']:.3f} on “{' '.join(worst['query'])}” [{worst['id']}]."
@@ -139,6 +147,7 @@ def study(s):
 def report(s):
     r = s["result"]
     lead = s["lead"]
+    papers = {d["id"]: d for d in s["data"]["papers"]}
     extra = ""
     if lead:
         extra = (
@@ -157,7 +166,9 @@ def report(s):
 
 {s.get("rationale", "")}
 
-Across {len(r["rows"])} papers, overlap MRR was {r["baseline"]:.4f} and {s["plan"]["method"]} MRR was {r["candidate"]:.4f}.
+{s["selection"]}
+
+Across {len(r["rows"])} queries, overlap MRR was {r["baseline"]:.4f} and {r["method"]} MRR was {r["candidate"]:.4f}.
 Paired difference {r["delta"]:+.4f} with 95% bootstrap interval [{r["ci"][0]:.4f}, {r["ci"][1]:.4f}].
 
 {s["review"]}
@@ -178,7 +189,8 @@ Model commentary, when enabled, is unverified.
 
 """ + "\n".join(
         f"- [{d['title']}](https://arxiv.org/abs/{d['id']}) · Δ {row['delta']:+.4f}"
-        for d, row in zip(s["data"]["papers"], r["rows"])
+        for row in r["rows"]
+        for d in [papers[row["id"]]]
     )
 
 

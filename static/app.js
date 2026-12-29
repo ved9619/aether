@@ -27,15 +27,17 @@ function display(s){
  $('download').href='/runs/'+s.id+'/bundle'
  const r=s.result
  $('tag').textContent=s.verdict.toUpperCase()+' · '+s.mode.toUpperCase()
+ $('selection').hidden=!s.selection
+ $('selection').textContent=s.selection||''
  $('metrics').replaceChildren()
- for(const [name,value] of [['OVERLAP MRR',r.baseline.toFixed(3)],[s.plan.method+' MRR',r.candidate.toFixed(3)],['Δ MRR',fmt(r.delta)],['95% INTERVAL',r.ci.map(x=>x.toFixed(4)).join(' to ')]]){
+ for(const [name,value] of [['OVERLAP MRR',r.baseline.toFixed(3)],[(r.method||s.plan.method)+' MRR',r.candidate.toFixed(3)],['Δ MRR',fmt(r.delta)],['95% INTERVAL',r.ci.map(x=>x.toFixed(4)).join(' to ')]]){
   const box=add($('metrics'),'div','')
   add(box,'small',name)
   add(box,'b',value)
  }
  $('chart').replaceChildren()
- $('n').textContent=r.rows.length+' PAPERS'
- const rows=r.rows.map((row,i)=>({...row,...s.data.papers[i]})).sort((a,b)=>a.delta-b.delta)
+ $('n').textContent=r.rows.length+' QUERIES'
+ const rows=r.rows.map((row,i)=>({...row,...s.data.papers.find(d=>d.id===row.id)})).sort((a,b)=>a.delta-b.delta)
  const scale=Math.max(.01,...rows.map(x=>Math.abs(x.delta)))
  $('filter').value=''
  function list(){

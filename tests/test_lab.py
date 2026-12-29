@@ -65,3 +65,16 @@ class Lab(unittest.TestCase):
         )
         self.assertEqual(json.loads(output), json.loads(z.read("result.json")))
         self.assertAlmostEqual(json.loads(output)["delta"], 0.051, places=3)
+
+    def test_selection_does_not_use_test_queries(self):
+        data = prepare(search(""), "Auto", 3)
+        result = evaluate(data)
+        held = {r["id"] for r in result["rows"]}
+        self.assertEqual(len(held), 20)
+        for paper in data["papers"]:
+            if paper["id"] in held:
+                paper["query"] = ["unseen"]
+        other = evaluate(data)
+        self.assertEqual(result["development"], other["development"])
+        self.assertEqual(result["method"], other["method"])
+        self.assertEqual(other["delta"], 0)
