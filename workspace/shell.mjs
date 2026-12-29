@@ -15,6 +15,7 @@ const entries = [
     "M4 20l5-1L21 7l-4-4L5 15z M14 6l4 4",
     "writeNav",
   ],
+  ["Check", "./check.html", "M4 3h16v18H4z M8 12l3 3 6-7", "checkNav"],
 ];
 for (const [label, href, path, id] of entries) {
   const a = document.createElement("a");
@@ -33,17 +34,19 @@ for (const [label, href, path, id] of entries) {
 }
 function current() {
   const id =
-    page === "write.html"
-      ? "writeNav"
-      : page === "projects.html"
-        ? location.search.includes("ask=")
-          ? "askNav"
-          : "projectNav"
-        : location.hash === "#saved"
-          ? "library"
-          : page === "about.html"
-            ? ""
-            : "browse";
+    page === "check.html"
+      ? "checkNav"
+      : page === "write.html"
+        ? "writeNav"
+        : page === "projects.html"
+          ? location.search.includes("ask=")
+            ? "askNav"
+            : "projectNav"
+          : location.hash === "#saved"
+            ? "library"
+            : page === "about.html"
+              ? ""
+              : "browse";
   for (const a of nav.querySelectorAll("#destinations a"))
     a.classList.toggle("here", a.id === id);
 }

@@ -6,6 +6,10 @@ Find papers, organize the evidence and write a cited draft in your browser. No a
 
 ![Aether discovery screen](preview.png)
 
+## [Check a reference](https://ved9619.github.io/aether/check.html)
+
+Paste one DOI, paper title or reference. When you press Check reference, Aether sends the DOI alone when detected, otherwise the entered text, to Crossref and Semantic Scholar. The checker compares the returned metadata locally. Green means an indexed record matched, amber means review the details or retry an incomplete lookup, and red means neither index returned a close match. Coverage varies. This tool cannot establish whether a claim follows from a paper.
+
 ## Try a literature review
 
 1. **Discover** a topic across disciplines with OpenAlex. Use Search filters for PubMed via Europe PMC, Europe PMC, Crossref, arXiv or Semantic Scholar. Results depend on provider availability and rate limits. Author and subject filters narrow the current page.

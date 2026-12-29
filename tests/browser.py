@@ -87,5 +87,35 @@ with sync_playwright() as pw:
     p.click("#submit")
     p.wait_for_selector("#answers article")
     assert "37 degrees" in p.inner_text("#answers")
+    p.click("#checkNav")
+    p.wait_for_selector("#ref")
+
+    def mock_index(route):
+        assert "Watson" not in route.request.url
+        if "crossref" in route.request.url:
+            route.fulfill(
+                json={
+                    "message": {
+                        "DOI": "10.1038/171737a0",
+                        "title": [
+                            "Molecular Structure of Nucleic Acids: A Structure for Deoxyribose Nucleic Acid"
+                        ],
+                        "author": [{"family": "Watson"}],
+                        "published": {"date-parts": [[1953]]},
+                    }
+                }
+            )
+        else:
+            route.fulfill(status=429)
+
+    p.route("https://api.crossref.org/**", mock_index)
+    p.route("https://api.semanticscholar.org/**", mock_index)
+    p.click("#example")
+    p.click("#checkButton")
+    p.wait_for_selector("#result .found")
+    p.fill("#ref", "Unrelated citation 10.1038/171737a0")
+    p.click("#checkButton")
+    p.wait_for_selector("#result .check")
+    assert p.evaluate("document.documentElement.scrollWidth<=390")
     assert not errors, errors
     print("PASS")

@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Reference checker · Aether</title>
+    <link rel="stylesheet" href="./discover.css" />
+    <link rel="stylesheet" href="./check.css" />
+  </head>
+  <body>
+    <main class="checker">
+      <small>REFERENCE CHECKER</small>
+      <h1>Can I find this paper?</h1>
+      <p>
+        Look up a citation before you submit. Compare the title, authors and
+        year with the published record.
+      </p>
+      <form id="checkForm">
+        <label for="ref">One reference, paper title or DOI</label>
+        <textarea
+          id="ref"
+          required
+          maxlength="700"
+          rows="4"
+          spellcheck="false"
+          placeholder="Paste a single reference here…"
+        ></textarea>
+        <div class="row">
+          <button class="primary" id="checkButton">Check reference →</button
+          ><button type="button" id="example">Try an example</button>
+        </div>
+        <p class="fine">
+          External lookup sends the DOI if present, otherwise the reference
+          text, to Crossref and Semantic Scholar. Keep private essay text out of
+          this box.
+        </p>
+      </form>
+      <div id="result" role="status" aria-live="polite"></div>
+      <p class="fine">
+        A matching record confirms the paper is indexed. Read the source to
+        check whether it supports your claim. Some publications are missing from
+        these indexes.
+      </p>
+    </main>
+    <script type="module" src="./check.mjs"></script>
+  </body>
+</html>

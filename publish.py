@@ -35,7 +35,7 @@ for name in [
     "projects.html",
     "write.html",
     "about.html",
-    "insights.html",
+    "check.html",
 ]:
     p = out / name
     if not p.exists():
