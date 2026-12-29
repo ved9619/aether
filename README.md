@@ -2,9 +2,9 @@
 
 [Open Aether](https://ved9619.github.io/aether/) · [Try a reading guide](https://ved9619.github.io/aether/discover.html#guide=0) · [Automated checks](https://github.com/ved9619/aether/actions/workflows/test.yml)
 
-Find papers, organize the evidence and write a cited draft in your browser. No account, API key or software installation required.
+Paste an essay with its references to compare claims with the cited papers. Aether also helps you find papers, organize evidence and write a cited draft. No account, API key or software installation required.
 
-![Aether discovery screen](preview.png)
+![Aether homepage with essay checker](preview.png)
 
 ## [Check an essay against sources](https://ved9619.github.io/aether/essay.html)
 

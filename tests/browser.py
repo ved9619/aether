@@ -279,8 +279,26 @@ with sync_playwright() as pw:
     assert p.evaluate(
         "document.querySelector('#start').getBoundingClientRect().bottom < innerHeight-70"
     )
+    assert "support your claims?" in p.locator("#landing h1").text_content()
+    assert p.locator(".heroArt").evaluate(
+        "image=>image.complete && image.naturalWidth>0"
+    )
+    for width, height in [(320, 640), (390, 830), (768, 900), (1024, 768), (1440, 920)]:
+        p.set_viewport_size(dict(width=width, height=height))
+        assert p.evaluate("document.documentElement.scrollWidth<=innerWidth")
+        assert p.evaluate(
+            "document.querySelector('#start').getBoundingClientRect().bottom<=innerHeight"
+        )
+        assert p.is_editable("#essay")
+    p.click("#theme")
+    assert p.evaluate(
+        "getComputedStyle(document.documentElement).getPropertyValue('--bg').trim()==='#0f1e1c'"
+    )
+    p.click("#theme")
+    p.set_viewport_size(dict(width=390, height=830))
     p.click("#autoDemo")
     assert "reference detected" in p.inner_text("#detected")
+    assert p.inner_text("#wordCount") != "0 words"
     lookups.clear()
     essay = "Solar power increased [1]. Privatecanary.\nReferences\n[1] 10.1234/solar"
     p.fill("#essay", essay)
@@ -296,6 +314,7 @@ with sync_playwright() as pw:
     assert not p.locator("#finder").count()
     p.click("#clearEssay")
     assert not p.input_value("#essay") and not p.is_visible("#report")
+    p.wait_for_function("document.querySelector('#wordCount').textContent==='0 words'")
     p.click("#menu")
     p.click("#browse")
     p.wait_for_selector("#finder")

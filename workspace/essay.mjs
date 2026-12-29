@@ -25,6 +25,7 @@ let controller;
 const online = () => $("collection").value === "online";
 const quick = $("quickCheck");
 if (quick) {
+  $("mode").addEventListener("change", preview);
   $("settingsToggle").onclick = () => {
     const settings = $("checkSettings");
     settings.hidden = !settings.hidden;
@@ -44,6 +45,7 @@ function preview() {
     const words = $("essay").value.match(/\S+/g)?.length || 0;
     $("wordCount").textContent = words + (words === 1 ? " word" : " words");
     const empty = !$("essay").value.trim();
+    $("firstUse").hidden = empty || $("mode").value === "text";
     $("clearEssay").hidden = empty;
     $("preview").hidden = empty;
     $("lookupHint").hidden = !online();

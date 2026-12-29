@@ -355,3 +355,14 @@ body #landing {
     height: 125px;
   }
 }
+#landing #firstUse {
+  margin: 0;
+  padding: 0 0 15px;
+  font-size: 13px;
+  color: var(--muted);
+}
+@media (min-width: 921px) and (max-width: 980px) {
+  #landing #intro h1 {
+    font-size: 44px;
+  }
+}
