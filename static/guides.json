@@ -1,0 +1,244 @@
+{
+ "1512.03385": {
+  "id": "1512.03385",
+  "title": "Deep Residual Learning for Image Recognition",
+  "authors": [
+   "He, Kaiming",
+   "Zhang, Xiangyu",
+   "Ren, Shaoqing",
+   "Sun, Jian"
+  ],
+  "year": 2015
+ },
+ "2005.14165": {
+  "id": "2005.14165",
+  "title": "Language Models are Few-Shot Learners",
+  "authors": [
+   "Brown, Tom B.",
+   "Mann, Benjamin",
+   "Ryder, Nick",
+   "Subbiah, Melanie",
+   "Kaplan, Jared",
+   "Dhariwal, Prafulla",
+   "Neelakantan, Arvind",
+   "Shyam, Pranav",
+   "Sastry, Girish",
+   "Askell, Amanda",
+   "Agarwal, Sandhini",
+   "Herbert-Voss, Ariel",
+   "Krueger, Gretchen",
+   "Henighan, Tom",
+   "Child, Rewon",
+   "Ramesh, Aditya",
+   "Ziegler, Daniel M.",
+   "Wu, Jeffrey",
+   "Winter, Clemens",
+   "Hesse, Christopher",
+   "Chen, Mark",
+   "Sigler, Eric",
+   "Litwin, Mateusz",
+   "Gray, Scott",
+   "Chess, Benjamin",
+   "Clark, Jack",
+   "Berner, Christopher",
+   "McCandlish, Sam",
+   "Radford, Alec",
+   "Sutskever, Ilya",
+   "Amodei, Dario"
+  ],
+  "year": 2020
+ },
+ "1706.03762": {
+  "id": "1706.03762",
+  "title": "Attention Is All You Need",
+  "authors": [
+   "Vaswani, Ashish",
+   "Shazeer, Noam",
+   "Parmar, Niki",
+   "Uszkoreit, Jakob",
+   "Jones, Llion",
+   "Gomez, Aidan N.",
+   "Kaiser, Lukasz",
+   "Polosukhin, Illia"
+  ],
+  "year": 2017
+ },
+ "1810.04805": {
+  "id": "1810.04805",
+  "title": "BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding",
+  "authors": [
+   "Devlin, Jacob",
+   "Chang, Ming-Wei",
+   "Lee, Kenton",
+   "Toutanova, Kristina"
+  ],
+  "year": 2018
+ },
+ "2006.11239": {
+  "id": "2006.11239",
+  "title": "Denoising Diffusion Probabilistic Models",
+  "authors": [
+   "Ho, Jonathan",
+   "Jain, Ajay",
+   "Abbeel, Pieter"
+  ],
+  "year": 2020
+ },
+ "2304.02643": {
+  "id": "2304.02643",
+  "title": "Segment Anything",
+  "authors": [
+   "Kirillov, Alexander",
+   "Mintun, Eric",
+   "Ravi, Nikhila",
+   "Mao, Hanzi",
+   "Rolland, Chloe",
+   "Gustafson, Laura",
+   "Xiao, Tete",
+   "Whitehead, Spencer",
+   "Berg, Alexander C.",
+   "Lo, Wan-Yen",
+   "Dollár, Piotr",
+   "Girshick, Ross"
+  ],
+  "year": 2023
+ },
+ "2010.02502": {
+  "id": "2010.02502",
+  "title": "Denoising Diffusion Implicit Models",
+  "authors": [
+   "Song, Jiaming",
+   "Meng, Chenlin",
+   "Ermon, Stefano"
+  ],
+  "year": 2020
+ },
+ "2208.01618": {
+  "id": "2208.01618",
+  "title": "An Image is Worth One Word: Personalizing Text-to-Image Generation using Textual Inversion",
+  "authors": [
+   "Gal, Rinon",
+   "Alaluf, Yuval",
+   "Atzmon, Yuval",
+   "Patashnik, Or",
+   "Bermano, Amit H.",
+   "Chechik, Gal",
+   "Cohen-Or, Daniel"
+  ],
+  "year": 2022
+ },
+ "2112.10752": {
+  "id": "2112.10752",
+  "title": "High-Resolution Image Synthesis with Latent Diffusion Models",
+  "authors": [
+   "Rombach, Robin",
+   "Blattmann, Andreas",
+   "Lorenz, Dominik",
+   "Esser, Patrick",
+   "Ommer, Björn"
+  ],
+  "year": 2021
+ },
+ "1312.5602": {
+  "id": "1312.5602",
+  "title": "Playing Atari with Deep Reinforcement Learning",
+  "authors": [
+   "Mnih, Volodymyr",
+   "Kavukcuoglu, Koray",
+   "Silver, David",
+   "Graves, Alex",
+   "Antonoglou, Ioannis",
+   "Wierstra, Daan",
+   "Riedmiller, Martin"
+  ],
+  "year": 2013
+ },
+ "2203.02155": {
+  "id": "2203.02155",
+  "title": "Training language models to follow instructions with human feedback",
+  "authors": [
+   "Ouyang, Long",
+   "Wu, Jeff",
+   "Jiang, Xu",
+   "Almeida, Diogo",
+   "Wainwright, Carroll L.",
+   "Mishkin, Pamela",
+   "Zhang, Chong",
+   "Agarwal, Sandhini",
+   "Slama, Katarina",
+   "Ray, Alex",
+   "Schulman, John",
+   "Hilton, Jacob",
+   "Kelton, Fraser",
+   "Miller, Luke",
+   "Simens, Maddie",
+   "Askell, Amanda",
+   "Welinder, Peter",
+   "Christiano, Paul",
+   "Leike, Jan",
+   "Lowe, Ryan"
+  ],
+  "year": 2022
+ },
+ "1707.06347": {
+  "id": "1707.06347",
+  "title": "Proximal Policy Optimization Algorithms",
+  "authors": [
+   "Schulman, John",
+   "Wolski, Filip",
+   "Dhariwal, Prafulla",
+   "Radford, Alec",
+   "Klimov, Oleg"
+  ],
+  "year": 2017
+ },
+ "1801.01290": {
+  "id": "1801.01290",
+  "title": "Soft Actor-Critic: Off-Policy Maximum Entropy Deep Reinforcement Learning with a Stochastic Actor",
+  "authors": [
+   "Haarnoja, Tuomas",
+   "Zhou, Aurick",
+   "Abbeel, Pieter",
+   "Levine, Sergey"
+  ],
+  "year": 2018
+ },
+ "2010.11929": {
+  "id": "2010.11929",
+  "title": "An Image is Worth 16x16 Words: Transformers for Image Recognition at Scale",
+  "authors": [
+   "Dosovitskiy, Alexey",
+   "Beyer, Lucas",
+   "Kolesnikov, Alexander",
+   "Weissenborn, Dirk",
+   "Zhai, Xiaohua",
+   "Unterthiner, Thomas",
+   "Dehghani, Mostafa",
+   "Minderer, Matthias",
+   "Heigold, Georg",
+   "Gelly, Sylvain",
+   "Uszkoreit, Jakob",
+   "Houlsby, Neil"
+  ],
+  "year": 2020
+ },
+ "2103.00020": {
+  "id": "2103.00020",
+  "title": "Learning Transferable Visual Models From Natural Language Supervision",
+  "authors": [
+   "Radford, Alec",
+   "Kim, Jong Wook",
+   "Hallacy, Chris",
+   "Ramesh, Aditya",
+   "Goh, Gabriel",
+   "Agarwal, Sandhini",
+   "Sastry, Girish",
+   "Askell, Amanda",
+   "Mishkin, Pamela",
+   "Clark, Jack",
+   "Krueger, Gretchen",
+   "Sutskever, Ilya"
+  ],
+  "year": 2021
+ }
+}
