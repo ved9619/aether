@@ -1,10 +1,25 @@
 # Aether · Retrieval research lab
 
+[**Open the live demo**](https://ved9619.github.io/aether/) · [Automated checks](https://github.com/ved9619/aether/actions/workflows/test.yml)
+
 Can a search engine find a paper from three words of its title? Aether turns that
 question into a reproducible experiment. Choose a corpus and a ranker, inspect
 every regression, then replay the exported study with Python alone.
 
 ![Aether dashboard](dashboard.png)
+
+## Explore the results
+
+The public demo contains 24 precomputed studies. Pick a ranker and a query length from one to eight terms, select **View study**, then click a bar to inspect the corresponding paper. Every download includes the exact input vectors, scoring code, report, trace and checksums.
+
+| Three-term experiment | Queries scored | Overlap MRR | Candidate MRR | Paired 95% interval for the difference |
+| --- | ---: | ---: | ---: | ---: |
+| BM25 | 40 | 0.754 | 0.805 | −0.0001 to +0.1057 |
+| Auto selected TF-IDF | 20 | 0.794 | 0.813 | −0.0889 to +0.1150 |
+
+Both intervals include zero. The experiment does not establish a reliable winner. The rows use different query sets, so compare each candidate with its own baseline.
+
+**Auto** shuffles queries with seed 17, compares BM25 and TF-IDF on the first half, then scores the winner on the remaining queries. All 40 abstracts remain searchable. The tie breaker favors BM25. Once you use the test results to change settings, treat follow-up results as exploratory.
 
 ## Run locally
 
@@ -21,7 +36,9 @@ Open [the console](http://127.0.0.1:8741) or [API documentation](http://127.0.0.
 Use Ctrl+C to stop. The frozen demo needs no API key or network after installation.
 Live mode sends up to five keywords to arXiv. Space live requests at least three seconds apart.
 For optional commentary start Ollama locally with llama3.2 installed, or set AETHER_MODEL
-before starting Aether. Only the hypothesis and aggregate scores go to the model.
+before starting Aether. The local model receives the hypothesis and aggregate results. Live mode also supplies the question and up to three matched abstract sentences for a provisional summary. It has no access to the experiment worker.
+
+Choose **arXiv · Live search** and try “How does information retrieval work?” Aether ranks abstract sentences by distinct query terms matched and links each excerpt to the paper. It also proposes an exploratory question from underrepresented term pairs. The numerical experiment tests document retrieval, independently of the literature summary.
 
 ## A 90-second walkthrough
 
@@ -64,9 +81,11 @@ flowchart LR
 
 ```sh
 python -m unittest discover -s tests -v
+python build_demo.py
+python verify_demo.py
 # Optional browser check with installed Google Chrome, port 8741 free
 python -m pip install playwright
 python smoke.py
 ```
 
-The browser check writes dashboard.png and creates a local demo run. GitHub Actions runs the offline suite and checks JavaScript syntax. Model tests simulate Ollama responses.
+The browser check writes dashboard.png and creates a local demo run. GitHub Actions tests the API, checks JavaScript syntax and replays all 24 bundles before deploying to GitHub Pages. Model tests simulate Ollama responses.
