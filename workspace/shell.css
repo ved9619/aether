@@ -94,7 +94,7 @@ body {
     max-height: calc(100dvh - 164px);
   }
 }
-.dark {
+:root.dark {
   color-scheme: dark;
   --ink: #e5f4ec;
   --muted: #b6cfc6;
@@ -706,5 +706,19 @@ body[data-view="writeNav"] main > .row small {
   #libraryIntro.empty + #collections {
     display: grid;
     gap: 12px;
+  }
+}
+@media (max-width: 370px) {
+  #rail .logo {
+    gap: 6px;
+    font-size: 19px;
+  }
+  #rail #theme {
+    font-size: 0;
+    gap: 0;
+    padding: 9px;
+  }
+  #rail #menu {
+    white-space: nowrap;
   }
 }

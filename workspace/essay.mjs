@@ -47,6 +47,7 @@ function preview() {
     $("clearEssay").hidden = empty;
     $("preview").hidden = empty;
     $("lookupHint").hidden = !online();
+    $("lookupNotice").hidden = !online();
     $("autoDemo").hidden = !online();
   }
   if (!online()) return;

@@ -3,12 +3,12 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Essay checker · Aether</title>
+    <title>Aether · Check your essay against its sources</title>
     <meta
       name="description"
       content="Check essay claims against cited research, search for papers and save reading notes. Free, with no account required."
     />
-    <meta property="og:title" content="Aether · Your research workspace" />
+    <meta property="og:title" content="Aether · AI essay checker" />
     <meta
       property="og:description"
       content="Paste your essay to check its claims against the papers you cite."
@@ -23,51 +23,39 @@
   <body>
     <main id="landing">
       <div id="intro">
-        <div class="eyebrow">Essay checker</div>
-        <h1>Check your <em>claims.</em></h1>
-        <p>
-          Paste your essay with its references. Compare each claim with the cited research.
-        </p>
+        <div class="heroCopy">
+        <div class="eyebrow">AI essay checker</div>
+        <h1>Do your sources <br>support <em>your claims?</em></h1>
+        <p>Aether finds the papers you cite, flags claims that need review and shows you the evidence behind each result.</p>
+        <img src="./evidence.svg" class="heroArt" alt="" width="330" height="240">
+        </div>
         <div class="checker" id="quickCheck">
           <form id="reviewForm">
-            <div class="editorHead"><label for="essay"
-              >Your essay</label><span id="wordCount">0 words</span></div>
-            <textarea
-              id="essay"
-              rows="8"
-              required
-              spellcheck="false"
-              autocomplete="off"
-              placeholder="Paste your essay here, including the reference list…"
-            ></textarea>
+            <div class="editorHead">
+             <label for="essay"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h9l5 5v13H5z M14 3v6h5 M9 13h6 M9 17h4"/></svg>Your essay</label>
+             <button id="autoDemo" type="button"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h10v14H4V6 M4 6l3-3 M8 21h12V8 M8 9h5 M8 13h4"/></svg>Try an example</button>
+            </div>
+            <textarea id="essay" rows="7" required spellcheck="false" autocomplete="off" placeholder="Paste your essay here, including your reference list…"></textarea>
             <div class="row quickBar">
-              <button id="autoDemo" type="button">Try an example</button>
-              <button
-                id="settingsToggle"
-                type="button"
-                aria-controls="checkSettings"
-                aria-expanded="false"
-              >
-                Settings
-              </button>
+              <span id="wordCount">0 words</span>
+              <button id="settingsToggle" type="button" aria-controls="checkSettings" aria-expanded="false"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h3m4 0h11M3 17h11m4 0h3M10 7a2 2 0 1 1-4 0 2 2 0 1 1 4 0m8 10a2 2 0 1 1-4 0 2 2 0 1 1 4 0"/></svg>Settings</button>
               <button type="reset" id="clearEssay" hidden>Clear</button>
-              <button id="start" class="primary">Check essay →</button>
+              <button id="start" class="primary">Check essay <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></button>
               <button id="stop" type="button" hidden>Stop</button>
             </div>
             <div id="checkSettings" hidden>
               <button id="demo" type="button">Local example</button>
               <!-- checker-options -->
             </div>
-            <div id="lookupHint">
-              <p class="fine">
-                Your essay stays on this device. Reference details go to
-                research indexes. <a href="./about.html">Privacy</a>
-              </p>
-              <!-- checker-preview -->
-            </div>
+            <div id="lookupHint"><!-- checker-preview --></div>
           </form>
-          <div class="legend" id="legend"><span>Matching evidence</span><span>Needs review</span><span>Conflict or no match</span></div>
+          <div class="assurance"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 10h12v11H6z M8 10V7a4 4 0 0 1 8 0v3 M12 15v2"/></svg><span>Your essay stays on this device. <span id="lookupNotice">Only citation details go to research indexes.</span> <a href="./about.html">Privacy</a></span></div>
           <!-- checker-report -->
+          <div id="walkthrough" aria-label="How it works">
+<div><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 3h12v6M4 3v17h7 M8 7h4 M8 11h2 M19 15a4 4 0 1 1-8 0 4 4 0 1 1 8 0 M18 18l4 4"/></svg><div><h2>Find the papers</h2><p>Aether looks up the references in your essay.</p></div></div>
+<div><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18v14H3z M12 5v14 M6 10h3 M6 14h2 M15 10h3 M15 14h2"/></svg><div><h2>Compare claims</h2><p>Local AI checks sentences against open papers or abstracts.</p></div></div>
+<div><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h14v16H5z M8 9h8 M8 14l2 2 5-5"/></svg><div><h2>Review the evidence</h2><p>Open highlighted passages and check the original context.</p></div></div>
+          </div>
         </div>
       </div>
     </main>

@@ -1,88 +1,186 @@
-body #intro {
-  padding-top: clamp(30px, 6vh, 70px);
+body:has(#landing) {
+  background:
+    radial-gradient(ellipse 70% 480px at 85% 0%, #d9eee481, transparent),
+    var(--bg);
+  min-height: 100vh;
 }
-#intro h1 {
-  font-size: clamp(42px, 5.4vw, 74px);
-  margin: 0 auto 16px;
+.dark body:has(#landing) {
+  background:
+    radial-gradient(ellipse 70% 480px at 85% 0%, #19463b91, transparent),
+    var(--bg);
 }
-#intro > p {
-  max-width: 620px;
-  margin: auto;
-  text-wrap: balance;
+body #landing {
+  width: min(930px, 88%);
+  padding-bottom: 46px;
+}
+#landing #intro {
+  padding-top: clamp(34px, 6.2vh, 78px);
+  max-width: none;
+}
+#landing .threadArt {
+  display: none;
+}
+.heroCopy {
+  position: relative;
+}
+#landing .eyebrow {
+  font-size: 11px;
+  letter-spacing: 0.15em;
+}
+#landing #intro h1 {
+  font-family: Georgia, serif;
+  font-size: clamp(48px, 4.8vw, 71px);
+  letter-spacing: -0.055em;
+  line-height: 1.04;
+  margin: 16px 0;
+}
+#landing .heroCopy p {
+  font-size: clamp(16px, 1.26vw, 18px);
   color: var(--muted);
+  line-height: 1.55;
+  max-width: min(65%, 570px);
+  text-wrap: pretty;
 }
-#quickCheck {
-  max-width: 740px;
+.heroArt {
+  width: 33%;
+  height: auto;
+  position: absolute;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+}
+#landing #quickCheck {
+  max-width: none;
   text-align: left;
-  margin: 24px auto 0;
+  margin: clamp(22px, 3.6vh, 36px) 0 0;
   padding: 0;
 }
-#quickCheck form {
+#landing #reviewForm {
   margin: 0;
+  padding: 0 26px;
+  background: var(--panel);
+  border: 1px solid #cdded5;
+  box-shadow:
+    0 2px 4px #153f3020,
+    0 15px 40px -15px #173a3321;
+  border-radius: 20px;
+}
+.dark #landing #reviewForm {
   border-color: var(--line);
-  box-shadow: 0 8px 30px #1239320a;
-  padding: 18px 20px 14px;
 }
-#quickCheck form:focus-within {
+#landing #reviewForm:focus-within {
   border-color: var(--accent);
+  box-shadow:
+    0 0 0 3px #41957120,
+    0 12px 32px #11392d0b;
 }
-#quickCheck #essay {
-  border: 0;
-  padding: 3px 2px;
+.editorHead,
+.editorHead label,
+#landing .quickBar button,
+#landing #autoDemo,
+.assurance,
+#walkthrough > div {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.editorHead {
+  justify-content: space-between;
+  min-height: 65px;
+  border-bottom: 1px solid var(--line);
+}
+.editorHead label {
+  font-size: 16px;
+  color: var(--ink);
+  letter-spacing: -0.02em;
+}
+#landing svg {
+  flex-shrink: 0;
+}
+.editorHead svg {
+  color: var(--accent);
+}
+#landing #autoDemo,
+#landing #settingsToggle,
+#landing #clearEssay {
+  font-weight: 550;
+  font-size: 14px;
+  background: none;
+  color: var(--accent);
+  padding: 9px 0 9px 6px;
+  border: none;
+}
+#landing #autoDemo:hover,
+#landing #settingsToggle:hover,
+#landing #clearEssay:hover {
+  text-decoration: underline;
+}
+#landing #essay {
+  display: block;
+  min-height: 115px;
+  height: clamp(150px, 22vh, 270px);
+  margin: 0;
+  width: 100%;
+  padding: 18px 0;
+  border: none;
   line-height: 1.6;
   font-size: 17px;
-  margin: 0;
-  min-height: 110px;
   background: var(--panel);
   color: var(--ink);
-  border-radius: 4px;
+  border-radius: 0;
 }
-#quickCheck #essay:focus {
-  outline-offset: 4px;
-  outline-width: 1px;
+#landing #essay:focus {
+  outline: none;
+}
+#landing #essay::placeholder {
+  color: var(--muted);
+  opacity: 0.8;
 }
 #quickCheck .quickBar {
   justify-content: flex-start;
-  gap: 8px;
-  margin-top: 10px;
+  gap: 16px;
+  margin-top: 4px;
+  border-top: 1px solid var(--line);
+  padding: 16px 0;
 }
-#quickCheck .quickBar button {
+#wordCount {
   font-size: 14px;
-  padding: 10px 14px;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+  border-right: 1px solid var(--line);
+  padding-right: 18px;
 }
-#quickCheck #start {
+#landing #settingsToggle {
+  padding-left: 0;
+  color: var(--muted);
+}
+#landing .quickBar :is(#start, #stop) {
   margin-left: auto;
+  border-radius: 11px;
+  padding: 15px 24px;
+  font-weight: 650;
   font-size: 16px;
-  padding: 12px 21px;
+  justify-content: center;
+  gap: 14px;
 }
-#quickCheck #start:disabled {
+#landing .quickBar #start:disabled {
   display: none;
 }
-#quickCheck #stop {
-  margin-left: auto;
+#landing #start {
+  background: var(--accent);
+  box-shadow: 0 3px 6px #0d483122;
+  color: var(--panel);
 }
-#quickCheck .fine,
-#quickCheck #preview {
-  font-size: 13px;
-  line-height: 1.55;
-}
-#lookupHint {
-  border-top: 1px solid var(--line);
-  margin-top: 14px;
-}
-#lookupHint .fine {
-  margin: 11px 0 0;
+#landing #start:hover {
+  filter: brightness(1.1);
 }
 #quickCheck #preview {
-  margin: 8px 0 0;
-  border: 0;
-  padding: 0;
-  background: none;
+  margin: 0 0 16px;
+  font-size: 14px;
 }
 #checkSettings {
-  margin-top: 18px;
-  padding-top: 16px;
   border-top: 1px solid var(--line);
+  padding: 16px 0 20px;
 }
 #checkSettings #demo {
   margin-bottom: 12px;
@@ -90,158 +188,170 @@ body #intro {
 #quickCheck #status:not(:empty) {
   margin: 22px 0;
 }
-@media (max-width: 600px) {
-  body #intro {
-    padding-top: 20px;
-  }
-  #intro h1 {
-    font-size: clamp(35px, 9vw, 46px);
-    text-wrap: balance;
-  }
-  #intro > p {
-    font-size: 15px;
-  }
-  #quickCheck {
-    margin-top: 17px;
-  }
-  #quickCheck form {
-    padding: 13px;
-  }
-  #quickCheck #essay {
-    font-size: 16px;
-    height: 120px;
-  }
-  #quickCheck .quickBar {
-    gap: 6px;
-  }
-  #quickCheck .quickBar button {
-    padding: 9px;
-    font-size: 13px;
-  }
-  #quickCheck #start {
-    width: 100%;
-    order: -1;
-  }
-  #quickCheck #stop {
-    order: -1;
-    width: 100%;
-  }
-  #quickCheck .fine {
-    font-size: 12px;
-  }
-}
-body #landing {
-  width: min(840px, 90%);
-}
-#landing #intro > p {
-  margin: 0;
-  max-width: 620px;
-  text-wrap: pretty;
-}
-#landing #quickCheck {
-  max-width: none;
-  padding: 0;
-  margin: 30px 0 0;
-}
-#landing #reviewForm {
-  padding: 24px 26px 18px;
-  border-radius: 22px;
-}
-#landing #reviewForm:focus-within {
-  border-color: var(--accent);
-}
-.editorHead,
-.legend {
-  display: flex;
-  align-items: center;
-  gap: 15px;
-}
-.editorHead {
-  justify-content: space-between;
-  margin-bottom: 14px;
-}
-.editorHead label {
-  font-size: 16px;
-  color: var(--ink);
-}
-#wordCount {
+#quickCheck .assurance {
+  color: var(--muted);
   font-size: 13px;
-  font-variant-numeric: tabular-nums;
-  color: var(--muted);
+  justify-content: center;
+  line-height: 1.55;
+  margin: 17px 0;
+  gap: 7px;
 }
-#landing #essay {
-  height: clamp(185px, 29vh, 345px);
-  font-size: 17px;
-  line-height: 1.6;
+.assurance svg {
+  width: 16px;
+  height: 16px;
 }
-#landing #essay::placeholder {
-  color: var(--muted);
-  opacity: 0.77;
+.assurance a {
+  margin-left: 3px;
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 2px;
 }
-#quickCheck .quickBar {
-  padding: 16px 0 0;
+#walkthrough {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4%;
   border-top: 1px solid var(--line);
+  padding: 28px 0 0;
+  margin-top: clamp(26px, 4.5vh, 44px);
 }
-#landing #autoDemo {
+#walkthrough > div {
+  align-items: flex-start;
+  gap: 13px;
+}
+#walkthrough svg {
+  width: 38px;
+  height: 38px;
+  padding: 8px;
+  border-radius: 12px;
   background: var(--tint);
   color: var(--accent);
-  border: 1px solid transparent;
 }
-#landing #start {
-  border-radius: 11px;
-  padding: 14px 24px;
+#walkthrough h2 {
   font-weight: 650;
+  letter-spacing: -0.025em;
+  font-size: 16px;
+  line-height: 1.4;
 }
-#lookupHint {
-  border: none;
-}
-#lookupHint .fine {
+#walkthrough p {
+  margin-top: 5px;
+  font-size: 14px;
+  line-height: 1.55;
   color: var(--muted);
 }
-.legend {
-  font-size: 13px;
-  color: var(--muted);
-  gap: 22px;
-  flex-wrap: wrap;
-  margin: 20px 2px;
-}
-.legend span {
-  display: flex;
-  gap: 8px;
-  align-items: center;
-}
-.legend span:before {
-  content: "";
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  background: #31946c;
-}
-.legend span:nth-child(2):before {
-  background: #d19226;
-}
-.legend span:last-child:before {
-  background: #d06555;
-}
-#quickCheck:has(#report:not([hidden])) .legend {
+#quickCheck:has(#report:not([hidden])) #walkthrough {
   display: none;
 }
-@media (max-width: 600px) {
-  #landing #reviewForm {
-    padding: 17px 15px;
+@media (max-width: 1150px) {
+  body #landing {
+    width: 90%;
+  }
+  #walkthrough {
+    gap: 2%;
+  }
+  #walkthrough > div {
+    gap: 8px;
+  }
+  #landing #intro h1 {
+    font-size: clamp(44px, 5vw, 55px);
+  }
+}
+@media (max-width: 740px) {
+  #landing #intro {
+    padding-top: 28px;
+  }
+  #landing .heroCopy p {
+    max-width: 100%;
+    font-size: 15px;
+  }
+  .heroArt {
+    display: none;
+  }
+  #landing #intro h1 {
+    font-size: clamp(34px, 9vw, 46px);
+    margin: 10px 0 12px;
+    letter-spacing: -0.055em;
   }
   #landing #quickCheck {
-    margin: 22px auto;
+    margin-top: 20px;
+  }
+  #landing #reviewForm {
+    padding: 0 16px;
+    border-radius: 16px;
+  }
+  .editorHead {
+    min-height: 54px;
   }
   #landing #essay {
     font-size: 16px;
-    height: clamp(145px, 23vh, 215px);
+    height: clamp(128px, 21vh, 196px);
+    padding: 13px 0;
   }
-  #landing .legend {
-    gap: 9px 15px;
+  #landing #autoDemo,
+  #landing #settingsToggle,
+  #landing #clearEssay,
+  .editorHead label,
+  #wordCount {
+    font-size: 13px;
+    gap: 5px;
+  }
+  #quickCheck .quickBar {
+    gap: 8px 14px;
+    padding: 5px 0 14px;
+  }
+  #wordCount {
+    padding-right: 0;
+    border: none;
+    margin-right: auto;
+  }
+  #landing .quickBar :is(#start, #stop) {
+    width: 100%;
+    padding: 13px;
+  }
+  #quickCheck .assurance {
+    justify-content: flex-start;
+    align-items: flex-start;
+    margin: 14px 2px;
     font-size: 12px;
   }
-  #landing #start {
-    padding: 13px;
+  .assurance svg {
+    margin-top: 1px;
+  }
+  #walkthrough {
+    grid-template-columns: 1fr;
+    gap: 19px;
+    padding-top: 20px;
+    margin-top: 21px;
+  }
+  #walkthrough > div {
+    gap: 13px;
+  }
+  #walkthrough p {
+    margin: 2px 0 0;
+  }
+}
+@media (max-width: 370px) {
+  #landing #intro h1 {
+    font-size: 30px;
+  }
+  .editorHead svg {
+    display: none;
+  }
+  #quickCheck .quickBar {
+    gap: 8px;
+  }
+}
+@media (max-height: 700px) and (min-width: 741px) {
+  #landing #intro {
+    padding-top: 22px;
+  }
+  #landing #intro h1 {
+    font-size: 48px;
+    margin: 9px 0;
+  }
+  .heroArt {
+    max-height: 192px;
+  }
+  #landing #essay {
+    height: 125px;
   }
 }

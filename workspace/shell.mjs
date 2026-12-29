@@ -96,7 +96,7 @@ if (current) {
   selected.setAttribute("aria-current", "page");
   document.body.dataset.view = current;
 }
-if (["essayNav", "browse", "checkNav"].includes(current)) {
+if (!home && ["essayNav", "browse", "checkNav"].includes(current)) {
   const hero =
     document.querySelector("#intro") || document.querySelector("main.checker");
   const art = document.createElementNS("http://www.w3.org/2000/svg", "svg");
