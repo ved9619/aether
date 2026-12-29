@@ -1,3 +1,4 @@
+import {cached,landing} from "./catalog.mjs"
 export const valid = (id) =>
   typeof id === "string" && /^(?:[a-z.-]+\/\d{7}|\d{4}\.\d{4,5})$/i.test(id);
 export const unique = (xs) => [...new Set(xs)];
@@ -206,12 +207,7 @@ export function passage(abstract, query) {
 }
 
 export const isWork = (id) => /^W\d+$/.test(id);
-export function paperLink(p) {
-  if (!isWork(p.id)) return "https://arxiv.org/abs/" + p.id;
-  return /^https:\/\/doi\.org\//i.test(p.doi)
-    ? p.doi
-    : "https://openalex.org/" + p.id;
-}
+export const paperLink=landing
 export async function scholar(
   query,
   signal,
@@ -229,18 +225,9 @@ export async function scholar(
   url.searchParams.set("page", page);
   url.searchParams.set(
     "select",
-    "id,title,doi,cited_by_count,publication_year,primary_location,open_access,authorships,abstract_inverted_index",
+    "id,title,doi,is_retracted,topics,referenced_works,cited_by_count,publication_year,primary_location,open_access,authorships,abstract_inverted_index",
   );
-  const res = await fetch(url, {
-    signal: AbortSignal.any([signal, AbortSignal.timeout(18000)]),
-    credentials: "omit",
-    referrerPolicy: "no-referrer",
-  });
-  if (!res.ok)
-    throw Error(
-      "OpenAlex returned " + res.status + ". Try again later or choose arXiv.",
-    );
-  const d = await res.json();
+  const d=await cached(url,signal)
   const papers = [];
   for (const work of d.results) {
     const id = work.id?.split("/").pop();
@@ -263,7 +250,7 @@ export async function scholar(
         .map((x) => x.author?.display_name)
         .filter(Boolean),
       abstract: clean(tokens.join(" ")),
-      citations: work.cited_by_count,
+      citations: work.cited_by_count,retracted:work.is_retracted,subjects:(work.topics||[]).map(t=>t.display_name),references:(work.referenced_works||[]).map(v=>v.split('/').pop()),
     });
   }
   return {

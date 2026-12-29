@@ -56,7 +56,11 @@
         <div id="scopeRow">
           <select id="scope" aria-label="Research index">
             <option value="all">All disciplines</option>
-            <option value="arxiv">arXiv only</option>
+            <option value="pubmed">PubMed · medicine</option>
+          <option value="europe">Europe PMC</option>
+          <option value="crossref">Crossref</option>
+          <option value="semantic">Semantic Scholar</option>
+          <option value="arxiv">arXiv only</option>
           </select>
           <input
             type="number"
@@ -78,7 +82,7 @@
         <span>Try</span><button>Homeopathy medicine</button
         ><button>Machine learning</button><button>Climate change</button>
       </div>
-      <div id="home">
+      <div id="home"><div id="tracked"></div>
         <div id="pdfStart">
           Already have a paper?
           <a href="./projects.html">Open a PDF in Projects →</a>
@@ -90,6 +94,7 @@
         <div id="guides"></div>
       </div>
       <div id="workspace" hidden>
+        <div id="collections" class="row" hidden><select id="folder" aria-label="Library collection"></select><button id="importRefs">Import RIS or BibTeX</button><input id="refFile" type="file" hidden accept=".ris,.bib,.bibtex,.txt"><button id="toProject">Add visible to project</button></div>
         <div class="row">
           <h2 id="heading"></h2>
           <div class="row" id="actions"></div>
@@ -109,15 +114,16 @@
               <option>Oldest first</option>
             </select>
           </div>
-          <div id="extras" class="row"></div>
+        <div id="localFilters" class="row" hidden><input id="authorFilter" placeholder="Author on this page" aria-label="Author"><input id="subjectFilter" placeholder="Subject on this page" aria-label="Subject"><label><input id="freeOnly" type="checkbox"> Open access</label></div>
+                  <div id="extras" class="row"></div>
         </details>
         <div id="paging" class="row"></div>
-        <div id="results"></div>
+<div id="results"></div>
         <div id="bottom" class="row"></div>
       </div>
     </main>
     <footer>
-      Search keywords go to OpenAlex or DataCite. Saved papers and notes stay in
+      Searches go to the selected index. Saved papers and notes stay in
       this browser.
       <a href="https://github.com/ved9619/aether">GitHub ↗</a>
     </footer>

@@ -1,3 +1,4 @@
+import {duplicates,otherIndex,uniqueRefs} from "./catalog.mjs"
 import {
   valid,
   scholar,
@@ -193,7 +194,7 @@ $("compare").onclick = () => {
     );
     if (saved.get(p.id)?.note)
       add(c, "p", "My notes · " + saved.get(p.id).note);
-    link(c, "Read paper ↗", paperLink(p));
+    if(paperLink(p))link(c, "Read paper ↗", paperLink(p));
   }
 };
 function noteBox(card, p) {
@@ -215,11 +216,12 @@ function card(p) {
   add(
     c,
     "small",
-    [p.year, isWork(p.id) ? p.venue : "ARXIV " + p.id, p.source]
+    [p.year, valid(p.id) ? "ARXIV "+p.id : p.venue, p.source]
       .filter(Boolean)
       .join("  ·  "),
   );
-  link(add(c, "h3", ""), p.title, paperLink(p));
+  if(p.retracted)add(c,"strong","Retracted publication","warning")
+  if(paperLink(p))link(add(c,"h3",""),p.title,paperLink(p));else add(c,"h3",p.title)
   if (p.authors.length) add(c, "p", authors(p), "authors");
   if (hint.has(p.id)) add(c, "p", hint.get(p.id));
 
@@ -253,7 +255,8 @@ function card(p) {
         paint();
       }
     } else {
-      saved.set(p.id, { ...p });
+      if([...saved.values()].some(x=>duplicates(x,p)))return toast("This reference is already in My Library.")
+      saved.set(p.id,{...p});
       noteBox(c, p);
     }
     persist();
@@ -279,14 +282,18 @@ function card(p) {
   const extra = add(actions, "details", "", "more");
   add(extra, "summary", "More");
   const tools = add(extra, "div", "", "row");
-  if (p.year)
-    button(tools, "Download citation", () =>
-      download("arxiv-" + p.id.replace("/", "-") + ".bib", bibtex([p])),
-    );
-  if (isWork(p.id)) {
-    if (p.url) link(tools, "Open access ↗", p.url);
-    if (p.citations) link(tools, "Cited by " + p.citations, "#cites=" + p.id);
-  } else link(tools, "PDF ↗", "https://arxiv.org/pdf/" + p.id);
+  if (p.year)button(tools,"Download citation",async()=>download("reference.bib",(await import('./refs.mjs')).serializeRefs([p],"bibtex")))
+  if (p.url) link(tools, "Open access ↗", p.url);
+  if (isWork(p.id)&&p.citations)link(tools,"Cited by "+p.citations,"#cites="+p.id)
+  else if(p.citations)add(tools,"span",p.citations+" citations")
+  if(valid(p.id))link(tools,"PDF ↗","https://arxiv.org/pdf/"+p.id)
+  if(p.subjects?.length)link(tools,"Related papers","#q="+encodeURIComponent(p.subjects[0]))
+  if(view==="saved"){
+   const fav=button(actions,p.favorite?"★ Favorite":"☆ Favorite",()=>{p.favorite=!p.favorite;persist();paint()})
+   const folder=add(actions,"input","")
+   folder.placeholder="Collection name";folder.value=p.folder||'';folder.maxLength=60;folder.setAttribute('aria-label','Collection name')
+   folder.onchange=()=>{p.folder=folder.value.trim();persist();folders()}
+  }
   button(tools, "Add to project", async () => {
     const { addPaper } = await import("./store.mjs");
     modal("Add to a project");
@@ -393,11 +400,46 @@ function ask(papers) {
   };
   input.focus();
 }
+function folders(){
+ const old=$("folder").value
+ $("folder").replaceChildren(new Option("All papers",""),new Option("Favorites","fav"))
+ for(const name of unique([...saved.values()].map(p=>p.folder).filter(Boolean)))$("folder").add(new Option(name,"f:"+name))
+ $("folder").value=old
+ if($("folder").selectedIndex<0)$("folder").selectedIndex=0
+}
+const savedSearches=JSON.parse(localStorage.getItem("aether:queries")||"[]")
+function track(){
+ const box=$("tracked");box.replaceChildren()
+ if(savedSearches.length)add(box,"h3","Saved searches")
+ for(const item of savedSearches){
+ const group=add(box,'div','','row')
+ link(group,item.label,item.hash)
+ button(group,'Remove',()=>{savedSearches.splice(savedSearches.indexOf(item),1);localStorage.setItem('aether:queries',JSON.stringify(savedSearches));track()})
+ }
+}
+track()
+$("folder").onchange=paint
+$("importRefs").onclick=()=>$("refFile").click()
+$("refFile").onchange=async()=>{
+ try{
+ const file=$("refFile").files[0]
+ const records=(await import("./refs.mjs")).parseRefs(await file.text())
+ let n=0
+ for(const p of records)if(![...saved.values()].some(x=>duplicates(x,p))){saved.set(p.id,p);n++}
+ persist();toast(n+" references imported. Duplicates skipped.");route()
+ }catch{toast("Check that the file is a valid .bib or .ris export.")}finally{$("refFile").value=""}
+}
+for(const id of ["authorFilter","subjectFilter","freeOnly"])$(id).oninput=paint
 function paint() {
   tray();
   $("results").replaceChildren();
   const filter = $("filter").value.toLowerCase().trim();
-  const visible = pool.filter((p) =>
+  const folder=$("folder").value
+  const visible=pool.filter(p=>
+   (view!=="saved"||!folder||(folder==="fav"?p.favorite:"f:"+p.folder===folder))&&
+   (!$("freeOnly").checked||valid(p.id)||p.url)&&
+   p.authors.join(" ").toLowerCase().includes($("authorFilter").value.toLowerCase())&&
+   [p.title,p.abstract,...(p.subjects||[])].join(" ").toLowerCase().includes($("subjectFilter").value.toLowerCase())&&
     [p.title, p.abstract, ...p.authors, saved.get(p.id)?.note]
       .join(" ")
       .toLowerCase()
@@ -416,7 +458,10 @@ function paint() {
           ? "Save a paper from a search or a reading guide to start your library."
           : "No papers found. Try fewer keywords.",
     );
-  $("tools").hidden = !pool.length;
+  $("tools").hidden=$("localFilters").hidden=!pool.length
+  $("toProject").disabled=!visible.length
+  $("toProject").onclick=async()=>{modal("Add "+visible.length+" papers to project");await (await import("./store.mjs")).addPaper($("inside"),visible)}
+
   $("actions").replaceChildren();
   if (view === "guide")
     button(
@@ -430,12 +475,19 @@ function paint() {
   const readable = visible.filter((p) => p.abstract?.trim());
   if (readable.length)
     button($("actions"), "Ask these papers", () => ask(readable), "primary");
+  if(view==="search"&&query){
+    const old=savedSearches.find(x=>x.hash===location.hash)
+    const btn=button($("actions"),old?"Search saved":"Save search",()=>{
+     savedSearches.push({label:query+" · "+$("scope").selectedOptions[0].text,hash:location.hash,ids:pool.map(p=>p.id)})
+     localStorage.setItem("aether:queries",JSON.stringify(savedSearches));track();paint()
+    });btn.disabled=!!old
+    if(old)add($("actions"),"small",pool.filter(p=>!old.ids.includes(p.id)).length+" new on this page since saving")
+  }
   if (visible.length) {
-    const complete = visible.filter((p) => p.year);
-    if (complete.length)
-      button($("extras"), "Export " + complete.length + " · BibTeX", () =>
-        download("aether.bib", bibtex(complete)),
-      );
+    for(const format of ["bibtex","ris"])button($("extras"),"Export "+format.toUpperCase(),async()=>{
+      try{download("aether."+(format==="ris"?"ris":"bib"),(await import("./refs.mjs")).serializeRefs(visible,format))}
+      catch{toast("Could not export this selection. Check the reference details.")}
+    })
     if (view === "saved")
       button($("extras"), "Export notes", () =>
         download(
@@ -453,7 +505,7 @@ function paint() {
             .join("\n\n"),
         ),
       );
-    if (view !== "guide")
+    if (view !== "guide"&&visible.every(p=>valid(p.id)||isWork(p.id)))
       button(
         $("extras"),
         "Copy list link",
@@ -481,7 +533,7 @@ function search(text) {
   if (!value) return;
   const args = new URLSearchParams({ q: value, scope: $("scope").value });
   if ($("year").value) args.set("year", $("year").value);
-  if ($("order").value && $("scope").value === "all")
+  if ($("order").value && !$("order").hidden)
     args.set("order", $("order").value);
   const target = "#" + args;
   if (location.hash === target) route();
@@ -494,7 +546,7 @@ $("finder").onsubmit = (e) => {
 for (const btn of $("suggest").querySelectorAll("button"))
   btn.onclick = () => search(btn.textContent);
 $("scope").onchange = () => {
-  $("order").hidden = $("scope").value !== "all";
+  $("order").hidden=["arxiv","semantic"].includes($("scope").value);
 };
 function pages(params, page, more, provider) {
   for (const id of ["paging", "bottom"]) {
@@ -532,14 +584,20 @@ async function route() {
   if (isWork(cites)) view = "search";
   const page = Math.min(500, Math.max(1, parseInt(params.get("page")) || 1));
   const year = /^[12]\d{3}$/.test(params.get("year")) ? params.get("year") : "";
-  $("scope").value = params.get("scope") === "arxiv" ? "arxiv" : "all";
+  $("scope").value=params.get("scope")||"all"
+  if($("scope").selectedIndex<0)$("scope").value="all"
+  $("collections").hidden=view!=="saved"
+  if(view==="saved")folders()
+  $("localFilters").hidden=true
+  $("authorFilter").value=$("subjectFilter").value=""
+  $("freeOnly").checked=false
   $("scope").onchange();
   $("order").value = params.get("order") || "";
   $("year").value = year;
   $("advanced").open = false;
   $("options").open = false;
   $("advanced").querySelector("summary").textContent = [
-    $("scope").value === "arxiv" ? "arXiv only" : "All disciplines",
+    $("scope").selectedOptions[0].text,
     year ? "since " + year : "",
     "Search filters",
   ]
@@ -580,12 +638,12 @@ async function route() {
         "Saved on this browser. Shared links include paper IDs only. Export notes to keep a separate copy.",
       );
     } else {
-      if (view === "search" && !valid(query) && $("scope").value === "all") {
-        message("Searching OpenAlex…");
+      if(view==="search"&&!valid(query)&&$("scope").value!=="arxiv"){
+        message("Searching "+$("scope").selectedOptions[0].text+"…");
         const opts = { page, year, cites, order: $("order").value };
-        const result = await scholar(query, signal, opts);
+        const result=$("scope").value==="all"?await scholar(query,signal,opts):await otherIndex($("scope").value,query,signal,opts);
         if (signal.aborted) return;
-        pool = result.papers;
+        pool=uniqueRefs(result.papers);
         $("heading").textContent =
           result.total.toLocaleString() +
           (cites ? " works citing " + cites : " results for “" + query + "”");
