@@ -9,7 +9,7 @@ from experiment import evaluate
 
 
 def verify(folder):
-    html = (folder / "index.html").read_text()
+    html = (folder / "lab.html").read_text()
     if 'data-demo="true"' not in html or "/static/" in html or "/docs" in html:
         raise ValueError("Demo HTML still requires the local server")
     for method in ("Auto", "BM25", "TF-IDF"):

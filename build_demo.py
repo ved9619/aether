@@ -73,7 +73,16 @@ def build():
             .replace("ACTIVITY LOG", "ACTIVITY LOG")
             .replace("RETRIEVAL LAB", "RESEARCH LAB")
         )
-        (out / "index.html").write_text(html)
+        html = html.replace(
+            "<strong><span>✳</span> Aether</strong>",
+            '<a href="./" style="margin:0" aria-label="Aether home"><strong><span>✳</span> Aether</strong></a>',
+        )
+        (out / "lab.html").write_text(html)
+        shutil.copy("static/discover.html", out / "index.html")
+        for name in ("discover.mjs", "discover.css", "guides.json", "library.mjs"):
+            shutil.copy(Path("static") / name, out / name)
+        if Path("preview.png").exists():
+            shutil.copy("preview.png", out / "preview.png")
         series = []
         for method in ("BM25", "TF-IDF", "Auto"):
             for width in range(1, 9):

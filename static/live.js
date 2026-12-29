@@ -295,6 +295,9 @@ function enableResearch(demo) {
   change();
   if (!source.selectedIndex) form.requestSubmit();
   else {
+    $("topic").value = (
+      new URLSearchParams(location.search).get("topic") || ""
+    ).slice(0, 120);
     $("title").textContent = "Explore arXiv";
     $("tag").textContent = "LIVE RESEARCH";
     $("hyp").textContent =
