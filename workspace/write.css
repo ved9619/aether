@@ -1,0 +1,24 @@
+main{padding:30px 0;width:min(95%,1320px)}#layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,29%);gap:18px;align-items:start}
+#status{font-size:13px;margin:8px 0 15px}
+#supply,#sheet{border:1px solid var(--line);background:var(--panel);padding:22px;border-radius:15px}
+#sheet{padding:clamp(18px,3vw,44px)}
+#format{justify-content:flex-start;gap:5px;border-bottom:1px solid var(--line);padding-bottom:12px}
+button{font-size:13px;padding:7px 10px}
+#title{width:100%;font:32px Georgia;background:none;border:none;margin:12px 0;padding:8px 0}
+#editor,#bibliography{font:18px/1.8 Georgia;overflow-wrap:anywhere}
+#editor{min-height:46vh;outline-offset:9px}
+#editor:empty:before{content:'Begin writing here, or open Drafting tools for an outline.';color:var(--muted)}
+#editor p,#bibliography p{margin:12px 0;color:inherit}
+#bibliography p{font-size:16px;padding-left:22px;text-indent:-22px}
+[data-ref]{background:var(--tint);color:var(--accent);border-radius:4px;padding:1px 4px}
+#supply{font-size:14px}#supply p{font-size:13px;margin:8px 0}
+#supply select,#find,#supply details button,#citations button{width:100%;margin:6px 0}
+#supply label{display:block;margin-bottom:16px}
+#supply details{padding:12px 0;border-top:1px solid var(--line)}
+#supply h3{margin:10px 0}
+#citations{max-height:240px;overflow:auto;margin:6px 0 14px}
+#citations button{text-align:left;font-weight:500}
+#project{max-width:100%}
+#printed{display:none}
+@media(max-width:850px){#layout{display:block}#supply{margin-top:20px}#editor{min-height:30vh}}
+@media print{main{width:100%;padding:0}#format,#title,#status,main>.row,#supply{display:none}#sheet,#layout,#printed{display:block;border:0;padding:0;color:black;background:white}#printed{font-size:24pt}#editor{min-height:0}[data-ref]{color:black;background:none}}
