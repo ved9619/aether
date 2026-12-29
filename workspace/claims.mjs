@@ -62,11 +62,27 @@ export function splitEssay(text) {
 }
 export function findClaim(raw, rows, sources) {
   const refs = [...raw.matchAll(/\[([\d,\s–-]+)\]/g)];
-  const ids = refs.flatMap((m) => m[1].split(",").map((x) => Number(x) - 1));
+  const ids = refs.flatMap((m) =>
+    m[1].split(",").flatMap((part) => {
+      const [a, b] = part.split(/[–-]/).map(Number);
+      if (b !== undefined && (b < a || b - a > sources.length)) return [-1];
+      return Array.from({ length: (b ?? a) - a + 1 }, (_, n) =>
+        sources.findIndex((s, i) => (s.number ?? i + 1) === a + n),
+      );
+    }),
+  );
   const authorRefs = [...raw.matchAll(/\(([^()]*?\b(?:19|20)\d{2}[a-z]?)\)/gi)];
   for (const ref of authorRefs) {
     for (const part of ref[1].split(";")) {
       const year = part.match(/\d{4}/)?.[0];
+      const author = /^\d{4}[a-z]?$/i.test(part.trim())
+        ? raw
+            .slice(0, ref.index)
+            .trim()
+            .replace(/ et al\.$/i, "")
+            .split(/\s+/)
+            .at(-1) || ""
+        : part;
       const candidates = sources
         .map((s, i) => ({ s, i }))
         .filter(({ s }) => {
@@ -74,7 +90,7 @@ export function findClaim(raw, rows, sources) {
           return (
             family &&
             String(s.year) === year &&
-            words(part).has([...words(family)][0])
+            words(author).has([...words(family)][0])
           );
         });
       ids.push(candidates.length === 1 ? candidates[0].i : -1);
@@ -92,6 +108,13 @@ export function findClaim(raw, rows, sources) {
       reason:
         "Citation could not be mapped. Check the source numbers or author and year.",
     };
+  const blocked = ids.map((i) => sources[i]).find((s) => s.issue);
+  if (blocked)
+    return {
+      ...base,
+      reason: "Reference [" + blocked.number + "] · " + blocked.issue,
+    };
+  base.uncited = !ids.length && sources.some((s) => s.auto);
   if (keys.size < 2 || clean.length > 650)
     return {
       ...base,
@@ -129,6 +152,10 @@ export function verdict(claim) {
   if (!claim.hits.length) return { level: "missing", reason: claim.reason };
   const best = claim.hits[0];
   const unsure = (reason) => ({ level: "review", reason });
+  if (claim.uncited)
+    return unsure(
+      "No mapped citation. These passages are suggestions from your bibliography.",
+    );
   if (claim.multiple)
     return unsure("Several references cited. Review each source separately.");
   if (best.exact)

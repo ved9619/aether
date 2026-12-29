@@ -1,0 +1,211 @@
+import { doiOf, lookup, assess } from "./match.mjs";
+const clean = (t) =>
+  String(t || "")
+    .replace(/<[^>]*>/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+
+const identifier =
+  /(?:https?:\/\/(?:dx\.)?doi\.org\/|doi\s*:\s*)?10\.\d{4,9}\/[-._;()/:a-z0-9]+|(?:arxiv:\s*|https?:\/\/arxiv\.org\/(?:abs|pdf)\/)\d{4}\.\d{4,5}(?:v\d+)?/gi;
+function paperId(t) {
+  const arxiv = t.match(
+    /(?:arxiv:\s*|arxiv\.org\/(?:abs|pdf)\/)(\d{4}\.\d{4,5})/i,
+  );
+  return doiOf(t) || (arxiv ? "10.48550/arxiv." + arxiv[1] : "");
+}
+export function parseEssay(text) {
+  const parts = text
+    .replace(/\r/g, "")
+    .split(
+      /^[ \t]*(?:#+\s*)?(?:references(?: cited)?|bibliography|works cited|reference list)[ \t]*:?[ \t]*$/im,
+    );
+  const entries = [];
+  const lines = (parts[1] || "")
+    .split("\n")
+    .map((x) => x.trim())
+    .filter(Boolean);
+  const marker = /^(?:\[(\d+)\]|(\d{1,4})[.)])\s*/;
+  const numbered = lines.some((x) => marker.test(x));
+  for (const line of lines) {
+    if (
+      /^(?:appendix|acknowledg[e]?ments?|supplementary material)\b/i.test(line)
+    )
+      break;
+    const m = line.match(marker);
+    if (
+      m ||
+      (!numbered &&
+        (!entries.length ||
+          /^[\p{Lu}][^\n]{0,200}?\b(?:19|20)\d\d\b/u.test(line) ||
+          (paperId(line) && paperId(entries.at(-1).text))))
+    ) {
+      entries.push({
+        number: m ? Number(m[1] || m[2]) : entries.length + 1,
+        text: line.slice(m?.[0].length || 0),
+      });
+    } else if (entries.length) entries.at(-1).text += " " + line;
+  }
+  for (const e of entries) {
+    e.doi = paperId(e.text);
+    e.query =
+      e.doi ||
+      e.text
+        .replace(/https?:\/\/\S+/g, "")
+        .trim()
+        .slice(0, 450);
+    if (entries.filter((r) => r.number === e.number).length > 1)
+      e.error = "Duplicate reference number";
+  }
+  let next =
+    Math.max(
+      0,
+      ...entries.map((e) => e.number),
+      ...Array.from(parts[0].matchAll(/\[(\d+)\]/g), (m) => Number(m[1])),
+    ) + 1;
+  const body = parts[0].replace(identifier, (token) => {
+    const doi = paperId(token);
+    let e = entries.find((x) => x.doi === doi);
+    if (!e) {
+      e = { number: next++, doi, text: doi, query: doi };
+      entries.push(e);
+    }
+    return (
+      " [" +
+      e.number +
+      "]" +
+      (token.endsWith(")") ? ")" : "") +
+      (token.endsWith(".") ? "." : "")
+    );
+  });
+  return { entries, body };
+}
+async function request(url, signal) {
+  const r = await fetch(url, {
+    signal,
+    credentials: "omit",
+    referrerPolicy: "no-referrer",
+  });
+  if (r.status === 404) return null;
+  if (!r.ok) throw Error("Index unavailable");
+  return r.json();
+}
+async function openAlex(doi, signal) {
+  const x = await request(
+    "https://api.openalex.org/works/https://doi.org/" +
+      encodeURI(doi) +
+      "?select=id,title,publication_year,doi,is_retracted,authorships,abstract_inverted_index",
+    signal,
+  );
+  if (!x || doiOf(x.doi || "") !== doi) return null;
+  const words = [];
+  for (const [word, positions] of Object.entries(
+    x.abstract_inverted_index || {},
+  ))
+    for (const n of positions) if (n >= 0 && n < 10000) words[n] = word;
+  const authors = (x.authorships || [])
+    .map((a) => a.author?.display_name)
+    .filter(Boolean);
+  return {
+    title: clean(x.title),
+    doi,
+    authors,
+    family: authors[0]?.split(" ").at(-1),
+    year: x.publication_year,
+    abstract: clean(words.join(" ")),
+    retracted: x.is_retracted,
+    provider: "OpenAlex",
+  };
+}
+export async function resolveEntry(entry, signal) {
+  const base = {
+    number: entry.number,
+    title: entry.text,
+    authors: [],
+    pages: [],
+    id: entry.doi,
+    auto: true,
+  };
+  const fail = (issue) => ({ ...base, issue });
+  if (entry.error || !entry.query)
+    return fail(entry.error || "Missing citation details");
+  try {
+    let doi = entry.doi,
+      paper;
+    if (!doi) {
+      const candidates = (await lookup(entry.query, "Crossref", signal)).filter(
+        (m) => m.level === "found",
+      );
+      if (!candidates.length) return fail("No confident title match");
+      if (new Set(candidates.map((m) => m.paper.doi)).size > 1)
+        return fail("Multiple editions matched");
+      paper = candidates[0].paper;
+      doi = doiOf(paper.doi || "");
+    }
+    if (!doi) return fail("No DOI found");
+    base.id = doi;
+    let indexed;
+    try {
+      indexed = await openAlex(doi, signal);
+    } catch {
+      if (signal.aborted) throw Error();
+    }
+    if (indexed?.retracted) return fail("Retracted paper excluded");
+    if (!indexed?.abstract && !paper) {
+      try {
+        paper = (await lookup(doi, "Crossref", signal)).find(
+          (m) => m.level === "found",
+        )?.paper;
+      } catch {
+        if (!indexed) throw Error();
+      }
+    }
+    const p = indexed?.abstract ? indexed : paper || indexed;
+    if (!p) return fail("Record unavailable");
+    if (entry.doi) {
+      const extra = entry.text
+        .replace(identifier, "")
+        .replace(/[^\p{L}]/gu, "");
+      if (
+        extra.length > 12 &&
+        !entry.doi.includes("arxiv.") &&
+        assess(entry.text, p).warnings.length
+      )
+        return fail("Citation details differ from DOI record");
+    }
+    const abstract = clean(p.abstract);
+    return {
+      ...base,
+      title: p.title || entry.text,
+      authors: p.authors,
+      year: p.year,
+      provider: p.provider || "Crossref",
+      pages: abstract ? [abstract] : [],
+      issue: abstract ? "" : "No accessible abstract",
+    };
+  } catch {
+    return fail(signal.aborted ? "Lookup timed out" : "Index unavailable");
+  }
+}
+export async function resolveList(entries, signal, progress) {
+  const out = [];
+  let cursor = 0,
+    completed = 0;
+  async function next() {
+    while (!signal.aborted && cursor < entries.length) {
+      const i = cursor++;
+      const child = new AbortController(),
+        cancel = () => child.abort();
+      signal.addEventListener("abort", cancel, { once: true });
+      const timer = setTimeout(cancel, 14000);
+      try {
+        out[i] = await resolveEntry(entries[i], child.signal);
+      } finally {
+        clearTimeout(timer);
+        signal.removeEventListener("abort", cancel);
+      }
+      if (!signal.aborted) progress(++completed);
+    }
+  }
+  await Promise.all([next(), next()]);
+  return out;
+}

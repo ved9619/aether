@@ -1,0 +1,65 @@
+import assert from "node:assert/strict";
+import { parseEssay, resolveList } from "../workspace/bibliography.mjs";
+const x = parseEssay(
+  "Secret claim [7]. Another (Lee, 2020).\nReferences\n[7] 10.1234/xyz\n[9] Lee (2020). Real World Test Study.\nJournal.",
+);
+assert.deepEqual(
+  x.entries.map((e) => e.number),
+  [7, 9],
+);
+assert.ok(!x.body.includes("Journal"));
+assert.equal(
+  parseEssay("Example (https://doi.org/10.1234/test).").entries[0].doi,
+  "10.1234/test",
+);
+assert.equal(parseEssay("Secret [1].").entries.length, 0);
+assert.equal(
+  parseEssay(
+    "Example.\nWorks Cited\nLee, A. (2021). Title\nKim, A. (2019). Other",
+  ).entries.length,
+  2,
+);
+const urls = [];
+global.fetch = async (url) => {
+  urls.push(url);
+  if (url.includes("crossref"))
+    return Response.json({
+      message: {
+        items: [
+          {
+            DOI: "10.1234/lee",
+            title: ["Real World Test Study"],
+            author: [{ family: "Lee" }],
+            published: { "date-parts": [[2020]] },
+          },
+        ],
+      },
+    });
+  return Response.json({
+    doi: url.split("doi.org/")[1].split("?")[0],
+    title: "Real World Test Study",
+    authorships: [{ author: { display_name: "A Lee" } }],
+    publication_year: 2020,
+    abstract_inverted_index: { test: [1], Example: [0] },
+  });
+};
+const list = await resolveList(
+  x.entries,
+  new AbortController().signal,
+  () => {},
+);
+assert.deepEqual(
+  list.map((p) => p.pages[0]),
+  ["Example test", "Example test"],
+);
+assert.ok(!urls.join("").includes("Secret"));
+console.log("Bibliography extraction and lookup passed");
+
+import { findClaim, verdict, indexSources } from "../workspace/claims.mjs";
+const rows = indexSources(list);
+const check = (text) => verdict(findClaim(text, rows, list));
+assert.equal(check("Example test [7].").level, "match");
+assert.equal(check("Example test [8].").level, "missing");
+assert.equal(check("Example test.").level, "review");
+list[0].issue = "No accessible abstract";
+assert.equal(check("Example test [7].").level, "missing");

@@ -90,6 +90,7 @@ export async function lookup(input, source, signal) {
       cross
         ? {
             title: x.title?.[0] || "",
+            abstract: x.abstract || "",
             doi: x.DOI,
             year: x.published?.["date-parts"]?.[0]?.[0],
             family: x.author?.[0]?.family,
