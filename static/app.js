@@ -131,4 +131,25 @@ document.querySelector('form').onsubmit=async e=>{
  await refresh(id)
  }catch(error){fail(error)}
 }
-refresh().catch(fail)
+if(document.documentElement.dataset.demo){
+ $('history').hidden=true
+ $('source').parentElement.hidden=true
+ $('ai').parentElement.hidden=true
+ add(document.querySelector('form'),'p','Precomputed on 40 arXiv papers. Download any study to replay it locally.').style.color='#ccdfdb'
+ async function demo(){
+  const id=$('method').value+'-'+$('width').value
+  active=id
+  $('run').disabled=true
+  const s=await api('./'+id+'.json')
+  if(active!==id)return
+  $('hyp').textContent='Hypothesis · '+s.hypothesis
+  $('events').replaceChildren()
+  s.events.forEach(log)
+  display(s)
+  $('tag').textContent=s.verdict.toUpperCase()+' · '+s.plan.method+' · UP TO '+s.plan.width+' TERMS'
+  $('download').href='./'+id+'.zip'
+  $('run').disabled=false
+ }
+ document.querySelector('form').onsubmit=e=>{e.preventDefault();demo().catch(fail)}
+ demo().catch(fail)
+}else refresh().catch(fail)

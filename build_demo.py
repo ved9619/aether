@@ -1,0 +1,55 @@
+"""Build GitHub Pages from fresh offline studies, never from user history."""
+
+import json
+import os
+import shutil
+import tempfile
+from pathlib import Path
+
+
+def build():
+    with tempfile.TemporaryDirectory() as tmp:
+        os.environ["AETHER_DB"] = str(Path(tmp) / "demo.sqlite")
+        import lab
+
+        out = Path("_site")
+        out.mkdir(exist_ok=True)
+        for filename in ["app.js", "style.css"]:
+            shutil.copy(Path("static") / filename, out / filename)
+        html = (
+            Path("static/index.html")
+            .read_text()
+            .replace("/static/", "./")
+            .replace('<html lang="en">', '<html lang="en" data-demo="true">')
+            .replace(
+                'href="/docs">API docs',
+                'href="https://github.com/ved9619/aether">GitHub',
+            )
+            .replace("New experiment", "Explore 24 studies")
+            .replace("Run experiment", "View study")
+            .replace("ACTIVITY LOG", "RECORDED STEPS")
+            .replace("RETRIEVAL LAB", "INTERACTIVE DEMO")
+        )
+        (out / "index.html").write_text(html)
+        for method in ("BM25", "TF-IDF", "Auto"):
+            for width in range(1, 9):
+                key = f"{method}-{width}"
+                state = dict(
+                    id=key,
+                    title="Information retrieval",
+                    plan=dict(method=method, width=width),
+                    events=[],
+                )
+                lab.sql("insert into runs values(?,?)", key, json.dumps(state))
+                lab.study(state)
+                if state["events"][-1]["name"] != "Published":
+                    raise RuntimeError(state["events"])
+                (out / f"{key}.zip").write_bytes(lab.bundle(key).body)
+                del state["code"]
+                for paper in state["data"]["papers"]:
+                    del paper["terms"]
+                (out / f"{key}.json").write_text(json.dumps(state))
+
+
+if __name__ == "__main__":
+    build()
