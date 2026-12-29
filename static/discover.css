@@ -491,3 +491,82 @@ mark {
     width: 88px;
   }
 }
+#advanced,
+#pdfStart {
+  text-align: center;
+  margin: 16px auto;
+  font-size: 14px;
+}
+#advanced summary,
+#options summary,
+.more summary {
+  color: #42685e;
+  font-weight: 500;
+  cursor: pointer;
+}
+#pdfStart {
+  margin: 0 auto 48px;
+  color: #516762;
+}
+#home {
+  margin-top: 26px;
+}
+#options {
+  margin-bottom: 14px;
+}
+#options > div {
+  margin-top: 12px;
+}
+#extras {
+  justify-content: flex-start;
+}
+.more[open] {
+  flex-basis: 100%;
+}
+#dialog:has(.quickAsk) {
+  max-width: 750px;
+}
+.quickAsk {
+  width: 100%;
+  overflow-wrap: anywhere;
+}
+.quickAsk form {
+  display: flex;
+  gap: 10px;
+  margin: 18px 0 10px;
+}
+#inside .quickAsk input {
+  margin: 0;
+  flex: 1;
+}
+.quickAsk .row {
+  justify-content: flex-start;
+  gap: 6px;
+}
+.quickAsk .row button {
+  font-size: 13px;
+  padding: 8px;
+}
+.quickAsk p {
+  margin: 10px 0;
+}
+.quickAI {
+  background: #e3f3e9;
+  border-radius: 12px;
+  padding: 12px;
+}
+.quickAI .hint {
+  font-size: 13px;
+  margin-bottom: 0;
+}
+@media (max-width: 600px) {
+  .quickAsk form {
+    flex-direction: column;
+  }
+  #dialog {
+    padding: 15px;
+  }
+  .quickAsk article {
+    padding: 10px;
+  }
+}

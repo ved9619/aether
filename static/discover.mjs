@@ -9,6 +9,7 @@ import {
   bibtex,
   passage,
 } from "./library.mjs";
+import { retrieve } from "./evidence.mjs";
 const $ = (id) => document.getElementById(id);
 function add(parent, tag, text, cls) {
   const e = document.createElement(tag);
@@ -274,20 +275,123 @@ function card(p) {
     },
   );
   compare.setAttribute("aria-pressed", chosen.has(p.id));
+  if (p.abstract) button(actions, "Ask this paper", () => ask([p]), "primary");
+  const extra = add(actions, "details", "", "more");
+  add(extra, "summary", "More");
+  const tools = add(extra, "div", "", "row");
   if (p.year)
-    button(actions, "BibTeX", () =>
+    button(tools, "Download citation", () =>
       download("arxiv-" + p.id.replace("/", "-") + ".bib", bibtex([p])),
     );
   if (isWork(p.id)) {
-    if (p.url) link(actions, "Open access ↗", p.url);
-    if (p.citations) link(actions, "Cited by " + p.citations, "#cites=" + p.id);
-  } else link(actions, "PDF ↗", "https://arxiv.org/pdf/" + p.id);
-  button(actions, "+ Project", async () => {
+    if (p.url) link(tools, "Open access ↗", p.url);
+    if (p.citations) link(tools, "Cited by " + p.citations, "#cites=" + p.id);
+  } else link(tools, "PDF ↗", "https://arxiv.org/pdf/" + p.id);
+  button(tools, "Add to project", async () => {
     const { addPaper } = await import("./store.mjs");
     modal("Add to a project");
     await addPaper($("inside"), p);
   });
   if (saved.has(p.id)) noteBox(c, saved.get(p.id));
+}
+function ask(papers) {
+  modal(papers.length === 1 ? "Ask this paper" : "Ask these papers");
+  const box = add($("inside"), "div", "", "quickAsk");
+  add(
+    box,
+    "p",
+    papers.length === 1
+      ? papers[0].title
+      : "Using " +
+          papers.length +
+          " abstracts from this page. Full papers are not included.",
+  );
+  const form = add(box, "form", "");
+  const input = add(form, "input", "");
+  input.required = true;
+  input.maxLength = 350;
+  input.placeholder = "Ask about methods, findings or limitations";
+  input.setAttribute("aria-label", "Your question");
+  const submit = add(form, "button", "Find passages", "primary");
+  const prompts = add(box, "div", "", "row");
+  const status = add(box, "p", "");
+  status.setAttribute("role", "status");
+  const output = add(box, "div", "");
+  const sources = papers.map((p) => ({ ...p, pages: [p.abstract] }));
+  let worker;
+  function stop() {
+    worker?.terminate();
+    worker = null;
+  }
+  $("dialog").addEventListener("close", stop, { once: true });
+  for (const [label, q] of [
+    ["Main findings", "What are the main findings?"],
+    ["Methods", "What methods were used?"],
+    ["Limitations", "What are the limitations?"],
+  ]) {
+    button(prompts, label, () => {
+      input.value = q;
+      form.requestSubmit();
+    });
+  }
+  form.onsubmit = (e) => {
+    e.preventDefault();
+    stop();
+    output.replaceChildren();
+    const q = input.value.trim();
+    const hits = retrieve(sources, q);
+    if (!hits.length) {
+      status.textContent = "No matching text. Try a word from an abstract.";
+      return;
+    }
+    status.textContent =
+      "Closest passages from the abstracts. Check each source before drawing conclusions.";
+    const ai = add(output, "div", "", "quickAI");
+    const draft = add(ai, "p", "");
+    const gen = button(ai, "Write an AI answer", () => {
+      if (worker) {
+        stop();
+        draft.textContent = "";
+        gen.textContent = "Write an AI answer";
+        return;
+      }
+      const job = new Worker("./reviewer.js", { type: "module" });
+      worker = job;
+      gen.textContent = "Cancel";
+      draft.textContent = "Loading the model…";
+      function done(msg) {
+        stop();
+        draft.textContent = msg;
+        gen.textContent = "Write an AI answer";
+      }
+      job.onerror = () =>
+        done("Could not load the model. You can still read the passages.");
+      job.onmessage = ({ data }) => {
+        if (worker !== job) return;
+        if (data.status) draft.textContent = data.status;
+        else
+          done(
+            data.text
+              ? "AI draft · " + data.text
+              : "The model could not answer. Check the passages below.",
+          );
+      };
+      job.postMessage({ mode: "writer", study: { question: q, hits } });
+    });
+    add(
+      ai,
+      "p",
+      "Optional · Loads about 540 MB on first use. AI can make mistakes.",
+      "hint",
+    );
+    hits.forEach((h, i) => {
+      const p = papers.find((p) => p.id === h.id);
+      const c = add(output, "article", "");
+      link(c, "[" + (i + 1) + "] " + h.title + " ↗", paperLink(p));
+      add(c, "p", h.text);
+    });
+  };
+  input.focus();
 }
 function paint() {
   tray();
@@ -321,22 +425,19 @@ function paint() {
       () => copy(location.href),
       "primary",
     );
-  if (view === "search" && terms(query).length && !isWork(query)) {
-    link(
-      $("actions"),
-      "Run in AI lab ↗",
-      "./lab.html?topic=" + encodeURIComponent(query),
-      "pill",
-    );
-  }
+  $("extras").replaceChildren();
+  $("options").hidden = !pool.length;
+  const readable = visible.filter((p) => p.abstract?.trim());
+  if (readable.length)
+    button($("actions"), "Ask these papers", () => ask(readable), "primary");
   if (visible.length) {
     const complete = visible.filter((p) => p.year);
     if (complete.length)
-      button($("actions"), "Export " + complete.length + " · BibTeX", () =>
+      button($("extras"), "Export " + complete.length + " · BibTeX", () =>
         download("aether.bib", bibtex(complete)),
       );
     if (view === "saved")
-      button($("actions"), "Export notes", () =>
+      button($("extras"), "Export notes", () =>
         download(
           "reading-notes.md",
           visible
@@ -354,7 +455,7 @@ function paint() {
       );
     if (view !== "guide")
       button(
-        $("actions"),
+        $("extras"),
         "Copy list link",
         () => {
           if (visible.length > 40)
@@ -435,6 +536,16 @@ async function route() {
   $("scope").onchange();
   $("order").value = params.get("order") || "";
   $("year").value = year;
+  $("advanced").open = false;
+  $("options").open = false;
+  $("advanced").querySelector("summary").textContent = [
+    $("scope").value === "arxiv" ? "arXiv only" : "All disciplines",
+    year ? "since " + year : "",
+    "Search filters",
+  ]
+    .filter(Boolean)
+    .join(" · ");
+
   for (const id of ["paging", "bottom"]) $(id).replaceChildren();
   const home = view === "home";
   $("home").hidden = $("intro").hidden = $("suggest").hidden = !home;
@@ -479,7 +590,7 @@ async function route() {
           result.total.toLocaleString() +
           (cites ? " works citing " + cites : " results for “" + query + "”");
         message(
-          "OpenAlex · Filters below apply to this page. Open a citing work or add papers to a project.",
+          "Select a title to open the paper. “Ask these papers” uses the available abstracts on this page.",
         );
         pages(params, page, result.more);
         paint();
@@ -566,7 +677,7 @@ async function route() {
           .map((x) => x.paper);
         $("heading").textContent = pool.length + " papers for “" + query + "”";
         message(
-          "arXiv · BM25 ranks results within this page. Filters apply to this page.",
+          "Showing arXiv papers only. Change Search filters to search all disciplines.",
         );
       }
     }

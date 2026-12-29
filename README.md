@@ -4,10 +4,14 @@
 
 ![Aether research discovery](preview.png)
 
+## Quick start
+
+Search a topic, choose **Ask these papers**, then choose **Main findings** or type a question. The passages link to papers on the current page with available abstracts. **Ask this paper** limits the question to one abstract. Optional AI drafts use only the displayed passages. Use Projects for full PDFs.
+
 ## Work on a research question
 
 1. Choose **All disciplines** for OpenAlex or **arXiv only** for preprints. Set a year or order before searching. Follow **Cited by** to explore later research.
-2. Use **+ Project** on a paper or import your Saved list from the workspace. Tags, reading stages and source notes are independent for each project.
+2. Use **More → Add to project** on a paper or import your Saved list from the workspace. Tags, reading stages and source notes are independent for each project.
 3. **Attach PDF** keeps the reference metadata. **Add PDFs** imports standalone documents. PDF.js extracts searchable text locally. Scans need OCR first. Tables, formulas and multi-column layouts can be misread. Open the original to verify them.
 4. Select the sources to include. **Find evidence** retrieves up to four passages using keyword overlap, prioritizing distinct sources. Use **Show passage** to verify the highlighted text or **Pin to notes** to save an excerpt. Page numbers count from the start of the PDF.
 5. Optional Qwen answers run in your browser using only the retrieved excerpts. Drafts can contain mistakes. Check the passages before citing. The model loads approximately 540 MB on first use, and device memory can limit availability.
