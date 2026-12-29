@@ -33,7 +33,8 @@
         <a class="brand" href="#home"><span>✳</span> Aether</a>
         <a href="#home" id="browse">Discover</a
         ><a href="#saved" id="library">Saved <b id="count">0</b></a
-        ><a href="./projects.html">Projects</a><a class="labNav" href="./lab.html">AI lab ↗</a>
+        ><a href="./projects.html">Projects</a
+        ><a class="labNav" href="./lab.html">AI lab ↗</a>
       </nav>
     </header>
     <main>
@@ -41,7 +42,8 @@
         <small>DISCOVER &nbsp; / &nbsp; ORGANIZE &nbsp; / &nbsp; ASK</small>
         <h1>Find your next <em>paper.</em></h1>
         <p>
-          Search the literature, organize projects and ask questions across your PDFs.
+          Search the literature, organize projects and ask questions across your
+          PDFs.
         </p>
       </div>
       <form id="finder" role="search">
@@ -57,16 +59,41 @@
         /><button>Search <span>↗</span></button>
       </form>
       <div id="scopeRow">
-      <select id="scope" aria-label="Research index"><option value="all">All disciplines</option><option value="arxiv">arXiv only</option></select>
-      <input type="number" min="1000" max="2100" placeholder="Since year" id="year" aria-label="Published since year" form="finder">
-      <select id="order" aria-label="Index order"><option value="">Relevance</option><option value="cited_by_count:desc">Most cited</option><option value="publication_date:desc">Most recent</option></select>
+        <select id="scope" aria-label="Research index">
+          <option value="all">All disciplines</option>
+          <option value="arxiv">arXiv only</option>
+        </select>
+        <input
+          type="number"
+          min="1000"
+          max="2100"
+          placeholder="Since year"
+          id="year"
+          aria-label="Published since year"
+          form="finder"
+        />
+        <select id="order" aria-label="Index order">
+          <option value="">Relevance</option>
+          <option value="cited_by_count:desc">Most cited</option>
+          <option value="publication_date:desc">Most recent</option>
+        </select>
       </div>
       <div id="suggest">
         <span>Try</span><button>Solar cells</button
         ><button>Graph neural networks</button><button>Quantum optics</button>
       </div>
       <div id="home">
-      <div class="projectBanner"><div><small>YOUR PROJECTS</small><h2>Ask questions across your sources</h2><p>Bring saved abstracts and PDFs together. Verify answers against cited passages.</p></div><a class="pill" href="./projects.html">Open workspace →</a></div>
+        <div class="projectBanner">
+          <div>
+            <small>YOUR PROJECTS</small>
+            <h2>Ask questions across your sources</h2>
+            <p>
+              Bring saved abstracts and PDFs together. Verify answers against
+              cited passages.
+            </p>
+          </div>
+          <a class="pill" href="./projects.html">Open workspace →</a>
+        </div>
         <div class="row">
           <h2>Start with a reading guide</h2>
           <small>4 PAPERS EACH</small>
@@ -101,12 +128,14 @@
             <option>Oldest first</option>
           </select>
         </div>
-        <div id="paging" class="row"></div><div id="results"></div><div id="bottom" class="row"></div>
+        <div id="paging" class="row"></div>
+        <div id="results"></div>
+        <div id="bottom" class="row"></div>
       </div>
     </main>
     <footer>
-      Search keywords go to OpenAlex or DataCite. Saved papers and
-      notes stay in this browser.
+      Search keywords go to OpenAlex or DataCite. Saved papers and notes stay in
+      this browser.
       <a href="https://github.com/ved9619/aether">GitHub ↗</a>
     </footer>
     <div id="tray" hidden>

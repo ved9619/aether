@@ -438,11 +438,56 @@ mark {
   color: #18392f;
   border-radius: 3px;
 }
-#scopeRow,.projectBanner{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap}
-#scopeRow{margin:14px auto}
-#scopeRow input{width:120px}
-#scopeRow select,#scopeRow input{font:500 14px system-ui;padding:10px}
-.projectBanner{justify-content:space-between;background:#e0f2e9;padding:22px;border-radius:18px;margin-bottom:28px}
-#paging,#bottom{margin-top:16px}
-#inside .projectPick{display:grid;gap:10px;width:100%;margin-top:16px}
-@media(max-width:720px){.labNav{display:none}#scopeRow{gap:5px}#scopeRow select,#scopeRow input{padding:7px;font-size:12px;max-width:35%}#scopeRow input{width:88px}}
+#scopeRow,
+.projectBanner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+#scopeRow {
+  margin: 14px auto;
+}
+#scopeRow input {
+  width: 120px;
+}
+#scopeRow select,
+#scopeRow input {
+  font: 500 14px system-ui;
+  padding: 10px;
+}
+.projectBanner {
+  justify-content: space-between;
+  background: #e0f2e9;
+  padding: 22px;
+  border-radius: 18px;
+  margin-bottom: 28px;
+}
+#paging,
+#bottom {
+  margin-top: 16px;
+}
+#inside .projectPick {
+  display: grid;
+  gap: 10px;
+  width: 100%;
+  margin-top: 16px;
+}
+@media (max-width: 720px) {
+  .labNav {
+    display: none;
+  }
+  #scopeRow {
+    gap: 5px;
+  }
+  #scopeRow select,
+  #scopeRow input {
+    padding: 7px;
+    font-size: 12px;
+    max-width: 35%;
+  }
+  #scopeRow input {
+    width: 88px;
+  }
+}

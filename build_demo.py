@@ -81,6 +81,19 @@ def build():
         shutil.copy("static/discover.html", out / "index.html")
         for name in ("discover.mjs", "discover.css", "guides.json", "library.mjs"):
             shutil.copy(Path("static") / name, out / name)
+        for name in [
+            "projects.html",
+            "projects.css",
+            "projects.mjs",
+            "evidence.mjs",
+            "store.mjs",
+        ]:
+            shutil.copy(Path("static") / name, out / name)
+        pdf = out / "pdf"
+        pdf.mkdir(exist_ok=True)
+        for name in ["pdf.min.mjs", "pdf.worker.min.mjs"]:
+            shutil.copy(Path("node_modules/pdfjs-dist/build") / name, pdf / name)
+        shutil.copy("node_modules/pdfjs-dist/LICENSE", pdf / "LICENSE")
         if Path("preview.png").exists():
             shutil.copy("preview.png", out / "preview.png")
         series = []
