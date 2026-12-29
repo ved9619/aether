@@ -56,6 +56,7 @@ export function splitEssay(text) {
   return sentences(
     text
       .trim()
+      .replace(/([.!?])\s+(\[[\d,\s–-]+\])(?=\s|$)/g, " $2$1")
       .split(/^\s*(?:references|bibliography|works cited)\s*:?\s*$/im)[0],
   );
 }

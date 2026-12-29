@@ -36,3 +36,8 @@ assert.equal(
 console.log(
   "Claim boundaries, citation scope, numeric and negation checks passed",
 );
+
+assert.deepEqual(splitEssay("First claim. [2] Next sentence."), [
+  "First claim [2].",
+  "Next sentence.",
+]);

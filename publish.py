@@ -36,6 +36,7 @@ for name in [
     "write.html",
     "about.html",
     "check.html",
+    "essay.html",
 ]:
     p = out / name
     if not p.exists():

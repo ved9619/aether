@@ -117,5 +117,23 @@ with sync_playwright() as pw:
     p.click("#checkButton")
     p.wait_for_selector("#result .check")
     assert p.evaluate("document.documentElement.scrollWidth<=390")
+    p.goto(url + "essay.html#draft")
+    p.wait_for_function(
+        "document.querySelector('#essay').value.includes('My literature review.')"
+    )
+    assert "[1]" in p.input_value("#essay")
+    p.click("#demo")
+    p.select_option("#mode", "text")
+    p.click("#start")
+    p.wait_for_selector("#results summary")
+    assert p.locator("#results summary").count() == 4
+    p.locator("#results summary").first.click()
+    assert "in winter" in p.locator("#results blockquote").first.inner_text()
+    assert p.evaluate("document.documentElement.scrollWidth<=390")
+    with p.expect_download() as report:
+        p.click("#download")
+    assert "40 rooftops" in report.value.path().read_text()
+    p.fill("#essay", "A different essay.")
+    assert not p.is_visible("#report")
     assert not errors, errors
     print("PASS")

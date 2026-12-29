@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <title>Essay claim checker · Aether</title>
+    <link rel="stylesheet" href="./discover.css" />
+    <link rel="stylesheet" href="./check.css" />
+    <link rel="stylesheet" href="./essay.css" />
+  </head>
+  <body>
+    <main class="checker">
+      <div class="row">
+        <small>ESSAY CLAIM CHECKER</small
+        ><a href="./check.html">Check a reference ↗</a>
+      </div>
+      <h1>Does the evidence back you up?</h1>
+      <p>
+        Compare each English sentence with your sources. Select a highlighted
+        claim to inspect the original wording.
+      </p>
+      <form id="reviewForm">
+        <div class="row">
+          <label for="essay">Your essay</label
+          ><button type="button" id="demo">Try an example</button>
+        </div>
+        <textarea
+          id="essay"
+          rows="7"
+          required
+          spellcheck="false"
+          autocomplete="off"
+          placeholder="Paste your essay here. Leave out the bibliography."
+        ></textarea>
+        <div class="row">
+          <label for="collection">Evidence</label
+          ><select id="collection">
+            <option value="">Paste source text</option></select
+          ><button type="button" hidden id="draft">Load writing draft</button>
+        </div>
+        <textarea
+          id="evidence"
+          rows="5"
+          spellcheck="false"
+          required
+          autocomplete="off"
+          placeholder="Paste the relevant passage or abstract. To compare multiple papers, add them in Projects."
+        ></textarea>
+        <ol id="sourceList" hidden></ol>
+        <p class="fine">
+          Use [1] for the first source, [2] for the second, or (Lee, 2022) for a
+          matching project paper. Check the numbering before running. Other
+          sentences search all selected sources.
+          <a href="./projects.html">Add papers or PDFs ↗</a>
+        </p>
+        <hr />
+        <div class="row">
+          <label for="mode">Analysis</label
+          ><select id="mode">
+            <option value="auto">Local AI · WebGPU or CPU</option>
+            <option value="wasm">Local AI · CPU only</option>
+            <option value="text">Passages only · no AI</option>
+          </select>
+        </div>
+        <p id="privacy" class="fine">
+          Essay and source text stay in this tab. AI loads MobileBERT from
+          Hugging Face on first use (~99 MB on WebGPU or ~27 MB on CPU, plus a
+          21 MB runtime). No account or key required.
+        </p>
+        <div class="row actions">
+          <button class="primary" id="start">Check essay →</button
+          ><button type="button" hidden id="stop">Stop</button
+          ><button type="reset">Clear</button>
+        </div>
+      </form>
+      <p role="status" id="status"></p>
+      <div id="report" hidden>
+        <div class="row">
+          <h2>Evidence review</h2>
+          <button type="button" id="download">Export report</button>
+        </div>
+        <div id="stats"></div>
+        <p class="fine">
+          Green indicates matching text or likely support. Always check context.
+          A missing match may reflect a paraphrase or an incomplete source.
+        </p>
+        <div id="results"></div>
+      </div>
+    </main>
+    <script type="module" src="./essay.mjs"></script>
+  </body>
+</html>

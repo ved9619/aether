@@ -34,7 +34,7 @@ for (const [label, href, path, id] of entries) {
 }
 function current() {
   const id =
-    page === "check.html"
+    page === "check.html" || page === "essay.html"
       ? "checkNav"
       : page === "write.html"
         ? "writeNav"
