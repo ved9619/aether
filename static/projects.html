@@ -23,6 +23,7 @@
         </div>
         <div class="row">
           <button id="new">+ New project</button
+          ><button id="review">Review sources</button
           ><button id="rename">Rename</button
           ><button id="export">Export notes</button
           ><button id="bib">BibTeX</button>
@@ -35,11 +36,15 @@
             <h2>Sources</h2>
             <small id="total"></small>
           </div>
-          <button class="primary" id="upload">+ Add PDFs</button>
+          <button class="primary" id="upload">+ Add PDFs or text</button>
+          <label class="fine"
+            ><input type="checkbox" id="useOCR" /> Read scanned pages (English
+            OCR)</label
+          >
           <input
             id="files"
             type="file"
-            accept="application/pdf,.pdf"
+            accept="application/pdf,.pdf,.txt,text/plain"
             multiple
             hidden
           />
@@ -162,13 +167,24 @@
             <button class="primary" id="submit">Find evidence →</button>
           </form>
           <div class="row">
-            <button id="overview">Compare findings</button
+            <button id="methods">Methods</button
+            ><button id="limits">Limitations</button
+            ><button id="overview">Compare findings</button
             ><button id="clear">Clear history</button>
           </div>
           <p id="progress" role="status"></p>
           <div id="answers"></div>
         </section>
       </div>
+      <dialog id="matrix">
+        <form method="dialog"><button>Close</button></form>
+        <h2>Review sources</h2>
+        <p>
+          Included sources by year. Expand a title to review its passages. Each
+          excerpt links back to the original text.
+        </p>
+        <div id="rows"></div>
+      </dialog>
     </main>
     <dialog id="savedBox">
       <div class="row">

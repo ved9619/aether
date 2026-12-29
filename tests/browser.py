@@ -1,0 +1,91 @@
+from playwright.sync_api import sync_playwright
+import threading, sys, http.server, functools, zipfile
+
+url = "https://ved9619.github.io/aether/"
+if "public" not in sys.argv:
+    server = http.server.ThreadingHTTPServer(
+        ("127.0.0.1", 0),
+        functools.partial(http.server.SimpleHTTPRequestHandler, directory="_public"),
+    )
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    url = "http://127.0.0.1:%d/" % server.server_port
+with sync_playwright() as pw:
+    b = pw.chromium.launch(channel="chrome")
+    p = b.new_page(viewport=dict(width=1440, height=930))
+    p.set_default_timeout(20000)
+    errors = []
+    p.on("pageerror", lambda e: errors.append(str(e)))
+    p.on("console", lambda e: print(e.text[:400]) if e.type == "error" else None)
+    p.goto(url + "#guide=0")
+    for i in range(2):
+        c = p.locator("article").nth(i)
+        c.locator(".more summary").click()
+        c.get_by_text("Add to project").click()
+        if not i:
+            p.fill(".projectPick input", "Literature review")
+        p.click(".projectPick button")
+        p.wait_for_selector(".projectPick a")
+        if not i:
+            p.click("#close")
+    p.click(".projectPick a")
+    p.wait_for_selector(".source")
+    p.click("#writeNav")
+    p.fill("#editor[contenteditable=true]", "My literature review. ")
+    p.press("#editor", "End")
+    print(p.inner_text("#citations"), p.inner_text("#editor"))
+    for i in range(2):
+        p.locator("#citations button").nth(i).click()
+        print(p.locator("#editor").inner_html())
+    for style in [
+        "apa",
+        "ieee",
+        "harvard-cite-them-right",
+        "modern-language-association",
+        "vancouver",
+    ]:
+        p.select_option("#style", style)
+        p.wait_for_function(
+            "style=>document.querySelector('#editor span').innerText.includes(style)",
+            arg={
+                "apa": "2017",
+                "ieee": "[1]",
+                "harvard-cite-them-right": "2017",
+                "modern-language-association": "Vaswani et al.",
+                "vancouver": "(1)",
+            }[style],
+        )
+        print(style, p.inner_text("#editor"), p.inner_text("#bibliography")[:80])
+        assert p.locator("#bibliography p").count() == 2
+    p.click("#snapshot")
+    p.reload()
+    p.wait_for_selector("#bibliography p")
+    with p.expect_download() as dl:
+        p.click("#docx")
+    assert "My literature review." in p.inner_text("#editor")
+    assert b"My literature review." in zipfile.ZipFile(dl.value.path()).read(
+        "word/document.xml"
+    )
+
+    p.set_viewport_size(dict(width=390, height=830))
+    assert p.evaluate("document.documentElement.scrollWidth<=390")
+    p.click("#askNav")
+    p.wait_for_selector("#projects option", state="attached")
+    p.set_input_files(
+        "#files",
+        dict(
+            name="Study.txt",
+            mimeType="text/plain",
+            buffer=b"Methods included calibration. Results showed 37 degrees. Limitations included the small sample.",
+        ),
+    )
+    p.wait_for_selector(".source:nth-child(3)")
+    p.click("#review")
+    p.locator("#rows summary").last.click()
+    assert "37 degrees" in p.inner_text("#rows")
+    p.click("#matrix form button")
+    p.fill("#question", "calibration temperature")
+    p.click("#submit")
+    p.wait_for_selector("#answers article")
+    assert "37 degrees" in p.inner_text("#answers")
+    assert not errors, errors
+    print("PASS")

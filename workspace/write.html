@@ -1,21 +1,96 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Writing · Aether</title><link rel="stylesheet" href="./discover.css"><link rel="stylesheet" href="./write.css"></head>
-<body><main>
-<div class="row"><div><small>WRITING WORKSPACE</small><h2>Draft & cite</h2></div><select id="project" aria-label="Project"></select></div>
-<p id="status" role="status">Opening draft…</p>
-<div id="layout">
-<section id="sheet">
-<div class="row" id="format"><button data-cmd="bold" aria-label="Bold"><b>B</b></button><button data-cmd="italic" aria-label="Italic"><i>I</i></button><button data-cmd="formatBlock" data-value="h2">Heading</button><button data-cmd="formatBlock" data-value="p">Text</button><button data-cmd="insertUnorderedList">• List</button><button data-cmd="undo">Undo</button><button id="snapshot">Save version</button></div>
-<input id="title" placeholder="Untitled draft" aria-label="Draft title"><h1 id="printed"></h1>
-<div id="editor" contenteditable="false" role="textbox" aria-label="Draft" aria-multiline="true"></div>
-<h2 id="refTitle" hidden>References</h2><div id="bibliography"></div>
-</section>
-<aside id="supply">
-<label>Citation style<select id="style"><option value="apa">APA</option><option value="harvard-cite-them-right">Harvard</option><option value="modern-language-association">MLA</option><option value="ieee">IEEE</option><option value="vancouver">Vancouver</option></select></label>
-<div class="row"><h3>Insert citation</h3><a id="manage">Sources ↗</a></div>
-<p>Place the cursor in your draft, then choose a source. Verify metadata before submission.</p>
-<input id="find" type="search" placeholder="Find a reference" aria-label="Filter references"><div id="citations"></div>
-<details><summary>Drafting tools</summary><button id="outline">Insert review outline</button><button id="review">Build cited evidence draft</button><button id="notes">Insert project notes</button><p>Evidence drafts quote source excerpts. Check the original and add your own analysis.</p></details>
-<details><summary>Version history</summary><div id="versions"></div></details>
-<h3>Export</h3><div class="row"><button id="docx">Word</button><button id="md">Markdown</button><button id="pdf">Print / PDF</button></div>
-</aside></div></main><script type="module" src="./write.mjs"></script></body></html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Writing · Aether</title>
+    <link rel="stylesheet" href="./discover.css" />
+    <link rel="stylesheet" href="./write.css" />
+  </head>
+  <body>
+    <main>
+      <div class="row">
+        <div>
+          <small>WRITING WORKSPACE</small>
+          <h2>Draft & cite</h2>
+        </div>
+        <select id="project" aria-label="Project"></select>
+      </div>
+      <p id="status" role="status">Opening draft…</p>
+      <div id="layout">
+        <section id="sheet">
+          <div class="row" id="format">
+            <button data-cmd="bold" aria-label="Bold"><b>B</b></button
+            ><button data-cmd="italic" aria-label="Italic"><i>I</i></button
+            ><button data-cmd="formatBlock" data-value="h2">Heading</button
+            ><button data-cmd="formatBlock" data-value="p">Text</button
+            ><button data-cmd="insertUnorderedList">• List</button
+            ><button data-cmd="undo">Undo</button
+            ><button id="snapshot">Save version</button>
+          </div>
+          <input
+            id="title"
+            placeholder="Untitled draft"
+            aria-label="Draft title"
+          />
+          <h1 id="printed"></h1>
+          <div
+            id="editor"
+            contenteditable="false"
+            role="textbox"
+            aria-label="Draft"
+            aria-multiline="true"
+          ></div>
+          <h2 id="refTitle" hidden>References</h2>
+          <div id="bibliography"></div>
+        </section>
+        <aside id="supply">
+          <label
+            >Citation style<select id="style">
+              <option value="apa">APA</option>
+              <option value="harvard-cite-them-right">Harvard</option>
+              <option value="modern-language-association">MLA</option>
+              <option value="ieee">IEEE</option>
+              <option value="vancouver">Vancouver</option>
+            </select></label
+          >
+          <div class="row">
+            <h3>Insert citation</h3>
+            <a id="manage">Sources ↗</a>
+          </div>
+          <p>
+            Place the cursor in your draft, then choose a source. Verify
+            metadata before submission.
+          </p>
+          <input
+            id="find"
+            type="search"
+            placeholder="Find a reference"
+            aria-label="Filter references"
+          />
+          <div id="citations"></div>
+          <details>
+            <summary>Drafting tools</summary>
+            <button id="outline">Insert review outline</button
+            ><button id="review">Build cited evidence draft</button
+            ><button id="notes">Insert project notes</button>
+            <p>
+              Evidence drafts quote source excerpts. Check the original and add
+              your own analysis.
+            </p>
+          </details>
+          <details>
+            <summary>Version history</summary>
+            <div id="versions"></div>
+          </details>
+          <h3>Export</h3>
+          <div class="row">
+            <button id="docx">Word</button><button id="md">Markdown</button
+            ><button id="pdf">Print / PDF</button>
+          </div>
+        </aside>
+      </div>
+    </main>
+    <script type="module" src="./write.mjs"></script>
+  </body>
+</html>

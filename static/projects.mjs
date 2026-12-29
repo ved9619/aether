@@ -2,6 +2,8 @@ import { save, store, create, insert } from "./store.mjs";
 import { paperLink, bibtex } from "./library.mjs";
 import { retrieve, citation, markdown } from "./evidence.mjs";
 const $ = (id) => document.getElementById(id);
+const askMode = new URLSearchParams(location.search).has("ask");
+document.body.classList.toggle("askMode", askMode);
 let project,
   current,
   page = 0,
@@ -133,7 +135,9 @@ async function show(s, n = 0, quote = "") {
   if (!s) return;
   $("title").textContent = s.title;
   $("authors").textContent = s.file
-    ? "Private PDF · extracted text"
+    ? s.textFile
+      ? "Private text file"
+      : "Private PDF · extracted text"
     : [s.year, ...s.authors.slice(0, 4)].filter(Boolean).join(" · ");
   $("stage").value = s.status;
   $("tags").value = s.tags;
@@ -143,7 +147,7 @@ async function show(s, n = 0, quote = "") {
   $("original").hidden = !!s.file;
   $("original").href = paperLink(s);
   readPage(n, quote);
-  if (innerWidth < 690 && !quote) $("reader").scrollIntoView();
+  if (innerWidth < 690 && (!askMode || quote)) $("reader").scrollIntoView();
   if (s.file) {
     const file = await store("get", s.fileKey || s.id, null, "files");
     if (current !== s || !file) return;
@@ -249,6 +253,7 @@ async function open(id) {
     projects.push(p);
   }
   project = projects.find((p) => p.id === id) || projects[0];
+  localStorage.setItem("aether-active", project.id);
   history.replaceState(null, "", "#" + project.id);
   $("projects").replaceChildren(
     ...projects.map((p) => new Option(p.name, p.id)),
@@ -259,9 +264,32 @@ async function open(id) {
   $("search").value = "";
   answers();
   show(project.sources[0]);
+  if (askMode) $("question").focus();
   state("Local workspace · " + project.sources.length + " sources");
 }
 async function ingest(file, target) {
+  if (!target && /\.txt$/i.test(file.name)) {
+    const text = (await file.text()).trim();
+    if (!text) throw Error("Empty text file");
+    const id = crypto.randomUUID();
+    const source = {
+      id,
+      title: file.name,
+      file: true,
+      textFile: true,
+      pages: [text],
+      authors: [],
+    };
+    if (!insert(project, source)) throw Error("Already in this project");
+    try {
+      await store("put", id, new Blob([text], { type: "text/plain" }), "files");
+    } catch (error) {
+      project.sources.pop();
+      throw error;
+    }
+    await persist();
+    return show(project.sources.at(-1));
+  }
   if (!file.name.toLowerCase().endsWith(".pdf"))
     throw Error("Select PDF files only.");
   const pdf = await import("./pdf/pdf.min.mjs");
@@ -290,9 +318,11 @@ async function ingest(file, target) {
       );
       pg.cleanup();
     }
+    if ($("useOCR").checked && pages.some((page) => !page))
+      await (await import("./ocr.mjs")).recognize(doc, pages, state);
     if (!pages.some(Boolean))
       throw Error(
-        "No text found. Use a searchable PDF. Scanned images need OCR first.",
+        "No text found. Use a searchable PDF. For scans, enable English OCR and try again.",
       );
     const id = crypto.randomUUID();
     const title = file.name.replace(/\.pdf$/i, "");
@@ -301,7 +331,14 @@ async function ingest(file, target) {
       target.file = true;
       target.fileKey = id;
       target.pages = pages;
-    } else insert(project, { id, title, file: true, pages, authors: [] });
+    } else if (
+      !insert(project, { id, title, file: true, pages, authors: [] })
+    ) {
+      await store("delete", id, null, "files");
+      throw Error(
+        "A document with that title already exists. Rename the file if it is a different source.",
+      );
+    }
     await persist();
     show(target || project.sources.at(-1));
   } finally {
@@ -342,7 +379,11 @@ $("files").onchange = $("attachment").onchange = async (event) => {
   }
   picker.value = "";
   for (const id of controls) $(id).disabled = false;
-  if (failures.length) state(failures.join(" / "));
+  state(
+    failures.length
+      ? failures.join(" / ")
+      : project.sources.length + " sources in this project",
+  );
 };
 $("import").onclick = () => {
   const list = $("savedList");
@@ -426,6 +467,7 @@ $("remove").onclick = async () => {
     (h) => !h.hits.some((hit) => hit.id === old.id),
   );
   show(project.sources[0]);
+  if (askMode) $("question").focus();
   answers();
   await persist();
   if (old.file) await store("delete", old.fileKey || old.id, null, "files");
@@ -436,6 +478,57 @@ $("ask").onsubmit = (e) => {
 };
 $("ai").onchange = () => {
   if (!worker) cancel();
+};
+$("methods").onclick = () => {
+  $("question").value = "Compare methods";
+  ask();
+};
+$("limits").onclick = () => {
+  $("question").value = "What limitations are reported?";
+  ask();
+};
+$("review").onclick = () => {
+  const rows = $("rows");
+  rows.replaceChildren();
+  const included = project.sources
+    .filter((s) => !s.excluded)
+    .sort((a, b) => (a.year || 9999) - (b.year || 9999));
+  if (!included.length)
+    el(rows, "p", "Add a source and check its box to begin.");
+  for (const source of included) {
+    const item = el(rows, "details", "");
+    el(item, "summary", (source.year || "Undated") + " · " + source.title);
+    if (source.note) el(item, "p", source.note);
+    for (const [label, pattern] of [
+      [
+        "Methods",
+        /\b(methods?|sample|participants|procedure|randomi[sz]ed)\b/i,
+      ],
+      ["Findings", /\b(results?|found|findings?|showed|conclusions?)\b/i],
+      ["Limitations", /\b(limitations?|caveats?|weaknesses|limited by)\b/i],
+    ]) {
+      el(item, "h3", label);
+      const n = source.pages.findIndex((page) => pattern.test(page));
+      if (n < 0) {
+        el(item, "p", "No matching wording in available text.");
+        continue;
+      }
+      const page = source.pages[n],
+        index = page.search(pattern);
+      const quote = page.slice(Math.max(0, index - 75), index + 280);
+      el(item, "p", quote);
+      button(
+        item,
+        source.file ? "View page " + (n + 1) : "View abstract",
+        () => {
+          $("matrix").close();
+          show(source, n, quote);
+          $("reader").scrollIntoView({ block: "nearest" });
+        },
+      );
+    }
+  }
+  $("matrix").showModal();
 };
 $("overview").onclick = () => {
   if (worker) return;

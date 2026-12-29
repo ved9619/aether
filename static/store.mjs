@@ -1,4 +1,4 @@
-import {duplicates} from "./catalog.mjs"
+import { duplicates } from "./catalog.mjs";
 // Separate stores keep autosaving a note from copying a whole PDF.
 let db;
 function open() {
@@ -41,7 +41,7 @@ export const create = (name) => ({
   updated: Date.now(),
 });
 export function insert(project, p) {
-  if (project.sources.some((x) => duplicates(x,p))) return false;
+  if (project.sources.some((x) => duplicates(x, p))) return false;
   project.sources.push({
     ...p,
     status: "To read",
@@ -80,13 +80,15 @@ export async function addPaper(parent, paper) {
       const p = select.value
         ? await store("get", select.value)
         : create(input.value);
-      const added=(Array.isArray(paper)?paper:[paper]).filter(item=>insert(p,item)).length;
+      const added = (Array.isArray(paper) ? paper : [paper]).filter((item) =>
+        insert(p, item),
+      ).length;
       await save(p);
       const link = document.createElement("a");
       link.href = "./projects.html#" + p.id;
       link.textContent = "Open " + p.name + " →";
       box.replaceChildren(
-        added ? added+" added." : "Already in this project.",
+        added ? added + " added." : "Already in this project.",
         link,
       );
     } catch {
