@@ -63,3 +63,21 @@ assert.equal(check("Example test [8].").level, "missing");
 assert.equal(check("Example test.").level, "review");
 list[0].issue = "No accessible abstract";
 assert.equal(check("Example test [7].").level, "missing");
+import { locations, matchesTitle } from "../workspace/fulltext.mjs";
+const links = locations({
+  ids: { pmcid: "https://www.ncbi.nlm.nih.gov/pmc/articles/1817752" },
+  locations: [
+    { is_oa: true, pdf_url: "https://arxiv.org/pdf/1706.03762.pdf" },
+    { is_oa: false, pdf_url: "https://arxiv.org/pdf/1000.00000" },
+    { is_oa: true, pdf_url: "https://example.com/other.pdf" },
+    { is_oa: true, pdf_url: "http://127.0.0.1/test.pdf" },
+  ],
+});
+assert.deepEqual(links, {
+  pmcid: "PMC1817752",
+  pdfs: ["https://arxiv.org/pdf/1706.03762"],
+});
+assert.ok(
+  matchesTitle("Attention Is All\nYou Need", "Attention Is All You Need"),
+);
+assert.ok(!matchesTitle("An unrelated article", "Attention Is All You Need"));

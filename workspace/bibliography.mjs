@@ -1,3 +1,4 @@
+import { locations, readOpenPaper } from "./fulltext.mjs";
 import { doiOf, lookup, assess } from "./match.mjs";
 const clean = (t) =>
   String(t || "")
@@ -93,7 +94,7 @@ async function openAlex(doi, signal) {
   const x = await request(
     "https://api.openalex.org/works/https://doi.org/" +
       encodeURI(doi) +
-      "?select=id,title,publication_year,doi,is_retracted,authorships,abstract_inverted_index",
+      "?select=id,title,publication_year,doi,is_retracted,authorships,abstract_inverted_index,ids,locations",
     signal,
   );
   if (!x || doiOf(x.doi || "") !== doi) return null;
@@ -114,6 +115,7 @@ async function openAlex(doi, signal) {
     abstract: clean(words.join(" ")),
     retracted: x.is_retracted,
     provider: "OpenAlex",
+    links: locations(x),
   };
 }
 export async function resolveEntry(entry, signal) {
@@ -197,6 +199,7 @@ export async function resolveEntry(entry, signal) {
               [],
             abstract: record.abstractText,
             provider: "Europe PMC",
+            pmcid: record.pmcid,
           };
         }
       } catch {
@@ -223,13 +226,14 @@ export async function resolveEntry(entry, signal) {
       year: p.year,
       provider: p.provider || "Crossref",
       pages: abstract ? [abstract] : [],
+      links: { ...indexed?.links, pmcid: indexed?.links?.pmcid || p.pmcid },
       issue: abstract ? "" : "No accessible abstract",
     };
   } catch {
     return fail(signal.aborted ? "Lookup timed out" : "Index unavailable");
   }
 }
-export async function resolveList(entries, signal, progress) {
+export async function resolveList(entries, signal, progress, full = false) {
   const out = [];
   let cursor = 0,
     completed = 0;
@@ -239,9 +243,20 @@ export async function resolveList(entries, signal, progress) {
       const child = new AbortController(),
         cancel = () => child.abort();
       signal.addEventListener("abort", cancel, { once: true });
-      const timer = setTimeout(cancel, 14000);
+      let timer = setTimeout(cancel, 14000);
       try {
-        out[i] = await resolveEntry(entries[i], child.signal);
+        const source = (out[i] = await resolveEntry(entries[i], child.signal));
+        clearTimeout(timer);
+        if (full && source.links && !child.signal.aborted) {
+          timer = setTimeout(cancel, 25000);
+          const paper = await readOpenPaper(source, source.links, child.signal);
+          if (paper) Object.assign(source, paper, { issue: "" });
+          else
+            source.note = child.signal.aborted
+              ? "Full text timed out"
+              : "No readable open copy found";
+        }
+        delete source.links;
       } finally {
         clearTimeout(timer);
         signal.removeEventListener("abort", cancel);
