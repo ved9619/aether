@@ -4,17 +4,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from sources import words
-
-
-def prepare(papers, method, width):
-    return dict(
-        method=method,
-        papers=[
-            dict(**p, query=list(dict.fromkeys(words(p["title"])))[:width])
-            for p in papers
-        ],
-    )
+from research import prepare as prepare
 
 
 def run(data):

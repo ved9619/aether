@@ -5,7 +5,6 @@ import xml.etree.ElementTree as ET
 from collections import Counter
 from pathlib import Path
 
-import httpx
 
 STOP = set(
     [
@@ -80,6 +79,8 @@ def parse(raw):
 
 
 def search(topic):
+    import httpx
+
     if not topic:
         return json.loads(Path(__file__).with_name("demo.json").read_text())
     q = " AND ".join("all:" + w for w in keywords(topic))
