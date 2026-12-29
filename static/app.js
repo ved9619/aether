@@ -24,6 +24,7 @@ function fail(error) {
 let stream, active;
 function display(s) {
   window.dispatchEvent(new CustomEvent("corpus", { detail: s }));
+  if (document.documentElement.dataset.demo) setupCommentary(s);
   $("results").hidden = $("download").hidden = false;
   $("download").href = "/runs/" + s.id + "/bundle";
   const report = $("reportView");
@@ -37,11 +38,15 @@ function display(s) {
     const plain = block.replace(/^#+ /, "");
     let start = 0;
     // Only generated arXiv links are clickable. Titles and excerpts stay plain text.
-    for (const m of plain.matchAll(/\[([^\n]*?)\]\((https:\/\/arxiv\.org\/abs\/[a-zA-Z0-9.\/-]+)\)/g)) {
+    for (const m of plain.matchAll(
+      /\[([^\n]*?)\]\((https:\/\/arxiv\.org\/abs\/[a-zA-Z0-9.\/-]+)\)/g,
+    )) {
       node.append(plain.slice(start, m.index));
-      const a=add(node,"a",m[1]+" ↗");
-      a.href=m[2]; a.target="_blank"; a.rel="noopener";
-      start=m.index+m[0].length;
+      const a = add(node, "a", m[1] + " ↗");
+      a.href = m[2];
+      a.target = "_blank";
+      a.rel = "noopener";
+      start = m.index + m[0].length;
     }
     node.append(plain.slice(start));
   }

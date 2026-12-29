@@ -17,7 +17,20 @@ def build():
         (out / "index.json").write_text(json.dumps(lab.corpus()))
         for filename in ["app.js", "style.css", "rank.js", "explore.js"]:
             shutil.copy(Path("static") / filename, out / filename)
-        for name in ["worker.js", "live.js"]:
+        (out / "package.json").write_text(json.dumps({"type": "module"}))
+        inference = out / "inference"
+        inference.mkdir(exist_ok=True)
+        for name in [
+            "transformers.min.js",
+            "ort-wasm-simd-threaded.jsep.wasm",
+            "ort-wasm-simd-threaded.jsep.mjs",
+        ]:
+            shutil.copy(
+                Path("node_modules/@huggingface/transformers/dist") / name,
+                inference / name,
+            )
+        shutil.copy("node_modules/fflate/esm/browser.js", inference / "zip.js")
+        for name in ["worker.js", "live.js", "reviewer.js", "commentary.js"]:
             shutil.copy(Path("static") / name, out / name)
         runtime = out / "pyodide"
         runtime.mkdir(exist_ok=True)

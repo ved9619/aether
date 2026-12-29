@@ -65,6 +65,14 @@
         </details>
         <section hidden id="selection"></section>
         <div id="metrics"></div>
+<section id="commentary" hidden>
+<h2>AI commentary</h2>
+<p>Runs on your device. The first use loads model files from Hugging Face and a 21 MB runtime. Larger models may strain phones. Check AI suggestions against the sources.</p>
+<label>Review type<select id="modelChoice"><option value="semantic">MiniLM · Compare similar titles (23 MB)</option><option value="writer">Qwen · Generate commentary (about 520 MB)</option></select></label>
+<button type="button" id="reviewButton">Generate commentary</button>
+<p id="reviewStatus" role="status"></p>
+<div id="reviewText"></div>
+</section>
         <section id="compare" hidden>
         <div class="row"><h2>How much context helps?</h2><small>40 QUERIES</small></div>
         <p>Compare mean reciprocal rank across query lengths. A first-place match scores 1, second place scores ½. Higher is better.</p>

@@ -1,3 +1,132 @@
+let currentReviewer;
+function setupCommentary(s) {
+  currentReviewer?.();
+  const panel = $("commentary");
+  panel.hidden = false;
+  const selector = $("modelChoice");
+  const button = $("reviewButton");
+  const status = $("reviewStatus");
+  const content = $("reviewText");
+  let worker,
+    disposed = false,
+    url;
+  const original = s.report;
+  const storedKey = "commentary:" + s.id;
+  function stop() {
+    worker?.terminate();
+    worker = null;
+    selector.disabled = false;
+    button.textContent = "Generate commentary";
+    status.textContent = "";
+  }
+  currentReviewer = () => {
+    disposed = true;
+    stop();
+    if (url) URL.revokeObjectURL(url);
+  };
+  const reviews = new Map();
+  try {
+    for (const data of JSON.parse(sessionStorage.getItem(storedKey) || "[]"))
+      reviews.set(data.mode, data);
+  } catch {}
+  const paint = () => {
+    content.replaceChildren();
+    for (const review of reviews.values()) {
+      add(content, "h3", review.label);
+      const p = add(content, "p", "");
+      const ids = new Set(s.data.papers.map((d) => d.id));
+      for (const part of review.text.split(/(\[[a-zA-Z0-9.\/-]+\])/g)) {
+        const id = part.slice(1, -1);
+        if (part.startsWith("[") && ids.has(id)) {
+          const a = add(p, "a", part + " ↗");
+          a.href = "https://arxiv.org/abs/" + id;
+          a.target = "_blank";
+          a.rel = "noopener";
+        } else p.append(part);
+      }
+    }
+  };
+  let exportVersion = 0;
+  async function update() {
+    paint();
+    if (!reviews.size) return;
+    const version = ++exportVersion;
+    const summary = [...reviews.values()]
+      .map((x) => x.label + "\n\n" + x.text)
+      .join("\n\n");
+    const report = original + "\n\n## AI commentary · unverified\n\n" + summary;
+    $("extraReport")?.remove();
+    const extra = add($("reportBody"), "div", "");
+    extra.id = "extraReport";
+    add(extra, "h3", "AI commentary · unverified");
+    add(extra, "p", summary);
+    try {
+      const { reviewZip } = await import("./commentary.js");
+      const blob = await reviewZip(s, report, [...reviews.values()]);
+      if (disposed || version !== exportVersion) return;
+      if (url) URL.revokeObjectURL(url);
+      url = URL.createObjectURL(blob);
+      $("download").href = url;
+      $("download").download = "aether-" + s.id + ".zip";
+    } catch {
+      if (!disposed)
+        status.textContent =
+          "Commentary is visible here. The ZIP contains the original study only.";
+    }
+  }
+  stop();
+  queueMicrotask(update);
+  button.onclick = () => {
+    if (worker) {
+      stop();
+      return;
+    }
+    const mode = selector.value;
+    worker = new Worker("./reviewer.js", { type: "module" });
+    selector.disabled = true;
+    button.textContent = "Cancel review";
+    status.textContent = "Preparing browser model…";
+    const failReview = () => {
+      stop();
+      status.textContent =
+        "Model unavailable. Check connectivity and available memory, or try the smaller MiniLM review.";
+    };
+    worker.onerror = failReview;
+    worker.onmessage = ({ data }) => {
+      if (data.status) {
+        status.textContent = data.status;
+        return;
+      }
+      if (data.error || !data.text) {
+        failReview();
+        return;
+      }
+      stop();
+      const label =
+        mode === "writer"
+          ? "Qwen · " +
+            (s.excerpts?.length ? "Abstract summary" : "Follow-up experiment")
+          : "MiniLM · Similar titles to review";
+      reviews.set(mode, { ...data, mode, label });
+      try {
+        sessionStorage.setItem(
+          storedKey,
+          JSON.stringify([...reviews.values()]),
+        );
+      } catch {}
+      update();
+    };
+    worker.postMessage({
+      mode,
+      study: {
+        result: s.result,
+        data: { papers: s.data.papers.map(({ id, title }) => ({ id, title })) },
+        excerpts: s.excerpts,
+        verdict: s.verdict,
+      },
+    });
+  };
+}
 function enableResearch(demo) {
   const source = $("source"),
     form = document.querySelector("form"),
@@ -87,6 +216,7 @@ function enableResearch(demo) {
     log({ name: "Error", note: message });
   }
   function run() {
+    currentReviewer?.();
     const topic = $("topic").value.trim();
     if (!topic) {
       status.textContent = "Enter a research topic.";
