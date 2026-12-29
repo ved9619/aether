@@ -279,10 +279,9 @@ with sync_playwright() as pw:
     assert p.evaluate(
         "document.querySelector('#start').getBoundingClientRect().bottom < innerHeight-70"
     )
-    assert "support your claims?" in p.locator("#landing h1").text_content()
-    assert p.locator(".heroArt").evaluate(
-        "image=>image.complete && image.naturalWidth>0"
-    )
+    assert p.locator("#landing h1").inner_text()=="Essay checker"
+    assert p.locator("#marginNote a").get_attribute("href").endswith("#page=3")
+    assert p.locator("#marginNote mark").inner_text()=="N = 6"
     for width, height in [(320, 640), (390, 830), (768, 900), (1024, 768), (1440, 920)]:
         p.set_viewport_size(dict(width=width, height=height))
         assert p.evaluate("document.documentElement.scrollWidth<=innerWidth")
@@ -297,6 +296,7 @@ with sync_playwright() as pw:
     p.click("#theme")
     p.set_viewport_size(dict(width=390, height=830))
     p.click("#autoDemo")
+    assert "12 identical layers" in p.input_value("#essay")
     assert "reference detected" in p.inner_text("#detected")
     assert p.inner_text("#wordCount") != "0 words"
     lookups.clear()

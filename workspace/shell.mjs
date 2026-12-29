@@ -96,34 +96,6 @@ if (current) {
   selected.setAttribute("aria-current", "page");
   document.body.dataset.view = current;
 }
-if (!home && ["essayNav", "browse", "checkNav"].includes(current)) {
-  const hero =
-    document.querySelector("#intro") || document.querySelector("main.checker");
-  const art = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-  art.setAttribute("viewBox", "0 0 270 145");
-  art.setAttribute("aria-hidden", "true");
-  art.classList.add("threadArt");
-  for (let i = 0; i < 30; i++) {
-    const path = document.createElementNS(art.namespaceURI, "path");
-    path.setAttribute(
-      "d",
-      "M4 " +
-        (95 + i * 0.6) +
-        " C75 " +
-        (110 - i * 3.5) +
-        " 88 " +
-        (8 + i * 5) +
-        " 142 " +
-        (58 + i * 2.4) +
-        " S215 " +
-        (140 - i * 5) +
-        " 265 " +
-        (20 + i * 1.5),
-    );
-    art.append(path);
-  }
-  hero?.prepend(art);
-}
 const menu = document.getElementById("menu");
 function toggle(open) {
   nav.classList.toggle("expanded", open);
@@ -146,6 +118,7 @@ const theme = document.getElementById("theme");
 function setTheme(mode) {
   document.documentElement.classList.toggle("dark", mode === "dark");
   theme.textContent = mode === "dark" ? "Light mode" : "Dark mode";
+  theme.title = theme.textContent;
 }
 setTheme(localStorage.getItem("aether-mode"));
 theme.onclick = () => {

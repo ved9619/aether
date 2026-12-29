@@ -722,3 +722,48 @@ body[data-view="writeNav"] main > .row small {
     white-space: nowrap;
   }
 }
+/* Aether masthead */
+:root{
+ --bg:#f8f7f3;--ink:#252622;--muted:#65665f;--panel:#fff;--edge:#c7c6be;--line:#dfded6;--proof:#aa3921;--tint:#eeeae1;--accent:#8c341f;
+}
+:root.dark{--edge:#56685f;--proof:#ffa48b}
+#rail .logo{font: bold 30px/1 Georgia,serif;letter-spacing:-1.6px;gap:9px;color:var(--ink)}
+#rail .logo img{width:29px;height:29px}
+#rail a,#rail button{border-radius:0}
+#rail #destinations .here{color:var(--proof);background:transparent}
+#rail .railEnd>*{color:var(--muted)}
+#rail .railEnd a:before{display:none}
+#rail .railEnd a:hover,#rail button:hover,#rail a:hover{background:transparent;color:var(--proof)}
+#rail .logo:hover{color:var(--ink)}
+#destinations b:empty{display:none}
+#rail b{border-radius:3px}
+@media(min-width:921px){
+ body{padding-left:0}
+ #rail{position:relative;flex-direction:row;align-items:center;justify-content:space-between;gap:16px;width:100%;overflow:visible;background:var(--bg);border:0;border-bottom:1px solid var(--line);padding:0 4%;height:78px}
+ #rail .logo{padding:0;margin:0}
+ #destinations{display:flex;align-items:stretch;height:100%;gap:clamp(16px,2.15vw,38px)}
+ #rail #destinations a{font-size:14px;padding:2px 0 0;white-space:nowrap;gap:6px;border-bottom:2px solid transparent;color:var(--ink);font-weight:500}
+ #rail #destinations a:hover{color:var(--proof)}
+ #rail #destinations a.here{color:var(--proof);border-bottom-color:var(--proof);font-weight:600}
+ #destinations small,#destinations svg{display:none}
+ #rail .railEnd{display:flex;align-items:center;margin:0;padding:0;border:0;gap:14px}
+ #rail .railEnd>*{padding:0;font-size:13px;gap:6px;white-space:nowrap}
+ #rail #theme{font-size:0;gap:0;padding:10px 4px}
+ #rail #theme:before{font-size:21px}
+ .desk section{max-height:calc(100dvh - 226px)}
+}
+@media(min-width:921px) and (max-width:1150px){
+ #rail{padding:0 2%;gap:8px;height:68px}
+ #rail #destinations a{font-size:13px}
+ #rail .railEnd a{font-size:0}
+ #rail .railEnd a:before{display:grid;font-size:12px}
+ #rail .railEnd{gap:5px}
+ #destinations{gap:15px}
+}
+@media(max-width:920px){
+ #rail{background:var(--bg)}
+ #rail .logo{font-size:26px}
+ #rail #menu{border:1px solid var(--edge);border-radius:4px}
+ #rail #destinations a.here{color:var(--proof);background:var(--tint)}
+ #rail.expanded .railEnd a:before{display:grid}
+}

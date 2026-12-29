@@ -174,7 +174,7 @@ $("autoDemo").onclick = () => {
     return;
   reset();
   $("essay").value =
-    "Each layer has two sub-layers [1]. The authors evaluated the model on two machine translation tasks (Vaswani et al., 2017). The study tracked annual rainfall in Europe [1].\n\nReferences\n[1] Vaswani et al. (2017). Attention Is All You Need. arXiv:1706.03762";
+    "The encoder is composed of a stack of 12 identical layers [1]. Each layer has two sub-layers [1]. The authors evaluated the model on two machine translation tasks (Vaswani et al., 2017).\n\nReferences\n[1] Vaswani et al. (2017). Attention Is All You Need. arXiv:1706.03762";
   preview();
 };
 $("demo").onclick = () => {

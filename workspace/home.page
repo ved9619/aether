@@ -8,7 +8,7 @@
       name="description"
       content="Check essay claims against cited research, search for papers and save reading notes. Free, with no account required."
     />
-    <meta property="og:title" content="Aether · AI essay checker" />
+    <meta property="og:title" content="Aether · Essay checker" />
     <meta
       property="og:description"
       content="Paste your essay to check its claims against the papers you cite."
@@ -23,24 +23,22 @@
   <body>
     <main id="landing">
       <div id="intro">
-        <div class="heroCopy">
-        <div class="eyebrow">AI essay checker</div>
-        <h1>Do your sources <br>support <em>your claims?</em></h1>
-        <p>Aether finds the papers you cite, flags claims that need review and shows you the evidence behind each result.</p>
-        <img src="./evidence.svg" class="heroArt" alt="" width="330" height="240">
-        </div>
+        <h1>Essay checker</h1>
+        <p>Paste your essay and reference list. Aether checks your claims against the papers you cite.</p>
         <div class="checker" id="quickCheck">
+          <div class="workbench">
+          <div class="manuscript">
           <form id="reviewForm">
             <div class="editorHead">
-             <label for="essay"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h9l5 5v13H5z M14 3v6h5 M9 13h6 M9 17h4"/></svg>Your essay</label>
-             <button id="autoDemo" type="button"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h10v14H4V6 M4 6l3-3 M8 21h12V8 M8 9h5 M8 13h4"/></svg>Try an example</button>
+              <label for="essay">Your essay</label>
+              <button id="autoDemo" type="button">Use sample essay</button>
             </div>
-            <textarea id="essay" rows="7" required spellcheck="false" autocomplete="off" placeholder="Paste your essay here, including your reference list…"></textarea>
+            <textarea id="essay" rows="10" required spellcheck="false" autocomplete="off" placeholder="Paste your text here…"></textarea>
             <div class="row quickBar">
               <span id="wordCount">0 words</span>
-              <button id="settingsToggle" type="button" aria-controls="checkSettings" aria-expanded="false"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h3m4 0h11M3 17h11m4 0h3M10 7a2 2 0 1 1-4 0 2 2 0 1 1 4 0m8 10a2 2 0 1 1-4 0 2 2 0 1 1 4 0"/></svg>Settings</button>
+              <button id="settingsToggle" type="button" aria-controls="checkSettings" aria-expanded="false">Settings</button>
               <button type="reset" id="clearEssay" hidden>Clear</button>
-              <button id="start" class="primary">Check essay <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></button>
+              <button id="start" class="primary">Check essay</button>
               <button id="stop" type="button" hidden>Stop</button>
             </div>
             <div id="checkSettings" hidden>
@@ -48,15 +46,23 @@
               <!-- checker-options -->
             </div>
             <div id="lookupHint"><!-- checker-preview --></div>
-            <p id="firstUse" class="fine" hidden>First AI check on this device? The model and runtime download is about 48–120 MB. Choose Passages only in Settings to skip it.</p>
+            <p id="firstUse" class="fine" hidden>The first AI check downloads 48–120 MB. Select “Passages only” in Settings to skip the download.</p>
           </form>
-          <div class="assurance"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 10h12v11H6z M8 10V7a4 4 0 0 1 8 0v3 M12 15v2"/></svg><span>Your essay stays on this device. <span id="lookupNotice">Only citation details go to research indexes.</span> <a href="./about.html">Privacy</a></span></div>
-          <!-- checker-report -->
-          <div id="walkthrough" aria-label="How it works">
-<div><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 3h12v6M4 3v17h7 M8 7h4 M8 11h2 M19 15a4 4 0 1 1-8 0 4 4 0 1 1 8 0 M18 18l4 4"/></svg><div><h2>Find the papers</h2><p>Aether looks up the references in your essay.</p></div></div>
-<div><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18v14H3z M12 5v14 M6 10h3 M6 14h2 M15 10h3 M15 14h2"/></svg><div><h2>Compare claims</h2><p>Local AI checks sentences against open papers or abstracts.</p></div></div>
-<div><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h14v16H5z M8 9h8 M8 14l2 2 5-5"/></svg><div><h2>Review the evidence</h2><p>Open highlighted passages and check the original context.</p></div></div>
+          <p class="privacyLine">Your essay stays on this device. <span id="lookupNotice">Citation details go to research indexes.</span> <a href="./about.html">Privacy</a></p>
           </div>
+          <aside id="marginNote" aria-label="Example of a claim check">
+            <h2>Example review</h2>
+            <p class="specimen">The encoder is composed of a stack of <del>12</del> identical layers <sup>[1]</sup>.</p>
+            <p class="correction">Check the number. The paper says six.</p>
+            <div class="sourceNote">
+              <h3>Source passage</h3>
+              <blockquote>“The encoder is composed of a stack of <mark>N = 6</mark> identical layers.”</blockquote>
+              <a href="https://arxiv.org/pdf/1706.03762#page=3" target="_blank" rel="noopener noreferrer">Attention Is All You Need ↗</a>
+              <p>Vaswani et al., 2017 · p. 3</p>
+            </div>
+          </aside>
+          </div>
+          <!-- checker-report -->
         </div>
       </div>
     </main>
