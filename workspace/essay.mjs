@@ -35,6 +35,22 @@ function preview() {
   for (const e of entries)
     add($("queries"), "li", "[" + e.number + "] " + (e.error || e.query));
 }
+function coverage(s) {
+  if (s.kind === "pdf") return "Full text · PDF";
+  if (s.kind === "article") return "Full text · Europe PMC";
+  return s.issue || "Abstract only · " + s.provider;
+}
+function linkTo(node, s, page) {
+  if (!s.link) return;
+  const link = add(
+    node,
+    "a",
+    page && s.file ? "Open page " + page + " ↗" : "Open full paper ↗",
+  );
+  link.href = s.link + (page && s.file ? "#page=" + page : "");
+  link.target = "_blank";
+  link.rel = "noopener noreferrer";
+}
 function papers() {
   const box = $("papers");
   box.replaceChildren();
@@ -45,22 +61,34 @@ function papers() {
     sources.filter((s) => s.pages.length).length +
       " of " +
       sources.length +
-      (sources.length === 1 ? " abstract available" : " abstracts available"),
+      (sources.length === 1 ? " paper with evidence" : " papers with evidence"),
+  );
+  const full = sources.filter((s) => s.kind).length;
+  const abstracts = sources.filter((s) => s.pages.length && !s.kind).length;
+  add(
+    box,
+    "p",
+    full +
+      " full text · " +
+      abstracts +
+      " abstract only · " +
+      (sources.length - full - abstracts) +
+      " unavailable",
   );
   for (const s of sources) {
     const row = add(box, "details", "");
-    add(
-      row,
-      "summary",
-      "[" + s.number + "] " + s.title + " · " + (s.issue || s.provider),
-    );
+    add(row, "summary", "[" + s.number + "] " + s.title + " · " + coverage(s));
     if (s.id) {
       const a = add(row, "a", "Open DOI ↗ " + s.id);
       a.href = "https://doi.org/" + encodeURI(s.id);
       a.target = "_blank";
       a.rel = "noopener noreferrer";
     }
-    if (s.pages.length) add(row, "p", s.pages[0]);
+    if (s.note) add(row, "p", s.note);
+    if (s.link) {
+      add(row, "br", "");
+      linkTo(row, s);
+    } else if (s.pages.length) add(row, "p", s.pages[0]);
   }
 }
 function stop() {
@@ -118,7 +146,7 @@ $("autoDemo").onclick = () => {
     return;
   reset();
   $("essay").value =
-    "The Transformer relies entirely on attention mechanisms [1]. The authors evaluated the model on two machine translation tasks (Vaswani et al., 2017). The study tracked annual rainfall in Europe [1].\n\nReferences\n[1] Vaswani et al. (2017). Attention Is All You Need. arXiv:1706.03762";
+    "Each layer has two sub-layers [1]. The authors evaluated the model on two machine translation tasks (Vaswani et al., 2017). The study tracked annual rainfall in Europe [1].\n\nReferences\n[1] Vaswani et al. (2017). Attention Is All You Need. arXiv:1706.03762";
   preview();
 };
 $("demo").onclick = () => {
@@ -163,7 +191,13 @@ function evidence(h) {
     (s.number ?? h.source + 1) +
     "] " +
     s.title +
-    (s.file ? " · Page " + h.page : s.id ? " · Abstract" : "")
+    (s.labels
+      ? " · " + s.labels[h.page - 1]
+      : s.file
+        ? " · Page " + h.page
+        : s.id
+          ? " · Abstract"
+          : "")
   );
 }
 function draw(claims) {
@@ -187,6 +221,34 @@ function draw(claims) {
     for (const hit of c.hits) {
       add(item, "h3", evidence(hit));
       add(item, "blockquote", hit.text);
+      const s = sources[hit.source];
+      if (s.link) {
+        const context = add(item, "details", "", "context");
+        add(
+          context,
+          "summary",
+          s.file ? "Read this page" : "Read this section",
+        );
+        context.ontoggle = () => {
+          if (!context.open || context.childElementCount > 1) return;
+          const text = s.pages[hit.page - 1];
+          const pos = text.indexOf(hit.text);
+          const para = add(context, "p", "");
+          if (pos < 0) para.textContent = text;
+          else {
+            para.append(text.slice(0, pos));
+            const mark = add(para, "mark", hit.text);
+            para.append(text.slice(pos + hit.text.length));
+            para.scrollTop = Math.max(
+              0,
+              mark.getBoundingClientRect().top -
+                para.getBoundingClientRect().top -
+                65,
+            );
+          }
+        };
+        linkTo(item, s, hit.page);
+      }
     }
   });
   $("report").hidden = false;
@@ -205,8 +267,9 @@ $("download").onclick = () => {
           "] " +
           s.title +
           " · " +
-          (s.issue || s.provider) +
-          (s.id ? " https://doi.org/" + s.id : ""),
+          coverage(s) +
+          (s.id ? " https://doi.org/" + s.id : "") +
+          (s.link ? " · " + s.link : ""),
       ),
     ...results.map((c) =>
       [
@@ -242,9 +305,21 @@ $("reviewForm").onsubmit = async (e) => {
     $("start").disabled = true;
     $("stop").hidden = false;
     const progress = (n) =>
-      status("Finding cited papers · " + n + " of " + entries.length);
+      status(
+        ($("readFull").checked
+          ? "Finding and reading open papers · "
+          : "Finding abstracts · ") +
+          n +
+          " of " +
+          entries.length,
+      );
     progress(0);
-    const found = await resolveList(entries, request.signal, progress);
+    const found = await resolveList(
+      entries,
+      request.signal,
+      progress,
+      $("readFull").checked,
+    );
     if (request.signal.aborted) return;
     sources = found;
     if (entries.length) papers();

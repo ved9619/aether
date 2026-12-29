@@ -18,7 +18,8 @@
       <h1>Does the evidence back you up?</h1>
       <p>
         Paste your essay with its reference list. Aether finds cited papers and
-        compares each English sentence with available abstracts.
+        checks each English sentence against open papers. When full text is
+        unavailable, it uses the abstract and labels it.
       </p>
       <form id="reviewForm">
         <div class="row">
@@ -50,11 +51,17 @@
         ></textarea>
         <ol id="sourceList" hidden></ol>
         <div id="automatic">
+          <label class="fullOption"
+            ><input id="readFull" type="checkbox" checked /> Read open full
+            text</label
+          >
           <button id="autoDemo" type="button">Try a cited essay</button>
           <p class="fine">
             When you check, Aether sends detected DOIs or bibliography entries
-            to Crossref, OpenAlex and Europe PMC. Your essay body stays on this
-            device. Review the lookup list before checking.
+            to Crossref, OpenAlex and Europe PMC. Open papers download directly
+            from repositories and publishers. Turn off full text to save data.
+            Your essay body stays on this device. Review the lookup list before
+            checking.
           </p>
           <details id="preview">
             <summary id="detected">Waiting for references</summary>

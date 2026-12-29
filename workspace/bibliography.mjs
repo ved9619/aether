@@ -248,7 +248,7 @@ export async function resolveList(entries, signal, progress, full = false) {
         const source = (out[i] = await resolveEntry(entries[i], child.signal));
         clearTimeout(timer);
         if (full && source.links && !child.signal.aborted) {
-          timer = setTimeout(cancel, 25000);
+          timer = setTimeout(cancel, 40000);
           const paper = await readOpenPaper(source, source.links, child.signal);
           if (paper) Object.assign(source, paper, { issue: "" });
           else

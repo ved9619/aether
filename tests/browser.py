@@ -192,3 +192,75 @@ with sync_playwright() as pw:
     assert p.evaluate("document.documentElement.scrollWidth<=390")
     assert not errors, errors
     print("Automatic lookup and citation isolation passed")
+    # The same bibliography can yield an article, a PDF or just an abstract.
+    variant = "article"
+
+    def metadata(route):
+        route.fulfill(
+            json={
+                "title": "Solar power",
+                "doi": "10.1234/solar",
+                "ids": {"pmcid": "PMC12345"} if variant != "pdf" else {},
+                "locations": [
+                    {"is_oa": True, "pdf_url": "https://arxiv.org/pdf/1234.5678"}
+                ]
+                if variant == "pdf"
+                else [],
+                "abstract_inverted_index": {
+                    "Solar": [0],
+                    "power": [1],
+                    "increased.": [2],
+                },
+            }
+        )
+
+    p.route("https://api.openalex.org/**", metadata)
+
+    def article(route):
+        doi = "10.1234/solar" if variant == "article" else "10.1234/unrelated"
+        route.fulfill(
+            content_type="application/xml",
+            body=f"""<article><front><article-meta><article-id pub-id-type="doi">{doi}</article-id></article-meta></front>
+        <body><sec><title>Measurements</title><p>Peak production occurred at noon.</p><p>{"Instruments were calibrated in the laboratory. " * 9}</p></sec></body></article>""",
+        )
+
+    p.route("https://www.ebi.ac.uk/**", article)
+    p.fill(
+        "#essay", "Peak production occurred at noon [1].\nReferences\n[1] 10.1234/solar"
+    )
+    p.click("#start")
+    p.wait_for_selector("#results .match")
+    p.click("#results > details > summary")
+    assert "Measurements" in p.inner_text("#results")
+    p.click(".context summary")
+    assert "noon" in p.locator(".context mark").inner_text()
+    variant = "mismatch"
+    p.click("#start")
+    p.wait_for_selector("#results .missing")
+    assert "Abstract only" in p.inner_text("#papers")
+    variant = "pdf"
+    sample = b.new_page()
+    sample.set_content(
+        "<h1>Solar power</h1><p>"
+        + "A rooftop study in summer. " * 40
+        + "</p><div style='break-before:page'>Peak production occurred at noon. "
+        + "Instrument details. " * 20
+        + "</div>"
+    )
+    pdf = sample.pdf()
+    sample.close()
+    p.route(
+        "https://arxiv.org/pdf/**",
+        lambda route: route.fulfill(content_type="application/pdf", body=pdf),
+    )
+    p.click("#start")
+    p.wait_for_selector("#results .match")
+    p.click("#results > details > summary")
+    assert "Page 2" in p.inner_text("#results")
+    assert "#page=2" in p.locator("#results a").first.get_attribute("href")
+    p.uncheck("#readFull")
+    p.click("#start")
+    p.wait_for_selector("#results .missing")
+    assert "Abstract only" in p.inner_text("#papers")
+    assert not errors, errors
+    print("Open PDF, XML article, mismatched DOI and opt-out passed")
