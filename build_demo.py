@@ -14,7 +14,8 @@ def build():
 
         out = Path("_site")
         out.mkdir(exist_ok=True)
-        for filename in ["app.js", "style.css"]:
+        (out / "index.json").write_text(json.dumps(lab.corpus()))
+        for filename in ["app.js", "style.css", "rank.js", "explore.js"]:
             shutil.copy(Path("static") / filename, out / filename)
         html = (
             Path("static/index.html")

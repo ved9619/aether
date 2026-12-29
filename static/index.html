@@ -8,7 +8,7 @@
   <link rel="stylesheet" href="/static/style.css" />
   <header>
     <strong><span>✳</span> Aether</strong><small>RETRIEVAL LAB</small
-    ><a href="/docs">API docs ↗</a
+    ><a id="views" href="#search">Search papers ↗</a><a href="/docs">API docs ↗</a
     ><select aria-label="Study history" id="history"></select>
   </header>
   <main>
@@ -93,5 +93,18 @@
       </div>
     </article>
   </main>
+  <article id="explore" hidden>
+    <small>SEARCH PLAYGROUND &nbsp; / &nbsp; 40 ARXIV PAPERS</small>
+    <h1>One query, three rankings</h1>
+    <p>Search the frozen abstracts. Your query stays in this browser.</p>
+    <section>
+      <div class="row"><input type="text" id="query" aria-label="Search abstract terms" maxlength="120" value="neural retrieval" placeholder="Search abstract terms"><select id="sort" aria-label="Sort results by"><option>BM25</option><option>TF-IDF</option><option>Overlap</option></select></div>
+      <div id="examples"><button>language models</button><button>image retrieval</button><button>query expansion</button></div>
+      <details><summary>How do I read the ranks?</summary><p>Each column shows rank above raw score. Equal scores share a rank. Compare ranks across columns, since the score scales differ. The counts below each title show how often your words appeared in the abstract.</p><p>Overlap counts distinct matching words. BM25 rewards uncommon words and limits the benefit of repetition. TF-IDF compares weighted word vectors using cosine similarity.</p></details>
+    </section>
+    <h2 id="summary" aria-live="polite">Loading papers…</h2>
+    <section id="hits"></section>
+  </article>
   <script src="/static/app.js"></script>
+<script src="/static/rank.js"></script><script src="/static/explore.js"></script>
 </html>

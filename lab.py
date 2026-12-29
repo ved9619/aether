@@ -302,6 +302,13 @@ def bundle(key: str):
     )
 
 
+@app.get("/corpus")
+def corpus():
+    from sources import STOP
+
+    return {"papers": search(""), "stop": sorted(STOP)}
+
+
 @app.get("/")
 def home():
     return FileResponse(ROOT / "static/index.html")
