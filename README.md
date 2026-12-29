@@ -1,17 +1,28 @@
-# Aether · Research reading lists and retrieval experiments
+# Aether · AI research workspace
 
-[**Find papers**](https://ved9619.github.io/aether/) · [Language models guide](https://ved9619.github.io/aether/#guide=0) · [AI lab](https://ved9619.github.io/aether/lab.html) · [Automated checks](https://github.com/ved9619/aether/actions/workflows/test.yml)
+[**Find papers**](https://ved9619.github.io/aether/) · [**Open projects**](https://ved9619.github.io/aether/projects.html) · [Language models guide](https://ved9619.github.io/aether/#guide=0) · [AI lab](https://ved9619.github.io/aether/lab.html) · [Automated checks](https://github.com/ved9619/aether/actions/workflows/test.yml)
 
 ![Aether research discovery](preview.png)
+
+## Work on a research question
+
+1. Choose **All disciplines** for OpenAlex or **arXiv only** for preprints. Set a year or order before searching. Follow **Cited by** to explore later research.
+2. Use **+ Project** on a paper or import your Saved list from the workspace. Tags, reading stages and source notes are independent for each project.
+3. **Attach PDF** keeps the reference metadata. **Add PDFs** imports standalone documents. PDF.js extracts searchable text locally. Scans need OCR first. Tables, formulas and multi-column layouts can be misread. Open the original to verify them.
+4. Select the sources to include. **Find evidence** retrieves up to four passages using keyword overlap, prioritizing distinct sources. Use **Show passage** to verify the highlighted text or **Pin to notes** to save an excerpt. Page numbers count from the start of the PDF.
+5. Optional Qwen answers run in your browser using only the retrieved excerpts. Drafts can contain mistakes. Check the passages before citing. The model loads approximately 540 MB on first use, and device memory can limit availability.
+6. Export Markdown notes and question history or BibTeX for references with publication metadata. Standalone PDF files do not supply verified citation metadata.
+
+Project files and notes use browser IndexedDB. They do not sync between devices. Keep original PDFs and export your work before clearing site data. Aether does not send document contents to a hosted model. External metadata requests and model downloads still require internet access.
 
 ## Build a reading list
 
 1. Search for a topic or paste an arXiv identifier. Start with a curated guide to language models, computer vision or diffusion.
 2. Select two or three papers to compare them. Open a PDF or read the abstract where available.
 3. Save papers and add private notes. The Saved tab uses local browser storage. Export your notes before clearing site data.
-4. Copy a link to a list of up to 40 papers or export BibTeX for a reference manager. Links contain public arXiv IDs in reading order. Notes stay on the device. Verify author lists against the original paper before publication.
+4. Copy a link to a list of up to 40 papers or export BibTeX for a reference manager. Links contain public arXiv or OpenAlex IDs in reading order. Notes stay on the device. Verify author lists against the original paper before publication.
 
-Discover sends up to six keywords to OpenAlex with a DataCite fallback. Identifier lookups use DataCite first. The browser ranks up to 40 candidates using BM25 with double title weight. **Run in AI lab** carries the topic into a new experiment. Its independent search may return different papers. The public discovery interface is built by the Pages build step. The local FastAPI server opens the experiment lab.
+Discover sends subject queries to OpenAlex. The all-disciplines view pages through 20 records at a time and stops at 500 pages. The arXiv view uses up to six keywords and 40 candidates per page with a DataCite fallback. The local sort and text filter apply to the displayed page. The separate AI lab uses a bounded sample to run reproducible ranking experiments. The workspace and discovery UI are built by the Pages workflow. The local FastAPI server opens the experiment lab.
 
 ## Research online
 
@@ -113,6 +124,7 @@ npm ci --ignore-scripts
 python build_demo.py
 python verify_demo.py
 node tests/library.mjs
+node tests/workspace.mjs
 # Optional browser check with installed Google Chrome, port 8741 free
 python -m pip install playwright
 python smoke.py

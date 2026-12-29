@@ -19,6 +19,7 @@ jobs:
       - run: node tests/rank.cjs
       - run: node tests/commentary.mjs
       - run: node tests/library.mjs
+      - run: node tests/workspace.mjs
       - uses: actions/upload-pages-artifact@v3
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         with:
