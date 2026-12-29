@@ -1,12 +1,20 @@
 # Aether · Retrieval research lab
 
-[**Open the live demo**](https://ved9619.github.io/aether/) · [Automated checks](https://github.com/ved9619/aether/actions/workflows/test.yml)
+[**Run live arXiv research**](https://ved9619.github.io/aether/) · [Automated checks](https://github.com/ved9619/aether/actions/workflows/test.yml)
 
 Can a search engine find a paper from three words of its title? Aether turns that
 question into a reproducible experiment. Choose a corpus and a ranker, inspect
 every regression, then replay the exported study with Python alone.
 
 ![Aether dashboard](dashboard.png)
+
+## Research online
+
+Open [Aether](https://ved9619.github.io/aether/), enter a topic such as **graph neural networks** and select **Run live research**. No account or software installation is required. Choose **Search papers** to rerank your study, or **Export bundle** to save the report, matched excerpts, input data and replay code.
+
+The website sends up to five keywords to [DataCite](https://api.datacite.org/) and reads up to 40 arXiv DOI records. If the request fails or yields fewer than five usable abstracts, the same keywords go to [OpenAlex](https://openalex.org/) with a filter for arXiv. The report identifies the index used. Index coverage, ordering, versions and update times can differ from the direct arXiv feed used locally. At least five usable abstracts are required. On first use, the site loads a browser Python runtime (Pyodide) and runs the shared analysis in a Web Worker. The five most recent studies stay in session storage when space permits. Closing the tab clears that history. Optional Ollama commentary and persistent SQLite storage are local features.
+
+[Explore the frozen sample](https://ved9619.github.io/aether/#demo) without a live metadata request.
 
 ## Try your own search
 
@@ -85,6 +93,7 @@ flowchart LR
 
 ```sh
 python -m unittest discover -s tests -v
+npm ci --ignore-scripts
 python build_demo.py
 python verify_demo.py
 # Optional browser check with installed Google Chrome, port 8741 free

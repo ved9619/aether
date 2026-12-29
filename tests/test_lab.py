@@ -94,3 +94,72 @@ class Lab(unittest.TestCase):
             self.assertEqual(hit["excerpt"], "Graph search improves retrieval.")
             self.assertIn(hit["id"], {p["id"] for p in papers})
         self.assertNotIn("abstract", papers[0])
+
+    def test_browser_replay(self):
+        import browser_lab, base64
+
+        records = [
+            {
+                "id": f"10.48550/arxiv.2501.{n:05}",
+                "attributes": {
+                    "titles": [{"title": f"Graph retrieval {n}"}],
+                    "descriptions": [
+                        {
+                            "descriptionType": "Abstract",
+                            "description": "Graph retrieval across diverse large networks improves document ranking through repeated training.",
+                        }
+                    ],
+                },
+            }
+            for n in range(10)
+        ]
+        payload = dict(
+            id="test",
+            date="2026-01-01",
+            plan=dict(topic="graph", method="Auto", width=3, ai=False),
+            records=records,
+        )
+        state = json.loads(browser_lab.study(json.dumps(payload), lambda *_: None))
+        z = zipfile.ZipFile(io.BytesIO(base64.b64decode(state["zip"])))
+        self.assertEqual(evaluate(json.loads(z.read("input.json"))), state["result"])
+        self.assertEqual(len(state["result"]["rows"]), 5)
+        self.assertIn("DataCite", state["report"])
+        payload["records"] = [records[0]] * 10
+        self.assertIn(
+            "error", json.loads(browser_lab.study(json.dumps(payload), lambda *_: None))
+        )
+
+    def test_openalex_reconstruction_and_filtering(self):
+        import browser_lab
+
+        source = {"id": "https://openalex.org/S4306400194"}
+        location = {
+            "source": source,
+            "landing_page_url": "https://arxiv.org/abs/2501.01234",
+        }
+        work = {
+            "primary_location": location,
+            "title": "Graph learning",
+            "abstract_inverted_index": {
+                "learning": [1, 4],
+                "Graph": [0],
+                "through": [2],
+                "machine": [3],
+            },
+        }
+        wrong_host = dict(
+            work,
+            primary_location=dict(
+                location, landing_page_url="https://example.org/abs/2501.01234"
+            ),
+        )
+        wrong_source = dict(
+            work, primary_location=dict(location, source={"id": "other"})
+        )
+        records = list(browser_lab.openalex_records([wrong_host, wrong_source, work]))
+        self.assertEqual(len(records), 1)
+        self.assertEqual(records[0]["id"], "10.48550/arxiv.2501.01234")
+        self.assertEqual(
+            records[0]["attributes"]["descriptions"][0]["description"],
+            "Graph learning through machine learning",
+        )

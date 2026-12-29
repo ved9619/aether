@@ -59,6 +59,10 @@
         demo to explore the evidence.
       </p>
       <div id="results" hidden>
+        <details id="reportView" hidden>
+          <summary>Read full report</summary>
+          <div id="reportBody"></div>
+        </details>
         <section hidden id="selection"></section>
         <div id="metrics"></div>
         <section id="compare" hidden>
@@ -101,13 +105,14 @@
     </article>
   </main>
   <article id="explore" hidden>
-    <small>SEARCH PLAYGROUND &nbsp; / &nbsp; 40 ARXIV PAPERS</small>
+    <small id="corpusLabel">SEARCH PLAYGROUND &nbsp; / &nbsp; 40 ARXIV PAPERS</small>
     <h1>One query, three rankings</h1>
-    <p>Search the frozen abstracts. Your query stays in this browser.</p>
+    <p>Search within the abstracts. Your query stays in this browser.</p>
     <section>
+      <select id="searchCorpus" hidden aria-label="Search corpus"><option>Current study</option><option>Frozen demo</option></select>
       <div class="row"><input type="text" id="query" aria-label="Search abstract terms" maxlength="120" value="neural retrieval" placeholder="Search abstract terms"><select id="sort" aria-label="Sort results by"><option>BM25</option><option>TF-IDF</option><option>Overlap</option></select></div>
       <div id="examples"><button>language models</button><button>image retrieval</button><button>query expansion</button></div>
-      <label><input type="checkbox" id="allTerms"> Only show papers matching every search term</label><details><summary>How do I read the ranks?</summary><p>Each column shows rank above raw score. Equal scores share a rank. Filtering keeps the original ranks across all 40 papers. Compare ranks across columns, since the score scales differ. The counts below each title show how often your words appeared in the abstract.</p><p>Overlap counts distinct matching words. BM25 rewards uncommon words and limits the benefit of repetition. TF-IDF compares weighted word vectors using cosine similarity.</p></details>
+      <label><input type="checkbox" id="allTerms"> Only show papers matching every search term</label><details><summary>How do I read the ranks?</summary><p>Each column shows rank above raw score. Equal scores share a rank. Filtering keeps the original ranks across the full corpus. Compare ranks across columns, since the score scales differ. The counts below each title show how often your words appeared in the abstract.</p><p>Overlap counts distinct matching words. BM25 rewards uncommon words and limits the benefit of repetition. TF-IDF compares weighted word vectors using cosine similarity.</p></details>
     </section>
     <h2 id="summary" aria-live="polite">Loading papers…</h2>
     <section id="hits"></section>

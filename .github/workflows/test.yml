@@ -13,6 +13,7 @@ jobs:
       - run: pip install -r requirements.txt
       - run: python -m unittest discover -s tests -v
       - run: node --check static/app.js
+      - run: npm ci --ignore-scripts --no-audit
       - run: python build_demo.py
       - run: python verify_demo.py
       - run: node tests/rank.cjs

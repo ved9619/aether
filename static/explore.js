@@ -3,17 +3,35 @@
   const lab = document.querySelector("main");
   const panel = el("explore");
   const input = el("query");
-  let ranker;
+  let ranker,
+    current,
+    count = 40;
+  const picker = el("searchCorpus");
+  window.addEventListener("corpus", ({ detail }) => {
+    current = detail;
+    picker.hidden = false;
+    picker.options[0].textContent = "Study · " + detail.title;
+    picker.selectedIndex = 0;
+    input.value = detail.title;
+    ranker = null;
+    if (!panel.hidden) switchView();
+  });
+  picker.onchange = () => {
+    ranker = null;
+    switchView();
+  };
   function showResults() {
     if (!ranker) return;
     const sort = el("sort").value;
     const hits = ranker(input.value)
-      .filter((x) => x.matches.length && (!el("allTerms").checked || x.complete))
+      .filter(
+        (x) => x.matches.length && (!el("allTerms").checked || x.complete),
+      )
       .sort((a, b) => a.ranks[sort] - b.ranks[sort]);
     const list = el("hits");
     list.replaceChildren();
     el("summary").textContent = hits.length
-      ? hits.length + " of 40 papers matched · sorted by " + sort
+      ? hits.length + " of " + count + " papers matched · sorted by " + sort
       : "No matching terms. Try “neural retrieval” or “language models”.";
     for (const hit of hits) {
       const row = add(list, "div", "");
@@ -53,11 +71,14 @@
     if (!search) return;
     if (!ranker) {
       try {
-        ranker = createRanker(
-          await api(
-            document.documentElement.dataset.demo ? "./index.json" : "/corpus",
-          ),
+        const base = await api(
+          document.documentElement.dataset.demo ? "./index.json" : "/corpus",
         );
+        if (current && !picker.selectedIndex) base.papers = current.data.papers;
+        count = base.papers.length;
+        el("corpusLabel").textContent =
+          "SEARCH PLAYGROUND · " + count + " ARXIV PAPERS";
+        ranker = createRanker(base);
       } catch {
         el("summary").textContent =
           "Could not load the frozen corpus. Refresh to retry.";

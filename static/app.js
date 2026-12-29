@@ -23,8 +23,28 @@ function fail(error) {
 }
 let stream, active;
 function display(s) {
+  window.dispatchEvent(new CustomEvent("corpus", { detail: s }));
   $("results").hidden = $("download").hidden = false;
   $("download").href = "/runs/" + s.id + "/bundle";
+  const report = $("reportView");
+  report.hidden = !s.report;
+  report.open = false;
+  const body = $("reportBody");
+  body.replaceChildren();
+  for (const block of (s.report || "").split(/\n{2,}/)) {
+    if (!block.trim()) continue;
+    const node = add(body, block.startsWith("#") ? "h3" : "p", "");
+    const plain = block.replace(/^#+ /, "");
+    let start = 0;
+    // Only generated arXiv links are clickable. Titles and excerpts stay plain text.
+    for (const m of plain.matchAll(/\[([^\n]*?)\]\((https:\/\/arxiv\.org\/abs\/[a-zA-Z0-9.\/-]+)\)/g)) {
+      node.append(plain.slice(start, m.index));
+      const a=add(node,"a",m[1]+" ↗");
+      a.href=m[2]; a.target="_blank"; a.rel="noopener";
+      start=m.index+m[0].length;
+    }
+    node.append(plain.slice(start));
+  }
   const r = s.result;
   $("tag").textContent = s.verdict.toUpperCase() + " · " + s.mode.toUpperCase();
   $("selection").hidden = !s.selection;
@@ -198,13 +218,7 @@ document.querySelector("form").onsubmit = async (e) => {
 };
 if (document.documentElement.dataset.demo) {
   $("history").hidden = true;
-  $("source").parentElement.hidden = true;
   $("ai").parentElement.hidden = true;
-  add(
-    document.querySelector("form"),
-    "p",
-    "Precomputed on 40 arXiv papers. Download any study to replay it locally.",
-  ).style.color = "#ccdfdb";
   const series = api("./series.json");
   async function demo() {
     const id = $("method").value + "-" + $("width").value;
@@ -256,9 +270,5 @@ if (document.documentElement.dataset.demo) {
     $("download").href = "./" + id + ".zip";
     $("run").disabled = false;
   }
-  document.querySelector("form").onsubmit = (e) => {
-    e.preventDefault();
-    demo().catch(fail);
-  };
-  demo().catch(fail);
+  enableResearch(demo);
 } else refresh().catch(fail);

@@ -17,6 +17,32 @@ def build():
         (out / "index.json").write_text(json.dumps(lab.corpus()))
         for filename in ["app.js", "style.css", "rank.js", "explore.js"]:
             shutil.copy(Path("static") / filename, out / filename)
+        for name in ["worker.js", "live.js"]:
+            shutil.copy(Path("static") / name, out / name)
+        runtime = out / "pyodide"
+        runtime.mkdir(exist_ok=True)
+        for name in [
+            "pyodide.js",
+            "pyodide.asm.js",
+            "pyodide.asm.wasm",
+            "python_stdlib.zip",
+            "pyodide-lock.json",
+        ]:
+            shutil.copy(Path("node_modules/pyodide") / name, runtime / name)
+        (out / "engine.json").write_text(
+            json.dumps(
+                {
+                    name: Path(name).read_text()
+                    for name in [
+                        "sources.py",
+                        "browser_lab.py",
+                        "research.py",
+                        "discovery.py",
+                        "experiment.py",
+                    ]
+                }
+            )
+        )
         html = (
             Path("static/index.html")
             .read_text()
@@ -26,10 +52,13 @@ def build():
                 'href="/docs">API docs',
                 'href="https://github.com/ved9619/aether">GitHub',
             )
-            .replace("New experiment", "Explore 24 studies")
+            .replace(
+                '<script src="./app.js">',
+                '<script src="./live.js"></script><script src="./app.js">',
+            )
             .replace("Run experiment", "View study")
-            .replace("ACTIVITY LOG", "RECORDED STEPS")
-            .replace("RETRIEVAL LAB", "INTERACTIVE DEMO")
+            .replace("ACTIVITY LOG", "ACTIVITY LOG")
+            .replace("RETRIEVAL LAB", "RESEARCH LAB")
         )
         (out / "index.html").write_text(html)
         series = []

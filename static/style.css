@@ -390,3 +390,7 @@ summary {
     display: none;
   }
 }
+#liveExamples button{width:auto;margin-right:8px;padding:12px 18px}
+#reportView { margin: 15px 0; }
+#reportBody { background:white; padding:10px 24px; margin:12px 0; border-radius:14px; white-space:pre-line; }
+#reportBody p { line-height:1.75; }
