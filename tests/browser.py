@@ -110,6 +110,9 @@ with sync_playwright() as pw:
 
     p.route("https://api.crossref.org/**", mock_index)
     p.route("https://api.semanticscholar.org/**", mock_index)
+    p.wait_for_function(
+        "typeof document.querySelector('#example')?.onclick === 'function'"
+    )
     p.click("#example")
     p.click("#checkButton")
     p.wait_for_selector("#result .found")
@@ -148,3 +151,44 @@ with sync_playwright() as pw:
     )
     assert p.locator("#results blockquote").count() > 0
     print("Model outage fallback passed")
+
+    p.goto(url + "essay.html")
+    p.wait_for_function(
+        "typeof document.querySelector('#reviewForm').onsubmit==='function'"
+    )
+    assert p.input_value("#collection") == "online"
+    assert not p.is_visible("#evidence")
+    lookups = []
+
+    def automatic(route):
+        lookups.append(route.request.url)
+        route.fulfill(
+            json={
+                "doi": "https://doi.org/10.1234/solar",
+                "title": "Solar power",
+                "publication_year": 2020,
+                "authorships": [{"author": {"display_name": "A Lee"}}],
+                "abstract_inverted_index": {
+                    "Solar": [0],
+                    "power": [1],
+                    "increased.": [2],
+                },
+            }
+        )
+
+    p.route("https://api.openalex.org/**", automatic)
+    p.fill(
+        "#essay",
+        "Solar power increased [4]. Solar power increased [5]. Solar power increased (Lee, 2020). Secretcanary here.\nReferences\n[4] 10.1234/solar",
+    )
+    p.select_option("#mode", "text")
+    assert not lookups
+    p.click("#start")
+    p.wait_for_selector("#results summary")
+    assert len(lookups) == 1 and "secretcanary" not in lookups[0].lower()
+    assert p.locator("#results .match").count() == 2
+    assert p.locator("#results .missing").count() == 2
+    assert "1 of 1" in p.inner_text("#papers")
+    assert p.evaluate("document.documentElement.scrollWidth<=390")
+    assert not errors, errors
+    print("Automatic lookup and citation isolation passed")

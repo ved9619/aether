@@ -97,3 +97,29 @@ main.checker {
 #report {
   padding-bottom: 60px;
 }
+#automatic details,
+#papers details {
+  margin: 12px 0;
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+}
+#papers details {
+  background: var(--panel);
+}
+#papers summary,
+#preview summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--accent);
+}
+#queries,
+#papers p {
+  max-height: 260px;
+  overflow: auto;
+}
+#papers a {
+  display: inline-block;
+  margin-top: 12px;
+}

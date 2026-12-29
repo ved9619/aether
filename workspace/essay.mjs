@@ -1,3 +1,4 @@
+import { parseEssay, resolveList } from "./bibliography.mjs";
 import { store } from "./store.mjs";
 const $ = (id) => document.getElementById(id);
 const status = (t) => ($("status").textContent = t);
@@ -20,7 +21,51 @@ let job,
   results = [],
   timer;
 const selected = () => projects.find((p) => p.id === $("collection").value);
+let controller;
+const online = () => $("collection").value === "online";
+function preview() {
+  if (!online()) return;
+  const { entries } = parseEssay($("essay").value);
+  $("detected").textContent = entries.length
+    ? entries.length +
+      (entries.length === 1 ? " reference" : " references") +
+      " detected · View lookup details"
+    : "Include a References heading or inline DOI";
+  $("queries").replaceChildren();
+  for (const e of entries)
+    add($("queries"), "li", "[" + e.number + "] " + (e.error || e.query));
+}
+function papers() {
+  const box = $("papers");
+  box.replaceChildren();
+  box.hidden = false;
+  add(
+    box,
+    "h2",
+    sources.filter((s) => s.pages.length).length +
+      " of " +
+      sources.length +
+      (sources.length === 1 ? " abstract available" : " abstracts available"),
+  );
+  for (const s of sources) {
+    const row = add(box, "details", "");
+    add(
+      row,
+      "summary",
+      "[" + s.number + "] " + s.title + " · " + (s.issue || s.provider),
+    );
+    if (s.id) {
+      const a = add(row, "a", "Open DOI ↗ " + s.id);
+      a.href = "https://doi.org/" + encodeURI(s.id);
+      a.target = "_blank";
+      a.rel = "noopener noreferrer";
+    }
+    if (s.pages.length) add(row, "p", s.pages[0]);
+  }
+}
 function stop() {
+  controller?.abort();
+  controller = null;
   clearTimeout(timer);
   job?.terminate();
   job = null;
@@ -30,14 +75,19 @@ function stop() {
 function reset() {
   stop();
   results = [];
+  $("papers").hidden = true;
+  $("papers").replaceChildren();
   $("report").hidden = true;
   $("results").replaceChildren();
   status("");
 }
 function select() {
   const project = selected();
-  $("evidence").hidden = !!project;
-  $("evidence").required = !project;
+  $("automatic").hidden = !online();
+  $("manualHelp").hidden = online();
+  $("evidence").hidden = online() || !!project;
+  preview();
+  $("evidence").required = !online() && !project;
   $("draft").hidden = !project;
   $("sourceList").hidden = !project;
   $("sourceList").replaceChildren();
@@ -56,10 +106,20 @@ function select() {
   }
 }
 $("collection").onchange = select;
+$("essay").addEventListener("input", preview);
+select();
 $("reviewForm").oninput = reset;
 $("reviewForm").onreset = () => {
   reset();
   setTimeout(select);
+};
+$("autoDemo").onclick = () => {
+  if ($("essay").value && !confirm("Replace your essay with the example?"))
+    return;
+  reset();
+  $("essay").value =
+    "The Transformer relies entirely on attention mechanisms [1]. The authors evaluated the model on two machine translation tasks (Vaswani et al., 2017). The study tracked annual rainfall in Europe [1].\n\nReferences\n[1] Vaswani et al. (2017). Attention Is All You Need. arXiv:1706.03762";
+  preview();
 };
 $("demo").onclick = () => {
   if (
@@ -100,7 +160,7 @@ function evidence(h) {
   const s = sources[h.source];
   return (
     "[" +
-    (h.source + 1) +
+    (s.number ?? h.source + 1) +
     "] " +
     s.title +
     (s.file ? " · Page " + h.page : s.id ? " · Abstract" : "")
@@ -136,6 +196,18 @@ $("download").onclick = () => {
     "Aether · Evidence review",
     $("status").textContent,
     "Verify each excerpt in context.",
+    ...sources
+      .filter((s) => s.auto)
+      .map(
+        (s) =>
+          "[" +
+          s.number +
+          "] " +
+          s.title +
+          " · " +
+          (s.issue || s.provider) +
+          (s.id ? " https://doi.org/" + s.id : ""),
+      ),
     ...results.map((c) =>
       [
         labels[c.level] + " · " + c.raw,
@@ -154,24 +226,48 @@ $("stop").onclick = () => {
   stop();
   status("Stopped. Any visible results are preliminary.");
 };
-$("reviewForm").onsubmit = (e) => {
+$("reviewForm").onsubmit = async (e) => {
   e.preventDefault();
   reset();
-  const essay = $("essay").value.trim(),
+  let essay = $("essay").value.trim(),
     mode = $("mode").value;
   const checks = $("sourceList").querySelectorAll("input");
   status("Preparing your sources…");
-  sources = selected()
-    ? selected().sources.map((s, i) => ({
-        title: s.title,
-        id: s.id,
-        authors: s.authors,
-        year: s.year,
-        file: s.file,
-        pages: checks[i].checked ? s.pages : [],
-      }))
-    : [{ title: "Pasted source", pages: [$("evidence").value.trim()] }];
-  if (!essay || !sources.some((s) => s.pages.some(Boolean)))
+  if (online()) {
+    const { entries, body } = parseEssay(essay);
+    if (!body.trim())
+      return status("Include essay sentences before the bibliography.");
+    essay = body;
+    const request = (controller = new AbortController());
+    $("start").disabled = true;
+    $("stop").hidden = false;
+    const progress = (n) =>
+      status("Finding cited papers · " + n + " of " + entries.length);
+    progress(0);
+    const found = await resolveList(entries, request.signal, progress);
+    if (request.signal.aborted) return;
+    sources = found;
+    if (entries.length) papers();
+    else {
+      $("papers").hidden = false;
+      add(
+        $("papers"),
+        "p",
+        "No identifiable references. Include a References heading and the entries below it, or include DOIs. Author and year alone may refer to several papers.",
+      );
+    }
+  } else
+    sources = selected()
+      ? selected().sources.map((s, i) => ({
+          title: s.title,
+          id: s.id,
+          authors: s.authors,
+          year: s.year,
+          file: s.file,
+          pages: checks[i].checked ? s.pages : [],
+        }))
+      : [{ title: "Pasted source", pages: [$("evidence").value.trim()] }];
+  if (!essay || (!online() && !sources.some((s) => s.pages.some(Boolean))))
     return status("Enter essay text and include at least one readable source.");
   $("start").disabled = true;
   $("stop").hidden = false;
@@ -210,7 +306,7 @@ $("reviewForm").onsubmit = (e) => {
             results.length +
             (results.length === 1 ? " sentence checked" : " sentences checked"),
         );
-        $("status").scrollIntoView({ block: "nearest" });
+        $("status").scrollIntoView({ block: "start" });
       }
     };
     worker.postMessage({ essay, sources, mode });

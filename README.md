@@ -8,7 +8,9 @@ Find papers, organize the evidence and write a cited draft in your browser. No a
 
 ## [Check an essay against sources](https://ved9619.github.io/aether/essay.html)
 
-Choose **Try an example**, then **Check essay**. Or paste your own essay and evidence, select a project, or open **Check my essay** from Writing. Citation numbers refer to the displayed source order. Verify the order when copying from another editor. Click a sentence to read its closest excerpts and export a plain text report.
+Paste an English essay including its **References**, **Bibliography** or **Works Cited** section. Select **Check essay** to find papers automatically. Choose **Try a cited essay** for a sample. The preview shows what may be sent to research indexes. An inline DOI or arXiv identifier also works without a bibliography.
+
+Automatic lookup sends detected reference entries or identifiers to Crossref, OpenAlex and Europe PMC. Abstract availability varies. Unmatched citations and missing abstracts stay visible. Uncited sentences receive suggestions only. To work with full papers or keep all reference data local, choose a project or Paste source text. Click a sentence to inspect its excerpts or export a report.
 
 The checker segments English sentences and retrieves up to three passages by word overlap. It handles numeric citations such as [1] and simple parenthetical author-year references. Unrecognized formats may search the whole selection. An exact match means the wording appears in the source. For other close matches a browser worker compares the top two passages with the sentence using [MobileBERT MNLI](https://huggingface.co/Xenova/mobilebert-uncased-mnli). The leading passage drives the verdict. Numerical differences and negation trigger review. Text matching can miss paraphrases, and the model can misread quantities, causal claims and context. Always verify the original.
 

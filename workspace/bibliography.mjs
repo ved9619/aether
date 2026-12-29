@@ -133,7 +133,14 @@ export async function resolveEntry(entry, signal) {
       paper;
     if (!doi) {
       const candidates = (await lookup(entry.query, "Crossref", signal)).filter(
-        (m) => m.level === "found",
+        (m) =>
+          m.level === "found" ||
+          (m.rank === 2 &&
+            !m.warnings.length &&
+            m.paper.family &&
+            m.paper.year &&
+            entry.query.includes(String(m.paper.year)) &&
+            entry.query.toLowerCase().includes(m.paper.family.toLowerCase())),
       );
       if (!candidates.length) return fail("No confident title match");
       if (new Set(candidates.map((m) => m.paper.doi)).size > 1)
@@ -143,7 +150,8 @@ export async function resolveEntry(entry, signal) {
     }
     if (!doi) return fail("No DOI found");
     base.id = doi;
-    let indexed;
+    let indexed,
+      offline = false;
     try {
       indexed = await openAlex(doi, signal);
     } catch {
@@ -156,19 +164,54 @@ export async function resolveEntry(entry, signal) {
           (m) => m.level === "found",
         )?.paper;
       } catch {
-        if (!indexed) throw Error();
+        offline = true;
       }
     }
-    const p = indexed?.abstract ? indexed : paper || indexed;
-    if (!p) return fail("Record unavailable");
+    let p = indexed?.abstract ? indexed : paper || indexed;
+    if (!p?.abstract && !doi.startsWith("10.48550/")) {
+      try {
+        const u = new URL(
+          "https://www.ebi.ac.uk/europepmc/webservices/rest/search",
+        );
+        u.searchParams.set("query", 'DOI:"' + doi + '"');
+        u.searchParams.set("format", "json");
+        u.searchParams.set("resultType", "core");
+        const d = await request(u, signal);
+        const record = d?.resultList?.result?.find(
+          (r) => doiOf(r.doi || "") === doi && r.abstractText,
+        );
+        if (record) {
+          if (
+            record.pubTypeList?.pubType?.some((t) =>
+              /retracted publication/i.test(t),
+            )
+          )
+            return fail("Retracted paper excluded");
+          p = {
+            ...p,
+            title: p?.title || clean(record.title),
+            year: p?.year || record.pubYear,
+            authors:
+              p?.authors ||
+              record.authorList?.author?.map((a) => a.fullName) ||
+              [],
+            abstract: record.abstractText,
+            provider: "Europe PMC",
+          };
+        }
+      } catch {
+        if (signal.aborted) throw Error();
+      }
+    }
+    if (!p) return fail(offline ? "Index unavailable" : "Record unavailable");
     if (entry.doi) {
       const extra = entry.text
         .replace(identifier, "")
         .replace(/[^\p{L}]/gu, "");
       if (
         extra.length > 12 &&
-        !entry.doi.includes("arxiv.") &&
-        assess(entry.text, p).warnings.length
+        assess(entry.text.replace(identifier, "") + " " + doi, { ...p, doi })
+          .warnings.length
       )
         return fail("Citation details differ from DOI record");
     }

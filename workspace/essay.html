@@ -17,13 +17,13 @@
       </div>
       <h1>Does the evidence back you up?</h1>
       <p>
-        Compare each English sentence with your sources. Select a highlighted
-        claim to inspect the original wording.
+        Paste your essay with its reference list. Aether finds cited papers and
+        compares each English sentence with available abstracts.
       </p>
       <form id="reviewForm">
         <div class="row">
           <label for="essay">Your essay</label
-          ><button type="button" id="demo">Try an example</button>
+          ><button type="button" id="demo">Local example</button>
         </div>
         <textarea
           id="essay"
@@ -31,24 +31,37 @@
           required
           spellcheck="false"
           autocomplete="off"
-          placeholder="Paste your essay here. Leave out the bibliography."
+          placeholder="Paste your essay here, including the References, Bibliography or Works Cited section…"
         ></textarea>
         <div class="row">
           <label for="collection">Evidence</label
           ><select id="collection">
+            <option value="online">Find cited papers automatically</option>
             <option value="">Paste source text</option></select
           ><button type="button" hidden id="draft">Load writing draft</button>
         </div>
         <textarea
           id="evidence"
+          hidden
           rows="5"
           spellcheck="false"
-          required
           autocomplete="off"
           placeholder="Paste the relevant passage or abstract. To compare multiple papers, add them in Projects."
         ></textarea>
         <ol id="sourceList" hidden></ol>
-        <p class="fine">
+        <div id="automatic">
+          <button id="autoDemo" type="button">Try a cited essay</button>
+          <p class="fine">
+            When you check, Aether sends detected DOIs or bibliography entries
+            to Crossref, OpenAlex and Europe PMC. Your essay body stays on this
+            device. Review the lookup list before checking.
+          </p>
+          <details id="preview">
+            <summary id="detected">Waiting for references</summary>
+            <ul id="queries"></ul>
+          </details>
+        </div>
+        <p id="manualHelp" hidden class="fine">
           Use [1] for the first source, [2] for the second, or (Lee, 2022) for a
           matching project paper. Check the numbering before running. Other
           sentences search all selected sources.
@@ -64,9 +77,9 @@
           </select>
         </div>
         <p id="privacy" class="fine">
-          Essay and source text stay in this tab. AI loads MobileBERT from
-          Hugging Face on first use (~99 MB on WebGPU or ~27 MB on CPU, plus a
-          21 MB runtime). No account or key required.
+          AI compares passages on this device. It loads MobileBERT from Hugging
+          Face on first use (~99 MB on WebGPU or ~27 MB on CPU, plus a 21 MB
+          runtime). No account or key required.
         </p>
         <div class="row actions">
           <button class="primary" id="start">Check essay →</button
@@ -75,6 +88,7 @@
         </div>
       </form>
       <p role="status" id="status"></p>
+      <div id="papers" hidden></div>
       <div id="report" hidden>
         <div class="row">
           <h2>Evidence review</h2>
