@@ -3,6 +3,7 @@ import shutil,subprocess
 from pathlib import Path
 out=Path('_public')
 out.mkdir(exist_ok=True)
+shutil.copy('static/catalog.mjs',out)
 for name in ['index.html','discover.mjs','discover.css','rank.js','projects.html','projects.mjs','projects.css','library.mjs','evidence.mjs','store.mjs','reviewer.js','guides.json','preview.png']:
     shutil.copy(Path('_site')/name,out/name)
 for name in ['pdf','inference']:

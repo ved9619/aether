@@ -20,10 +20,11 @@ jobs:
       - run: node tests/commentary.mjs
       - run: node tests/library.mjs
       - run: node tests/workspace.mjs
+      - run: python publish.py
       - uses: actions/upload-pages-artifact@v3
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         with:
-          path: _site
+          path: _public
   deploy:
     needs: replay
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
