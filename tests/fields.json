@@ -1,0 +1,212 @@
+[
+  {
+    "field": "medicine",
+    "split": "dev",
+    "doi": "10.1016/j.jclinane.2024.111687",
+    "positive": "Before surgery, automated overnight monitoring of blood pressure proved feasible in 93% of patients",
+    "negative": "Before surgery, automated overnight monitoring of blood pressure proved feasible in 39% of patients"
+  },
+  {
+    "field": "medicine",
+    "split": "dev",
+    "doi": "10.1111/jch.14891",
+    "positive": "The rate of newly treated hypertension did not differ between the aspirin and placebo groups",
+    "negative": "The rate of newly treated hypertension was significantly higher with aspirin than with placebo"
+  },
+  {
+    "field": "medicine",
+    "split": "dev",
+    "doi": "10.1161/circulationaha.124.069622",
+    "positive": "After a year, comparisons across racial and ethnic groups revealed no significant overall disparity in BP control",
+    "negative": "After a year there were significant overall ethnic disparities in BP control"
+  },
+  {
+    "field": "medicine",
+    "split": "test",
+    "doi": "10.3174/ajnr.a7852",
+    "positive": "As white matter hyperintensity burden grew, average connectivity in the default mode network tended to fall",
+    "negative": "A growing white matter hyperintensity burden was associated with higher mean default mode network connectivity"
+  },
+  {
+    "field": "medicine",
+    "split": "test",
+    "doi": "10.1080/07420528.2024.2363492",
+    "positive": "Advising participants to skip a late evening snack made no significant difference to the outcomes",
+    "negative": "Advising participants to skip a late evening snack significantly improved the outcomes"
+  },
+  {
+    "field": "psychology",
+    "split": "dev",
+    "doi": "10.1177/09567976241279520",
+    "positive": "People with greater memory capacity were more vulnerable to contingent attention capture",
+    "negative": "Higher capacity protected people against contingent attention capture"
+  },
+  {
+    "field": "psychology",
+    "split": "dev",
+    "doi": "10.1177/09567976231225091",
+    "positive": "Immediately after viewing an unfamiliar shape, participants modified a duplicate to reproduce it",
+    "negative": "Participants waited a week before adjusting a copy of the novel shape"
+  },
+  {
+    "field": "psychology",
+    "split": "dev",
+    "doi": "10.1177/09567976241257443",
+    "positive": "Manipulation time did not increase as more orientations were manipulated",
+    "negative": "Manipulation time increased as more orientations were manipulated"
+  },
+  {
+    "field": "psychology",
+    "split": "test",
+    "doi": "10.1177/09567976231221756",
+    "positive": "Raising the load on visuospatial working memory left both codes intact",
+    "negative": "Increasing visuospatial working memory load disrupted both codes"
+  },
+  {
+    "field": "psychology",
+    "split": "test",
+    "doi": "10.1177/09567976231206767",
+    "positive": "Attention lapses occurred twice as often among children as among adults",
+    "negative": "Adults experienced twice as many attention lapses as children"
+  },
+  {
+    "field": "law",
+    "split": "dev",
+    "doi": "10.1177/00332941241295971",
+    "positive": "Sentencing judgments may be influenced by an unconscious awareness of mortality",
+    "negative": "Awareness of mortality always determines sentencing decisions"
+  },
+  {
+    "field": "law",
+    "split": "dev",
+    "doi": "10.1111/sjop.13088",
+    "positive": "A comparison group of 51 was selected at random for a robustness check",
+    "negative": "A comparison group of 81 was selected at random for a robustness check"
+  },
+  {
+    "field": "law",
+    "split": "dev",
+    "doi": "10.1016/j.ijlp.2024.102053",
+    "positive": "Death sentences fell by half after the death penalty became discretionary",
+    "negative": "Death sentences doubled after the death penalty became discretionary"
+  },
+  {
+    "field": "law",
+    "split": "test",
+    "doi": "10.22541/au.168897284.40421687/v1",
+    "positive": "Explanations involving ethnicity have attracted more attention than class in sentencing disparity research",
+    "negative": "Class has received more attention than ethnicity in sentencing disparity research"
+  },
+  {
+    "field": "law",
+    "split": "test",
+    "doi": "10.1177/15248380241261404",
+    "positive": "Reporting faced the most barriers and sentencing the fewest",
+    "negative": "Sentencing faced the most barriers and reporting the fewest"
+  },
+  {
+    "field": "economics",
+    "split": "dev",
+    "doi": "10.1016/j.socscimed.2024.117626",
+    "positive": "A substantial cut in working hours for the targeted group could account for the findings",
+    "negative": "The results were explained by an increase in working hours for the targeted group"
+  },
+  {
+    "field": "economics",
+    "split": "dev",
+    "doi": "10.1016/j.amepre.2024.01.014",
+    "positive": "The link between state minimum wages and firearm homicides was examined with log-linear regression across demographic groups",
+    "negative": "The authors tested the effect of minimum wages on firearm homicides in a randomized trial"
+  },
+  {
+    "field": "economics",
+    "split": "dev",
+    "doi": "10.1007/s40615-024-02210-x",
+    "positive": "Counties with wider income inequality tended to have higher obesity ratios",
+    "negative": "Greater income inequality was associated with lower county obesity ratios"
+  },
+  {
+    "field": "economics",
+    "split": "test",
+    "doi": "10.1016/j.jhealeco.2023.102825",
+    "positive": "The absence of a change in uninsurance may reflect rising Medicaid enrollment",
+    "negative": "A drop in Medicaid enrollment probably explains a rise in uninsurance"
+  },
+  {
+    "field": "economics",
+    "split": "test",
+    "doi": "10.1007/s11150-022-09638-2",
+    "positive": "Unmarried parents and parents of color spent about 55% more time on activities concerning their children's health",
+    "negative": "Unmarried parents and parents of color spent about 55% less time on activities concerning their children's health"
+  },
+  {
+    "field": "education",
+    "split": "dev",
+    "doi": "10.21203/rs.3.rs-3928235/v1",
+    "positive": "Examination performance suffered when more students enrolled in the course",
+    "negative": "Increasing enrollment improved examination results"
+  },
+  {
+    "field": "education",
+    "split": "dev",
+    "doi": "10.14293/pr2199.000493.v1",
+    "positive": "Larger classes impaired the quality of instruction and learning in computer studies",
+    "negative": "Large classes improved the quality of teaching and learning in computer studies"
+  },
+  {
+    "field": "education",
+    "split": "dev",
+    "doi": "10.2139/ssrn.3709869",
+    "positive": "Siblings may be an overlooked route for indirect contact within schools",
+    "negative": "Siblings can never contribute to indirect contacts in schools"
+  },
+  {
+    "field": "education",
+    "split": "test",
+    "doi": "10.1093/biosci/biab077",
+    "positive": "Biology instructors spent less time presenting than chemistry instructors",
+    "negative": "Biology instructors presented more than chemistry instructors"
+  },
+  {
+    "field": "education",
+    "split": "test",
+    "doi": "10.1016/j.nepr.2018.06.009",
+    "positive": "In large classes online problem-based learning appeared preferable to traditional instruction",
+    "negative": "In large classes traditional instruction was superior to web-based problem-based learning"
+  },
+  {
+    "field": "environment",
+    "split": "dev",
+    "doi": "10.1016/j.envint.2024.109146",
+    "positive": "Domestic combustion accounted for 53% of the disparity, exceeding the contribution of road transport",
+    "negative": "Road transport accounted for 53% of the disparity"
+  },
+  {
+    "field": "environment",
+    "split": "dev",
+    "doi": "10.1016/j.scitotenv.2024.175809",
+    "positive": "Combining mitigation strategies could further reduce urban pollution",
+    "negative": "Combining mitigation solutions always increases pollution in cities"
+  },
+  {
+    "field": "environment",
+    "split": "dev",
+    "doi": "10.1016/j.jenvman.2024.122685",
+    "positive": "The APPCAP had a stronger effect on carbon emissions in less densely populated areas",
+    "negative": "The APPCAP had a stronger effect on carbon emissions in more densely populated areas"
+  },
+  {
+    "field": "environment",
+    "split": "test",
+    "doi": "10.1038/s41467-023-43492-9",
+    "positive": "National emissions declined in most air pollution sectors after the United States CAA",
+    "negative": "National emissions rose across most air pollution sectors after the United States CAA"
+  },
+  {
+    "field": "environment",
+    "split": "test",
+    "doi": "10.1021/acs.est.3c01934",
+    "positive": "The highest priority source locations depended on whether receptors were assessed at city or regional scale",
+    "negative": "High-priority source locations were identical for city-level and regionwide receptors"
+  }
+]
