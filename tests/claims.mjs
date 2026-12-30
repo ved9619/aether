@@ -27,7 +27,7 @@ assert.equal(
 );
 check("The filter reduced noise by 80% [1].", "review");
 check("The filter did not reduce noise by 20% (Lee, 2022).", "review");
-check("The filter reduced noise by 80% [3].", "missing");
+check("The filter reduced noise by 80% [3].", "unavailable");
 check("The filter reduced noise by 80% [1, 2].", "review");
 check("Sailing involves water.", "missing");
 assert.equal(
@@ -81,7 +81,7 @@ assert.equal(
   assess("The encoder has about 12 identical layers [1].").level,
   "review",
 );
-assert.equal(assess("The encoder has 12 identical layers.").level, "review");
+assert.equal(assess("The encoder has 12 identical layers.").level, "uncited");
 
 const synthetic = [
   {

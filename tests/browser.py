@@ -189,7 +189,9 @@ with sync_playwright() as pw:
     p.wait_for_selector("#results summary")
     assert len(lookups) == 1 and "secretcanary" not in lookups[0].lower()
     assert p.locator("#results .match").count() == 2
-    assert p.locator("#results .missing").count() == 2
+    assert p.locator("#results .unavailable").count() == 1
+    assert p.locator("#results .uncited").count() == 1
+    assert "1 of 4" in p.inner_text("#citationHelp")
     assert "1 of 1" in p.inner_text("#papers")
     assert p.evaluate("document.documentElement.scrollWidth<=390")
     assert not errors, errors

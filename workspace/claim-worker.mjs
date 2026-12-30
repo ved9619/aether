@@ -58,7 +58,7 @@ async function score(engine, claim, hit) {
 // Score a bounded shortlist on device. Never expand the citation scope.
 async function semanticSearch(claims) {
   const pending = claims.filter(
-    (c) => c.candidates?.length && !c.hits[0]?.exact,
+    (c) => !c.uncited && c.candidates?.length && !c.hits[0]?.exact,
   );
   if (!pending.length) return;
   status("Loading local paraphrase search…");
@@ -134,7 +134,9 @@ async function run({ essay, sources, mode }) {
       console.warn("Using lexical retrieval", error.message);
     }
   }
-  const pending = claims.filter((c) => c.hits.length && !c.hits[0].exact);
+  const pending = claims.filter(
+    (c) => !c.uncited && c.hits.length && !c.hits[0].exact,
+  );
   if (mode !== "text" && pending.length) {
     let gpu = false;
     if (mode === "auto")

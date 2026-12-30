@@ -57,7 +57,7 @@
           <!-- example-end -->
           <p class="fine">
             When you check, Aether sends detected DOIs or bibliography entries
-            to Crossref, OpenAlex, DataCite and Europe PMC. Open papers download directly
+            to Crossref, OpenAlex, DataCite, Europe PMC and NCBI. Open papers download directly
             from repositories and publishers. Turn off full text to save data.
             Your essay body stays on this device. Review the lookup list before
             checking.
@@ -107,10 +107,21 @@
           <button type="button" id="download">Export report</button>
         </div>
         <div id="stats"></div>
+        <p hidden id="citationHelp"></p>
         <p class="fine">
           Open a sentence to see the evidence and why it was flagged. A match can indicate similar wording. Check the context.
           A missing match may reflect a paraphrase or an incomplete source.
         </p>
+        <label id="filterLabel" hidden>Show sentences
+          <select id="claimFilter">
+            <option value="all">All sentences</option>
+            <option value="linked">Linked to readable sources</option>
+            <option value="uncited">No citation linked</option>
+            <option value="unavailable">Source unavailable</option>
+            <option value="attention">Review and conflicts</option>
+          </select>
+        </label>
+        <p id="filterCount" role="status"></p>
         <div id="results"></div>
       </div>
       <!-- report-end -->

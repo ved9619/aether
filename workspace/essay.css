@@ -198,3 +198,28 @@ main.checker {
     font-size: 17px;
   }
 }
+
+.uncited,
+.unavailable {
+  --tone: var(--tint);
+  --fg: var(--ink);
+}
+#citationHelp {
+  padding: 14px 16px;
+  line-height: 1.6;
+  margin: 15px 0;
+  background: var(--tint);
+  border-left: 3px solid var(--accent);
+}
+#filterLabel {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin: 18px 0 10px;
+  font-size: 14px;
+}
+#filterCount {
+  font-size: 14px;
+  color: var(--muted);
+}

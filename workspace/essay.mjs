@@ -14,7 +14,9 @@ const labels = {
   review: "Needs review",
   contradicted: "Contradicted",
   conflict: "Possible conflict",
-  missing: "No match",
+  missing: "No passage found",
+  unavailable: "Source unavailable",
+  uncited: "No citation linked",
 };
 let job,
   projects = [],
@@ -58,19 +60,23 @@ function preview() {
     $("autoDemo").hidden = !online();
   }
   if (!online()) return;
-  const { entries } = parseEssay($("essay").value);
+  const { entries, body } = parseEssay($("essay").value);
   $("detected").textContent = entries.length
     ? entries.length +
       (entries.length === 1 ? " reference" : " references") +
       " detected · View lookup details"
     : "Include a References heading or inline DOI";
+  if (entries.length && !/\[\d|\([^()]*\b(?:19|20)\d{2}/.test(body))
+    $("detected").textContent =
+      entries.length +
+      " references found but no inline citations. Add [1] or (Author, year) after claims.";
   $("queries").replaceChildren();
   for (const e of entries)
     add($("queries"), "li", "[" + e.number + "] " + (e.error || e.query));
 }
 function coverage(s) {
   if (s.kind === "pdf") return "Full text · PDF";
-  if (s.kind === "article") return "Full text · Europe PMC";
+  if (s.kind === "article") return "Full text · " + s.provider;
   return s.issue || "Abstract only · " + s.provider;
 }
 function linkTo(node, s, page) {
@@ -118,6 +124,12 @@ function papers() {
       a.rel = "noopener noreferrer";
     }
     if (s.note) add(row, "p", s.note);
+    if (s.recordURL && !s.link) {
+      const record = add(row, "a", "View record on PMC ↗");
+      record.href = s.recordURL;
+      record.target = "_blank";
+      record.rel = "noopener noreferrer";
+    }
     if (s.link) {
       add(row, "br", "");
       linkTo(row, s);
@@ -139,6 +151,7 @@ function reset() {
   $("papers").hidden = true;
   $("papers").replaceChildren();
   $("report").hidden = true;
+  $("claimFilter").value = "all";
   $("results").replaceChildren();
   status("");
 }
@@ -235,8 +248,33 @@ function evidence(h) {
           : "")
   );
 }
+function filterClaims() {
+  const value = $("claimFilter").value;
+  let shown = 0;
+  for (const row of $("results").children) {
+    const level = row.className;
+    row.hidden = !(
+      value === "all" ||
+      value === level ||
+      (value === "linked" && !["uncited", "unavailable"].includes(level)) ||
+      (value === "attention" &&
+        ["conflict", "contradicted", "review", "missing"].includes(level))
+    );
+    if (!row.hidden) shown++;
+  }
+  $("filterLabel").hidden = results.length < 5 && value === "all";
+  $("filterCount").textContent =
+    value === "all"
+      ? ""
+      : shown +
+        " of " +
+        results.length +
+        " shown. Export includes all sentences.";
+  updateExpansion();
+}
+$("claimFilter").onchange = filterClaims;
 function updateExpansion() {
-  const rows = [...$("results").children];
+  const rows = [...$("results").children].filter((row) => !row.hidden);
   $("expandClaims").hidden = !rows.length;
   $("expandClaims").textContent = rows.every((row) => row.open)
     ? "Collapse all"
@@ -244,7 +282,7 @@ function updateExpansion() {
 }
 $("results").addEventListener("toggle", updateExpansion, true);
 $("expandClaims").onclick = () => {
-  const rows = [...$("results").children];
+  const rows = [...$("results").children].filter((row) => !row.hidden);
   const expand = rows.some((row) => !row.open);
   for (const row of rows) row.open = expand;
   updateExpansion();
@@ -254,6 +292,13 @@ function draw(claims) {
   const open = new Set(
     [...$("results").children].flatMap((el, i) => (el.open ? [i] : [])),
   );
+  const unmapped = claims.filter((c) => c.level === "uncited").length;
+  $("citationHelp").hidden = !unmapped;
+  $("citationHelp").textContent =
+    unmapped +
+    " of " +
+    claims.length +
+    " sentences lack a linked citation. Add [1], [2] or (Author, year) next to each sourced claim. Copied footnote links may lose their numbers. These sentences have not been verified.";
   $("stats").replaceChildren();
   for (const [level, label] of Object.entries(labels)) {
     const count = claims.filter((c) => c.level === level).length;
@@ -300,7 +345,7 @@ function draw(claims) {
       }
     }
   });
-  updateExpansion();
+  filterClaims();
   $("report").hidden = false;
 }
 $("download").onclick = () => {
@@ -442,7 +487,10 @@ $("reviewForm").onsubmit = async (e) => {
           engine +
             " · " +
             results.length +
-            (results.length === 1 ? " sentence checked" : " sentences checked"),
+            " sentences reviewed · " +
+            results.filter((c) => !["uncited", "unavailable"].includes(c.level))
+              .length +
+            " with a readable source",
         );
         if (!$("status").closest("[hidden]"))
           $("status").scrollIntoView({ block: "start" });

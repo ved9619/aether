@@ -10,7 +10,7 @@ Start from the workspace to discover papers, save references, group sources into
 
 On the [homepage](https://ved9619.github.io/aether/), paste an English essay including its **References**, **Bibliography** or **Works Cited** section. Select **Check essay** to find papers automatically. Choose **Use sample essay** for a sample. Open **Settings** to change sources or analysis mode. The preview shows what may be sent to research indexes. An inline DOI or arXiv identifier also works without a bibliography.
 
-Automatic lookup sends detected reference entries or identifiers to Crossref, OpenAlex, DataCite and Europe PMC. With **Read open full text** selected by default, the browser requests public article XML from Europe PMC and open PDFs from supported repositories and publishers. Aether verifies article DOIs or PDF titles, extracts text locally and links excerpts to sections or PDF pages. An abstract is used when a readable copy cannot be obtained. Each reference shows its coverage. Unmatched citations stay visible.
+Automatic lookup sends detected reference entries or identifiers to Crossref, OpenAlex, DataCite, Europe PMC and NCBI. With **Read open full text** selected by default, the browser requests public article XML from Europe PMC and open PDFs from supported repositories and publishers. Aether verifies article DOIs or PDF titles, extracts text locally and links excerpts to sections or PDF pages. An abstract is used when a readable copy cannot be obtained. Each reference shows its coverage. Unmatched citations stay visible.
 
 The checker searches extracted prose. It can miss tables, scans, figures, appendices or text in complex layouts. Downloads are limited to 25 MB and 200 pages per PDF, or 10 MB per XML article. Paywalls, browser cross-origin rules and timeouts limit coverage. Turn off full text to save bandwidth. Uncited sentences receive suggestions only. To use your own full papers or keep all reference data local, choose a project or Paste source text. Click a sentence to inspect its excerpts or export a report.
 
@@ -69,3 +69,20 @@ Run `python tests/live_research.py public --qwen` with Playwright and Chrome to 
 Run `python tests/fields.py --all` after publishing locally, or add `public` for GitHub Pages. Requires Chrome, Playwright, httpx, internet access and model downloads. The runner fetches abstracts by DOI from Europe PMC and sends paired English claims to the same local worker used in the essay editor. Each source has one intended paraphrase and one misleading variation. Omit `--all` for the 18 development papers. The other 12 were reserved for evaluation. The fields cover medicine, psychology, criminal justice and sentencing, economics, education and environmental research.
 
 On the development set, supported paraphrases increased from 6/18 to 13/18. On the reserved set they increased from 3/12 to 4/12. Misleading claims marked supported fell from 1/30 to 0/30 overall. These are hand-written cases from selected abstracts, with no independent label review. This test bypasses bibliography resolution and PDF extraction. It counts support decisions only. A review or missing result does not establish a contradiction. Scores may vary across devices and versions.
+
+### Deep check and full-paper evaluation
+
+Choose **Settings → Analysis → Deep check** for a slower CPU check using MiniLM and quantized DeBERTa. The initial download is about 290 MB including the runtime. The default remains the lighter MobileBERT workflow. No model receives your essay over the network.
+
+Run `python tests/fullpapers.py --mode deep` with Chrome, Playwright and httpx. Add `--confirmation` for the independent second set or `--public` to run the deployed worker. The harness downloads versioned open-access XML from PubMed Central via Python and supplies it to the app's article parser and worker. It excludes abstracts, figures and tables and tests numbered claims against body text. It bypasses live citation resolution and does not establish that all papers are browser-accessible.
+
+| Sample | Valid claims supported | Misleading claims supported |
+| --- | ---: | ---: |
+| First 30 articles, original checker | 18/30 | 2/30 |
+| First 30, initial deep model | 22/30 | 0/30 |
+| First 30, after adjustments on those cases | 25/30 | 0/30 |
+| Separate 16 articles, deep model | 10/16 | 0/16 |
+
+The target of over 90% support recall was not met. Claims are manually constructed and labels are not independently adjudicated. These results do not guarantee safety on future claims. A review label does not mean the claim is false.
+
+Footnotes separated by ↩ are processed individually. Check reference numbering in the preview, especially if copying from a browser removed inline numbers. Add numbered markers such as [1] after sourced sentences. Reports distinguish unlinked citations, unavailable sources and a search that found no passage. General web pages and books can require pasting source text. Direct PMC IDs may return only abstracts.

@@ -86,7 +86,7 @@ export function splitEssay(text) {
       .trim()
       .replace(/([.!?])\s+(\[[\d,\s–-]+\])(?=\s|$)/g, " $2$1")
       .split(/^\s*(?:references|bibliography|works cited)\s*:?\s*$/im)[0],
-  );
+  ).filter((line) => /[\p{L}\p{N}]/u.test(line));
 }
 export function findClaim(raw, rows, sources, semantic = false, limit = 8) {
   const refs = [...raw.matchAll(/\[([\d,\s–-]+)\]/g)];
@@ -133,6 +133,7 @@ export function findClaim(raw, rows, sources, semantic = false, limit = 8) {
   if (ids.some((i) => !sources[i]))
     return {
       ...base,
+      unavailable: true,
       reason:
         "Citation could not be mapped. Check the source numbers or author and year.",
     };
@@ -140,6 +141,7 @@ export function findClaim(raw, rows, sources, semantic = false, limit = 8) {
   if (blocked)
     return {
       ...base,
+      unavailable: true,
       reason: "Reference [" + blocked.number + "] · " + blocked.issue,
     };
   base.uncited = !ids.length && sources.some((s) => s.auto);
@@ -155,6 +157,7 @@ export function findClaim(raw, rows, sources, semantic = false, limit = 8) {
     for (const k of keys) if (row.keys.has(k)) common++;
     const exact = !row.fragment && normalize(row.text) === normalize(clean);
     const coverage = common / keys.size;
+    if (base.uncited && !exact && (common < 3 || coverage < 0.55)) continue;
     if (
       !exact &&
       (common < 2 || coverage < 0.25) &&
@@ -324,13 +327,16 @@ function swappedQuantities(claim, passage) {
   });
 }
 export function verdict(claim) {
+  if (claim.unavailable) return { level: "unavailable", reason: claim.reason };
+  if (claim.uncited)
+    return {
+      level: "uncited",
+      reason:
+        "No inline citation was mapped. Add [1] or an author and year to identify the source. Any excerpts below are suggestions only.",
+    };
   if (!claim.hits.length) return { level: "missing", reason: claim.reason };
   const best = claim.hits[0];
   const unsure = (reason) => ({ level: "review", reason });
-  if (claim.uncited)
-    return unsure(
-      "No mapped citation. These passages are suggestions from your bibliography.",
-    );
   if (claim.multiple)
     return unsure("Several references cited. Review each source separately.");
   if (best.exact)

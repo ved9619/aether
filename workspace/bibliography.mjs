@@ -1,4 +1,4 @@
-import { locations, readOpenPaper } from "./fulltext.mjs";
+import { locations, readOpenPaper, ncbiRecord } from "./fulltext.mjs";
 import { doiOf, lookup, assess } from "./match.mjs";
 const clean = (t) =>
   String(t || "")
@@ -18,14 +18,16 @@ export function parseEssay(text) {
   const parts = text
     .replace(/\r/g, "")
     .split(
-      /^[ \t]*(?:#+\s*)?(?:references(?: cited)?|bibliography|works cited|reference list)[ \t]*:?[ \t]*$/im,
+      /^[ \t]*(?:#+\s*)?(?:references(?: cited)?|bibliography|works cited|reference list|footnotes|sources and notes)[ \t]*:?[ \t]*$/im,
     );
   const entries = [];
-  const lines = (parts[1] || "")
-    .split("\n")
+  const bibliography = parts[1] || "";
+  const notes = bibliography.includes("↩");
+  const lines = bibliography
+    .split(notes ? /↩[︎️]?/ : /\n/)
     .map((x) => x.trim())
     .filter(Boolean);
-  const marker = /^(?:\[(\d+)\]|(\d{1,4})[.)])\s*/;
+  const marker = /^(?:\[(\d+)\]|(\d{1,4})[.)](?!\d))\s*/;
   const numbered = lines.some((x) => marker.test(x));
   for (const line of lines) {
     if (
@@ -34,6 +36,7 @@ export function parseEssay(text) {
       break;
     const m = line.match(marker);
     if (
+      notes ||
       m ||
       (!numbered &&
         (!entries.length ||
@@ -47,9 +50,21 @@ export function parseEssay(text) {
     } else if (entries.length) entries.at(-1).text += " " + line;
   }
   for (const e of entries) {
+    e.text = e.text.replace(/\s+/g, " ").trim();
     e.doi = paperId(e.text);
+    e.pmcid = e.text.match(/\bPMC\d{4,}\b/i)?.[0].toUpperCase();
+    const url = e.text.match(/https?:\/\/[^\s<>]+/i)?.[0];
+    if (url && !e.doi && !e.pmcid && (notes || e.text.trim() === url))
+      e.web = url;
+    if (!e.doi && !e.pmcid && !e.web && notes) {
+      const citation = e.text.match(/^(.{1,120}?\(\d{4}\)\.\s+[^.]{6,200}\.)/);
+      if (citation) e.lookup = citation[1];
+    }
     e.query =
       e.doi ||
+      e.pmcid ||
+      e.web ||
+      e.lookup ||
       e.text
         .replace(/https?:\/\/\S+/g, "")
         .trim()
@@ -63,7 +78,16 @@ export function parseEssay(text) {
       ...entries.map((e) => e.number),
       ...Array.from(parts[0].matchAll(/\[(\d+)\]/g), (m) => Number(m[1])),
     ) + 1;
-  const body = parts[0].replace(identifier, (token) => {
+  const normalized = parts[0]
+    .replace(/\[\^(\d+)\]/g, "[$1]")
+    .replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]+/g, (m, i, t) => {
+      const n = Number([...m].map((x) => "⁰¹²³⁴⁵⁶⁷⁸⁹".indexOf(x)).join(""));
+      return /[.!?,”’"]/.test(t[i - 1] || "") &&
+        entries.some((e) => e.number === n)
+        ? " [" + n + "]"
+        : m;
+    });
+  const body = normalized.replace(identifier, (token) => {
     const doi = paperId(token);
     let e = entries.find((x) => x.doi === doi);
     if (!e) {
@@ -144,7 +168,7 @@ async function arxivRecord(doi, signal) {
     ),
   };
 }
-export async function resolveEntry(entry, signal) {
+export async function resolveEntry(entry, signal, full = false) {
   const base = {
     number: entry.number,
     title: entry.text,
@@ -157,8 +181,38 @@ export async function resolveEntry(entry, signal) {
   if (entry.error || !entry.query)
     return fail(entry.error || "Missing citation details");
   try {
+    if (entry.web) return fail("Web source · paste a passage to check it");
+    if (entry.pmcid && !entry.doi) {
+      const paper = await ncbiRecord(entry.pmcid, signal, full);
+      if (!paper) return fail("PMC record unavailable");
+      if (
+        !entry.text
+          .toLowerCase()
+          .includes(paper.title.toLowerCase().replace(/[.!?]$/, "")) &&
+        entry.text.replace(/https?:\/\/\S+|PMC\d+/gi, "").trim().length > 20
+      )
+        return fail("Check the supplied title against the PMC record");
+      return { ...base, ...paper };
+    }
     let doi = entry.doi,
       paper;
+    if (!doi && entry.lookup) {
+      try {
+        const guides = await request("./guides.json", signal);
+        const matches = Object.values(guides).filter(
+          (g) =>
+            g.title.length >= 12 &&
+            entry.lookup.toLowerCase().includes(g.title.toLowerCase()) &&
+            entry.lookup.includes(String(g.year)) &&
+            entry.lookup
+              .toLowerCase()
+              .includes(g.authors[0].split(",")[0].toLowerCase()),
+        );
+        if (matches.length === 1) doi = "10.48550/arxiv." + matches[0].id;
+      } catch {
+        if (signal.aborted) throw Error();
+      }
+    }
     if (!doi) {
       const candidates = (await lookup(entry.query, "Crossref", signal)).filter(
         (m) =>
@@ -273,7 +327,11 @@ export async function resolveList(entries, signal, progress, full = false) {
       signal.addEventListener("abort", cancel, { once: true });
       let timer = setTimeout(cancel, 14000);
       try {
-        const source = (out[i] = await resolveEntry(entries[i], child.signal));
+        const source = (out[i] = await resolveEntry(
+          entries[i],
+          child.signal,
+          full,
+        ));
         clearTimeout(timer);
         if (full && source.links && !child.signal.aborted) {
           timer = setTimeout(cancel, 40000);

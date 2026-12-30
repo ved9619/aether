@@ -69,7 +69,7 @@ async function bytes(url, signal, limit) {
   return new Uint8Array(await new Blob(chunks).arrayBuffer());
 }
 const compact = (t) => t.replace(/\s+/g, " ").trim();
-export function article(xml, doi) {
+export function article(xml, doi, pmcid) {
   if (/<!ENTITY/i.test(xml)) return null;
   const doc = new DOMParser().parseFromString(xml, "application/xml");
   const meta = doc.querySelector("article > front > article-meta");
@@ -80,9 +80,14 @@ export function article(xml, doi) {
   const body = doc.querySelector("article > body");
   if (
     !body ||
-    id !== doi ||
+    (!doi && !pmcid) ||
+    (doi && id !== doi) ||
+    (pmcid &&
+      meta
+        ?.querySelector('article-id[pub-id-type="pmcid"]')
+        ?.textContent.trim() !== pmcid) ||
     doc.querySelector("parsererror") ||
-    doc.documentElement.getAttribute("article-type") === "retraction"
+    meta?.closest("article")?.getAttribute("article-type") === "retraction"
   )
     return null;
   const pages = [],
@@ -181,6 +186,51 @@ async function pdfPaper(data, source, signal) {
     await task.destroy().catch(() => {});
   }
 }
+export async function ncbiRecord(pmcid, signal, full, doi = "") {
+  if (!/^PMC\d+$/.test(pmcid)) return null;
+  const endpoint =
+    "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pmc&id=" +
+    pmcid.slice(3) +
+    "&retmode=xml";
+  const xml = new TextDecoder().decode(await bytes(endpoint, signal, 10e6));
+  if (/<!ENTITY/i.test(xml)) return null;
+  const doc = new DOMParser().parseFromString(xml, "application/xml");
+  const meta = doc.querySelector("article > front > article-meta");
+  const get = (selector) => meta?.querySelector(selector)?.textContent.trim();
+  const id = get('article-id[pub-id-type="doi"]')?.toLowerCase() || "";
+  if (
+    doc.querySelector("parsererror") ||
+    get('article-id[pub-id-type="pmcid"]') !== pmcid ||
+    (doi && id !== doi) ||
+    meta.closest("article").getAttribute("article-type") === "retraction"
+  )
+    return null;
+  const title = get("article-title");
+  if (!title) return null;
+  const authors = Array.from(
+    meta.querySelectorAll('contrib[contrib-type="author"] surname'),
+    (e) => e.textContent.trim(),
+  );
+  const abstract = compact(get("abstract") || "");
+  const body = full && article(xml, id, pmcid);
+  return {
+    id,
+    title,
+    authors,
+    year: get("pub-date year"),
+    provider: "NCBI",
+    recordURL: "https://pmc.ncbi.nlm.nih.gov/articles/" + pmcid + "/",
+    pages: abstract ? [abstract] : [],
+    issue: body || abstract ? "" : "No readable text",
+    ...(body
+      ? {
+          ...body,
+          provider: "NCBI",
+          link: "https://pmc.ncbi.nlm.nih.gov/articles/" + pmcid + "/",
+        }
+      : {}),
+  };
+}
 export async function readOpenPaper(source, links, signal) {
   const arxiv = source.id.match(/^10\.48550\/arxiv\.(\d{4}\.\d{4,5})$/i)?.[1];
   const urls = new Set(links.pdfs || []);
@@ -192,13 +242,32 @@ export async function readOpenPaper(source, links, signal) {
       "/fullTextXML?format=xml";
     try {
       const found = article(
-        new TextDecoder().decode(await bytes(url, signal, 10e6)),
+        new TextDecoder().decode(
+          await bytes(
+            url,
+            AbortSignal.any([signal, AbortSignal.timeout(6000)]),
+            10e6,
+          ),
+        ),
         source.id,
       );
       if (found)
         return {
           ...found,
           link: "https://europepmc.org/articles/" + links.pmcid,
+        };
+    } catch {}
+  }
+  if (/^PMC\d+$/.test(links.pmcid) && source.id && !signal.aborted) {
+    try {
+      const paper = await ncbiRecord(links.pmcid, signal, true, source.id);
+      if (paper?.kind)
+        return {
+          pages: paper.pages,
+          labels: paper.labels,
+          kind: paper.kind,
+          provider: paper.provider,
+          link: paper.link,
         };
     } catch {}
   }

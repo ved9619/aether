@@ -59,10 +59,10 @@ import { findClaim, verdict, indexSources } from "../workspace/claims.mjs";
 const rows = indexSources(list);
 const check = (text) => verdict(findClaim(text, rows, list));
 assert.equal(check("Example test [7].").level, "match");
-assert.equal(check("Example test [8].").level, "missing");
-assert.equal(check("Example test.").level, "review");
+assert.equal(check("Example test [8].").level, "unavailable");
+assert.equal(check("Example test.").level, "uncited");
 list[0].issue = "No accessible abstract";
-assert.equal(check("Example test [7].").level, "missing");
+assert.equal(check("Example test [7].").level, "unavailable");
 import { locations, matchesTitle } from "../workspace/fulltext.mjs";
 const links = locations({
   ids: { pmcid: "https://www.ncbi.nlm.nih.gov/pmc/articles/1817752" },
@@ -115,3 +115,17 @@ assert.ok(
     )
   ).issue,
 );
+
+const footnotes = parseEssay(
+  "A result.¹ Another finding [^2]. CO² remains.\nFootnotes\n10.1234/article ↩ Smith, S. (2020). Independent article. https://pmc.ncbi.nlm.nih.gov/articles/PMC1234567/ ↩ Public page https://example.org ↩",
+);
+assert.deepEqual(
+  footnotes.entries.map((e) => e.number),
+  [1, 2, 3],
+);
+assert.equal(footnotes.entries[0].doi, "10.1234/article");
+assert.equal(footnotes.entries[1].pmcid, "PMC1234567");
+assert.equal(footnotes.entries[2].web, "https://example.org");
+assert.match(footnotes.body, /result\. \[1\]/);
+assert.match(footnotes.body, /finding \[2\]/);
+assert.match(footnotes.body, /CO²/);
