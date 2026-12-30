@@ -1,0 +1,142 @@
+[
+  {
+    "field": "mental wellbeing",
+    "pmc": "PMC11461326",
+    "doi": "10.3389/fpubh.2024.1462179",
+    "positive": "Items receive ratings from 1 to 5 with higher values reflecting worse symptoms",
+    "negative": "Items receive ratings from 1 to 5 with higher values reflecting milder symptoms"
+  },
+  {
+    "field": "mental wellbeing",
+    "pmc": "PMC11874610",
+    "doi": "10.1177/00207640241291498",
+    "positive": "The team held two coding meetings and grouped similar codes together",
+    "negative": "The team met twice but kept all similar codes in separate categories"
+  },
+  {
+    "field": "mental wellbeing",
+    "pmc": "PMC11264141",
+    "doi": "10.1093/bjsopen/zrae060",
+    "positive": "The six-item scale compares favorably with other resilience measures in its psychometric properties",
+    "negative": "The six-item scale showed poor psychometric properties relative to other resilience measures"
+  },
+  {
+    "field": "mental wellbeing",
+    "pmc": "PMC11594093",
+    "doi": "10.3390/healthcare12222200",
+    "positive": "Virtual therapy appointments became more frequent in Year 2 particularly among less experienced respondents",
+    "negative": "Virtual therapy appointments became less frequent in Year 2 particularly among less experienced respondents"
+  },
+  {
+    "field": "mental wellbeing",
+    "pmc": "PMC11256620",
+    "doi": "10.1186/s12963-024-00336-y",
+    "positive": "The two middle sum-score groups accounted for 80% of individuals",
+    "negative": "The two lowest sum-score groups accounted for 80% of individuals"
+  },
+  {
+    "field": "adolescent obesity",
+    "pmc": "PMC11669581",
+    "doi": "10.3389/fpubh.2024.1443756",
+    "positive": "In Israel the CDC weight categories had been validated for the Jewish population but not the Arab population",
+    "negative": "In Israel the CDC weight categories had been validated for both the Jewish and Arab populations"
+  },
+  {
+    "field": "adolescent obesity",
+    "pmc": "PMC11581419",
+    "doi": "10.7759/cureus.72150",
+    "positive": "Adolescent obesity rates differed markedly by sex",
+    "negative": "Male and female adolescents exhibited nearly identical obesity rates"
+  },
+  {
+    "field": "adolescent obesity",
+    "pmc": "PMC11557177",
+    "doi": "10.1155/2024/7903972",
+    "positive": "The study asked whether childhood family SEP was linked to adolescent obesity in Germany for both sexes",
+    "negative": "The German study restricted its question about childhood family SEP and adolescent obesity to boys"
+  },
+  {
+    "field": "adolescent obesity",
+    "pmc": "PMC11561368",
+    "doi": "10.46234/ccdcw2024.239",
+    "positive": "Counts and percentages described categorical data whereas continuous measures were reported using the mean and standard deviation",
+    "negative": "The authors summarized continuous variables exclusively with medians and ranges"
+  },
+  {
+    "field": "adolescent obesity",
+    "pmc": "PMC11120228",
+    "doi": "10.3390/children11050599",
+    "positive": "The chosen age group was expected to be relatively homogeneous in mental emotional and social maturity",
+    "negative": "The age group was chosen to maximize differences in mental emotional and social maturity"
+  },
+  {
+    "field": "workplace violence",
+    "pmc": "PMC11539014",
+    "doi": "10.1001/jamanetworkopen.2024.43160",
+    "positive": "Adding interaction terms worsened model fit even though multicollinearity was not observed",
+    "negative": "Adding interaction terms improved model fit even though multicollinearity was not observed"
+  },
+  {
+    "field": "workplace violence",
+    "pmc": "PMC11593827",
+    "doi": "10.3390/ijerph21111438",
+    "positive": "The average share of workers attacked exceeded 9% between 2005 and 2016",
+    "negative": "The average share of workers attacked fell below 9% between 2005 and 2016"
+  },
+  {
+    "field": "workplace violence",
+    "pmc": "PMC11110276",
+    "doi": "10.1186/s12888-024-05827-8",
+    "positive": "The nurses averaged 33.9 years of age and 93.9% were women",
+    "negative": "The nurses averaged 33.9 years of age and 93.9% were married"
+  },
+  {
+    "field": "workplace violence",
+    "pmc": "PMC12409287",
+    "doi": "10.1111/jocn.17639",
+    "positive": "Participants could have experienced both Type II and Type III WPV or either type alone",
+    "negative": "Participants who experienced both Type II and Type III WPV were excluded"
+  },
+  {
+    "field": "workplace violence",
+    "pmc": "PMC11668072",
+    "doi": "10.1186/s13049-024-01311-0",
+    "positive": "The Danish survey appears in Appendix 1 and its English counterpart in Appendix 2",
+    "negative": "The English survey appears in Appendix 1 and its Danish counterpart in Appendix 2"
+  },
+  {
+    "field": "public transport",
+    "pmc": "PMC11548762",
+    "doi": "10.1371/journal.pone.0313439",
+    "positive": "Travellers receive a smaller discount when Operator 1 covers a longer distance for the whole trip",
+    "negative": "Travellers receive a larger discount when Operator 1 covers a longer distance for the whole trip"
+  },
+  {
+    "field": "public transport",
+    "pmc": "PMC11680705",
+    "doi": "10.1038/s41598-024-81728-w",
+    "positive": "Higher temperatures may speed up oxidation and hasten additive degradation",
+    "negative": "Higher temperatures may slow oxidation and delay additive degradation"
+  },
+  {
+    "field": "public transport",
+    "pmc": "PMC11600045",
+    "doi": "10.1016/j.heliyon.2024.e40309",
+    "positive": "The authors compared AHP-ANP and PTCM-AHP results to examine differences in criteria weights",
+    "negative": "The authors compared AHP-ANP and PTCM-AHP solely to measure runtime"
+  },
+  {
+    "field": "public transport",
+    "pmc": "PMC11331653",
+    "doi": "10.1186/s12966-024-01633-3",
+    "positive": "University degrees were classified as high education while trade qualifications were classified as medium",
+    "negative": "University degrees were classified as medium education while trade qualifications were classified as high"
+  },
+  {
+    "field": "public transport",
+    "pmc": "PMC11565408",
+    "doi": "10.1093/pnasnexus/pgae489",
+    "positive": "Cumulative passenger time aboard buses was broadly comparable across the three models",
+    "negative": "Cumulative passenger time aboard buses differed drastically across the three models"
+  }
+]

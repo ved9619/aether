@@ -11,7 +11,7 @@ parser.add_argument("--cache", type=Path)
 parser.add_argument("--mode", default="auto")
 parser.add_argument("--gate", action="store_true", help="Require >90% recall and no false supports")
 selection = parser.add_mutually_exclusive_group()
-groups = ["fields", "fullpapers", "confirmation", "holdout", "validation", "prospective", "replication"]
+groups = ["fields", "fullpapers", "confirmation", "holdout", "validation", "prospective", "replication", "transfer"]
 for group in groups[2:]:
     selection.add_argument("--" + group, dest="batch", action="store_const", const=group)
 parser.set_defaults(batch="fullpapers")
