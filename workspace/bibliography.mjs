@@ -118,6 +118,32 @@ async function openAlex(doi, signal) {
     links: locations(x),
   };
 }
+async function arxivRecord(doi, signal) {
+  const record = (
+    await request("https://api.datacite.org/dois/" + encodeURI(doi), signal)
+  )?.data?.attributes;
+  if (!record || doiOf(record.doi || "") !== doi || !record.titles?.[0]?.title)
+    return;
+  if (
+    record.relatedIdentifiers?.some((r) => r.relationType === "IsObsoletedBy")
+  )
+    return;
+  const authors = (record.creators || []).map((a) => a.name).filter(Boolean);
+  return {
+    doi,
+    title: clean(record.titles[0].title),
+    authors,
+    family:
+      record.creators?.[0]?.familyName ||
+      authors[0]?.split(",")[0].split(" ").at(-1),
+    year: record.publicationYear,
+    provider: "DataCite",
+    abstract: clean(
+      record.descriptions?.find((d) => d.descriptionType === "Abstract")
+        ?.description || "",
+    ),
+  };
+}
 export async function resolveEntry(entry, signal) {
   const base = {
     number: entry.number,
@@ -162,9 +188,11 @@ export async function resolveEntry(entry, signal) {
     if (indexed?.retracted) return fail("Retracted paper excluded");
     if (!indexed?.abstract && !paper) {
       try {
-        paper = (await lookup(doi, "Crossref", signal)).find(
-          (m) => m.level === "found",
-        )?.paper;
+        paper = doi.startsWith("10.48550/arxiv.")
+          ? await arxivRecord(doi, signal)
+          : (await lookup(doi, "Crossref", signal)).find(
+              (m) => m.level === "found",
+            )?.paper;
       } catch {
         offline = true;
       }

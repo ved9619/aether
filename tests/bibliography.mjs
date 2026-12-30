@@ -81,3 +81,37 @@ assert.ok(
   matchesTitle("Attention Is All\nYou Need", "Attention Is All You Need"),
 );
 assert.ok(!matchesTitle("An unrelated article", "Attention Is All You Need"));
+
+import { resolveEntry } from "../workspace/bibliography.mjs";
+const doiId = "10.48550/arxiv.1234.56789";
+global.fetch = async (url) =>
+  url.includes("datacite.org")
+    ? Response.json({
+        data: {
+          attributes: {
+            doi: doiId,
+            titles: [{ title: "Independent test title" }],
+            publicationYear: 2024,
+            creators: [{ name: "Smith, J." }],
+            descriptions: [
+              { descriptionType: "Abstract", description: "A test abstract." },
+            ],
+          },
+        },
+      })
+    : new Response(null, { status: 404 });
+const fallback = await resolveEntry(
+  { number: 1, doi: doiId, text: doiId, query: doiId },
+  new AbortController().signal,
+);
+assert.equal(fallback.provider, "DataCite");
+assert.deepEqual(fallback.pages, ["A test abstract."]);
+const wrong = doiId + "1";
+assert.ok(
+  (
+    await resolveEntry(
+      { number: 1, doi: wrong, text: wrong, query: wrong },
+      new AbortController().signal,
+    )
+  ).issue,
+);
