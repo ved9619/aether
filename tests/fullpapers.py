@@ -11,10 +11,11 @@ parser.add_argument("--cache", type=Path)
 parser.add_argument("--mode", default="auto")
 parser.add_argument("--confirmation", action="store_true")
 parser.add_argument("--holdout", action="store_true")
+parser.add_argument("--validation", action="store_true")
 args = parser.parse_args()
-groups = ["fields", "fullpapers", "confirmation", "holdout"]
+groups = ["fields", "fullpapers", "confirmation", "holdout", "validation"]
 datasets = {g: json.loads(Path(f"tests/{g}.json").read_text()) for g in groups}
-cases = datasets["holdout" if args.holdout else "confirmation" if args.confirmation else "fullpapers"]
+cases = datasets["validation" if args.validation else "holdout" if args.holdout else "confirmation" if args.confirmation else "fullpapers"]
 for name in groups[1:]:
     assert len({x["doi"].lower() for x in datasets[name]}) == len(datasets[name])
     assert not {x["doi"].lower() for x in datasets[name]}.intersection(
