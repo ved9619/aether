@@ -96,15 +96,15 @@ body {
 }
 :root.dark {
   color-scheme: dark;
-  --proof: #ffa48b;
-  --bg: #1c1c1a;
-  --panel: #272724;
-  --ink: #f7f4ee;
-  --muted: #ccc9bf;
-  --edge: #76746e;
-  --line: #494943;
-  --accent: #ffac93;
-  --tint: #393631;
+  --proof: #c7dcff;
+  --bg: #111b2b;
+  --panel: #1a283c;
+  --ink: #f2f5fc;
+  --muted: #b9c6da;
+  --edge: #425169;
+  --line: #354760;
+  --accent: #a6c5ff;
+  --tint: #23354f;
 }
 .dark
   :is(
@@ -714,15 +714,15 @@ body[data-view="writeNav"] main > .row small {
 }
 /* Aether masthead */
 :root {
-  --bg: #f8f7f3;
-  --ink: #252622;
-  --muted: #65665f;
+  --bg: #faf9f6;
+  --ink: #17273f;
+  --muted: #526176;
   --panel: #fff;
-  --edge: #c7c6be;
-  --line: #dfded6;
-  --proof: #aa3921;
-  --tint: #eeeae1;
-  --accent: #8c341f;
+  --edge: #d0d6df;
+  --line: #dfe3e9;
+  --proof: #203e76;
+  --tint: #edf2fa;
+  --accent: #2d5297;
 }
 
 #rail .logo {
@@ -1231,3 +1231,5 @@ body[data-view="writeNav"] main > .row:first-child {
     border-top: 1px solid var(--line);
   }
 }
+
+.dark #rail .logo img {filter:brightness(1.65)}

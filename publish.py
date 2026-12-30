@@ -25,7 +25,7 @@ for name in [
 for name in ["pdf", "inference"]:
     shutil.copytree(Path("_site") / name, out / name, dirs_exist_ok=True)
 for path in Path("workspace").iterdir():
-    if path.is_file() and path.suffix in (".css", ".html", ".mjs", ".svg", ".txt"):
+    if path.is_file() and path.suffix in (".css", ".html", ".mjs", ".svg", ".txt", ".jpg"):
         shutil.copy(path, out / path.name)
 (out / "lab.html").write_text(
     '<!doctype html><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=./"><title>Aether</title><a href="./">Open Aether</a>'

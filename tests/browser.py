@@ -283,6 +283,7 @@ with sync_playwright() as pw:
     assert set(p.locator("#toolbox a").evaluate_all("links => links.map(a => a.getAttribute('href'))")) == {
         f"./{name}.html" for name in ("discover", "library", "projects", "ask", "write", "check")
     }
+    assert p.locator("#toolbox a:visible").count() == 6
     p.click("#marginNote summary")
     assert p.locator("#marginNote a").get_attribute("href").endswith("#page=3")
     assert p.locator("#marginNote mark").inner_text()=="N = 6"
@@ -296,7 +297,7 @@ with sync_playwright() as pw:
         assert p.is_editable("#essay")
     p.click("#theme")
     assert p.evaluate(
-        "getComputedStyle(document.documentElement).getPropertyValue('--bg').trim()==='#1c1c1a'"
+        "getComputedStyle(document.documentElement).getPropertyValue('--bg').trim()==='#111b2b'"
     )
     p.click("#theme")
     p.set_viewport_size(dict(width=390, height=830))
