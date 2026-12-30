@@ -83,7 +83,7 @@ for name in [
     if name == "library.html":
         s = s.replace("Discover papers · Aether", "My library · Aether")
     if name == "ask.html":
-        s = s.replace("<h1>Projects</h1>", "<h1>Ask AI</h1>").replace(
+        s = s.replace("Research <em>projects</em>", "Ask <em>AI</em>").replace(
             "Projects · Aether", "Ask AI · Aether"
         )
     if "<header>" in s:
