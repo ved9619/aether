@@ -1,0 +1,142 @@
+[
+  {
+    "field": "academic performance",
+    "pmc": "PMC11700736",
+    "doi": "10.3389/fpsyg.2024.1447825",
+    "positive": "Greater engagement in learning tends to be associated with better academic performance",
+    "negative": "Greater engagement in learning tends to be associated with poorer academic performance"
+  },
+  {
+    "field": "academic performance",
+    "pmc": "PMC11460116",
+    "doi": "10.1186/s12909-024-06099-2",
+    "positive": "GE students generally showed more positive attitudes toward resilience than UG students",
+    "negative": "UG students generally showed more positive attitudes toward resilience than GE students"
+  },
+  {
+    "field": "academic performance",
+    "pmc": "PMC11585708",
+    "doi": "10.1016/j.gloepi.2024.100175",
+    "positive": "The researchers operationalized academic achievement by averaging CGPA across two consecutive semesters",
+    "negative": "The researchers measured academic achievement using CGPA from a single semester"
+  },
+  {
+    "field": "academic performance",
+    "pmc": "PMC11693903",
+    "doi": "10.1016/j.heliyon.2024.e40225",
+    "positive": "The authors reported nomophobia intensity rates alongside average scores",
+    "negative": "The authors reported average nomophobia scores but omitted intensity rates"
+  },
+  {
+    "field": "academic performance",
+    "pmc": "PMC11685129",
+    "doi": "10.3389/fmed.2024.1425659",
+    "positive": "The second hypothesis proposes a significant link between self-regulated learning and technology competence in blended learning",
+    "negative": "The second hypothesis predicts no relationship between self-regulated learning and technology competence in blended learning"
+  },
+  {
+    "field": "dental health",
+    "pmc": "PMC12327971",
+    "doi": "10.31661/gmj.v13isp1.3738",
+    "positive": "Only teeth lost because of caries contributed to the missing category",
+    "negative": "Teeth lost for any reason contributed to the missing category"
+  },
+  {
+    "field": "dental health",
+    "pmc": "PMC11529432",
+    "doi": "10.1186/s12903-024-05117-5",
+    "positive": "The study pledged to preserve privacy by releasing personal information only in aggregate form",
+    "negative": "The study pledged to publish individually identifiable personal data"
+  },
+  {
+    "field": "dental health",
+    "pmc": "PMC11619571",
+    "doi": "10.1186/s12903-024-05061-4",
+    "positive": "The study recruited a larger number of dentists in Busan",
+    "negative": "The study did not recruit any dentists in Busan"
+  },
+  {
+    "field": "dental health",
+    "pmc": "PMC11585932",
+    "doi": "10.1186/s12903-024-05218-1",
+    "positive": "The 2023 assessment did not examine earlier versions",
+    "negative": "The 2023 assessment also evaluated earlier versions"
+  },
+  {
+    "field": "dental health",
+    "pmc": "PMC11976561",
+    "doi": "10.1016/j.identj.2024.11.018",
+    "positive": "Removing individual SNPs in turn suggested that none alone accounted for the IVW findings",
+    "negative": "The leave-one-out analysis established that a single SNP explained the IVW findings"
+  },
+  {
+    "field": "breastfeeding",
+    "pmc": "PMC11829495",
+    "doi": "10.1177/08903344241305669",
+    "positive": "Recording routine supplemental feeds may sometimes matter more than documenting the first one",
+    "negative": "Documenting the first supplemental feed is always more important than recording routine feeds"
+  },
+  {
+    "field": "breastfeeding",
+    "pmc": "PMC11676074",
+    "doi": "10.3390/nu16244289",
+    "positive": "Breastfeeding intention was strongly linked to perceived support from WIC as well as family or friends",
+    "negative": "Perceived support from WIC was unrelated to breastfeeding intention"
+  },
+  {
+    "field": "breastfeeding",
+    "pmc": "PMC11654992",
+    "doi": "10.1371/journal.pone.0315269",
+    "positive": "One participant felt isolated because she believed she alone was struggling",
+    "negative": "One participant described feeling less isolated because everyone else was struggling"
+  },
+  {
+    "field": "breastfeeding",
+    "pmc": "PMC11095000",
+    "doi": "10.1186/s13006-024-00636-x",
+    "positive": "Some mothers likened learning to breastfeed to sitting an important exam",
+    "negative": "The mothers explicitly rejected any comparison between learning to breastfeed and taking an exam"
+  },
+  {
+    "field": "breastfeeding",
+    "pmc": "PMC11590319",
+    "doi": "10.1186/s13006-024-00681-6",
+    "positive": "BFHI uses 19 binary questions about maternal experiences during days 1\u20135 after delivery",
+    "negative": "BFHI uses 19 binary questions about maternal experiences during days 6\u201310 after delivery"
+  },
+  {
+    "field": "renewable energy",
+    "pmc": "PMC11732484",
+    "doi": "10.1016/j.heliyon.2024.e41098",
+    "positive": "Compared with fixed-price renewable energy PPAs volume-linked cash flows carry significantly greater volume risk",
+    "negative": "Compared with fixed-price renewable energy PPAs volume-linked cash flows carry significantly less volume risk"
+  },
+  {
+    "field": "renewable energy",
+    "pmc": "PMC11602088",
+    "doi": "10.1371/journal.pone.0298347",
+    "positive": "The regulations promoted renewable energy development in China",
+    "negative": "The regulations impeded renewable energy development in China"
+  },
+  {
+    "field": "renewable energy",
+    "pmc": "PMC11525191",
+    "doi": "10.1038/s44168-024-00183-5",
+    "positive": "The second hypothesis predicts that parties favoring decentralization give renewable energy more prominence in national manifestos",
+    "negative": "The second hypothesis predicts that parties favoring decentralization give renewable energy less prominence in national manifestos"
+  },
+  {
+    "field": "renewable energy",
+    "pmc": "PMC11459672",
+    "doi": "10.1177/11786302241288856",
+    "positive": "Economic growth and fossil fuel use were positively associated with CO2 emissions whereas renewable energy use had a mitigating effect",
+    "negative": "Economic growth and fossil fuel use were negatively associated with CO2 emissions whereas renewable energy use increased them"
+  },
+  {
+    "field": "renewable energy",
+    "pmc": "PMC11685469",
+    "doi": "10.1038/s41598-024-83826-1",
+    "positive": "DC2 is switched off when the battery charge ratio falls below 85% until charging is complete",
+    "negative": "DC2 is switched on when the battery charge ratio falls below 85%"
+  }
+]
