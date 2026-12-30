@@ -1,5 +1,9 @@
 name: verify
-on: [push, pull_request, workflow_dispatch]
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
 concurrency:
   group: verify-${{ github.ref }}
   cancel-in-progress: true
@@ -7,7 +11,7 @@ permissions:
   contents: read
 jobs:
   replay:
-    runs-on: macos-15
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -28,20 +32,54 @@ jobs:
       - run: node tests/bibliography.mjs
       - run: python publish.py
       - run: pip install playwright && python tests/browser.py
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-artifact@v4
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         with:
-          path: _public
+          name: tested-site
+          path: _public/
+          retention-days: 2
   deploy:
     needs: replay
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
-    runs-on: macos-15
+    runs-on: ubuntu-latest
     permissions:
+      contents: write
       pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - id: deployment
-        uses: actions/deploy-pages@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: gh-pages
+          path: site
+      - uses: actions/download-artifact@v4
+        with:
+          name: tested-site
+          path: build
+      - name: Publish the tested site
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test -s build/index.html
+          test -s build/claim-worker.mjs
+          test -s build/inference/transformers.min.js
+          rsync -a --delete --exclude=.git/ build/ site/
+          cd site
+          touch .nojekyll
+          echo "$GITHUB_SHA" > revision.txt
+          git add -A
+          if ! git diff --cached --quiet; then
+            git -c user.name=github-actions[bot] -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -m "Publish $GITHUB_SHA"
+            git push origin HEAD:gh-pages
+          fi
+          # Pushes by GITHUB_TOKEN do not automatically trigger Pages.
+          gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds"
+      - name: Verify public revision
+        run: |
+          for attempt in {1..40}; do
+            if [[ "$(curl -fsSL --max-time 10 "https://ved9619.github.io/aether/revision.txt?rev=$GITHUB_SHA&try=$attempt")" == "$GITHUB_SHA" ]]; then
+              exit 0
+            fi
+            sleep 15
+          done
+          echo "::error::Pages has not served $GITHUB_SHA yet"
+          exit 1
