@@ -25,7 +25,9 @@ function chunks(text) {
   return out;
 }
 export function retrieve(sources, question) {
-  const keys = [...new Set(tokens(question))]
+  const prompt = question.trim().replace(/[?.!]+$/, "").toLowerCase();
+  const general = ["compare methods", "what limitations are reported", "compare the main findings"].includes(prompt);
+  const keys = general ? [] : [...new Set(tokens(question))]
     .filter(
       (k) =>
         ![
