@@ -3,15 +3,15 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Aether · Check your essay against its sources</title>
+    <title>Aether · Research workspace</title>
     <meta
       name="description"
       content="Check essay claims against cited research, search for papers and save reading notes. Free, with no account required."
     />
-    <meta property="og:title" content="Aether · Essay checker" />
+    <meta property="og:title" content="Aether · Research workspace" />
     <meta
       property="og:description"
-      content="Paste your essay to check its claims against the papers you cite."
+      content="Find papers, organize your sources, ask questions, write and check your citations."
     />
     <meta
       property="og:image"
@@ -24,17 +24,37 @@
     <main id="landing">
       <div id="intro">
         <div class="fullName">Academic Evidence Toolkit for Higher Education and Research</div>
-        <h1>Essay checker</h1>
-        <p>Paste your essay and reference list. Aether checks your claims against the papers you cite.</p>
+        <h1>Your research workspace</h1>
+        <p>Find papers, organize your reading and check what your sources actually say.</p>
         <div class="checker" id="quickCheck">
           <div class="workbench">
-          <div class="manuscript">
+          <div id="toolbox" role="navigation" aria-label="Research tools">
+<a href="./discover.html" style="--wash:#e5b84f">
+ <svg aria-hidden="true" viewBox="0 0 54 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path fill="var(--wash)" d="M8 7h26v34H8z"/><path d="M13 14h14M13 20h9M13 26h5M13 32h5"/><circle cx="30" cy="26" r="11" fill="var(--panel)"/><path d="M24 26a6 6 0 0 1 6-6"/><path stroke-width="5" d="m38 34 9 9"/></svg>
+ <strong>Discover</strong><span>Search for academic papers.</span></a>
+<a href="./library.html" style="--wash:#89b7ab">
+ <svg aria-hidden="true" viewBox="0 0 54 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path fill="var(--wash)" d="M6 9h10v31H6zM19 5h10v35H19z"/><path d="m31 11 9-3 9 29-9 3zM6 15h10M19 32h10M19 35h10M34 18l8-3M3 41h47"/></svg>
+ <strong>My library</strong><span>Save papers and import references.</span></a>
+<a href="./projects.html" style="--wash:#db9072">
+ <svg aria-hidden="true" viewBox="0 0 54 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M4 38V10h15l5 6h19v22z" fill="var(--wash)"/><path fill="var(--panel)" d="m10 23 2-17 26 3-1 16z"/><path d="m17 12 15 2m-15 2 10 1"/><path d="M4 40 9 21h40l-6 19z" fill="var(--wash)"/><path d="M15 27h9"/></svg>
+ <strong>Projects</strong><span>Group PDFs, sources and notes.</span></a>
+<a href="./ask.html" style="--wash:#a5afda">
+ <svg aria-hidden="true" viewBox="0 0 54 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path fill="var(--wash)" d="M17 20h31v18h-5v6l-9-6H17z"/><path fill="var(--panel)" d="M4 6h34v22H20l-10 7v-7H4z"/><path d="M12 17h17M12 12h12M12 22h10"/></svg>
+ <strong>Ask AI</strong><span>Ask questions and see the evidence.</span></a>
+<a href="./write.html" style="--wash:#ebbc68">
+ <svg aria-hidden="true" viewBox="0 0 54 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M7 6h27v36H7zM13 13h14M13 19h9M13 25h6M13 36h16"/><path fill="var(--wash)" d="m22 32 2-9L42 5l6 6-18 18z"/><path d="m24 23 6 6m8-20 6 6"/></svg>
+ <strong>Writing</strong><span>Draft with citations and export to Word.</span></a>
+<a href="./check.html" style="--wash:#90bca0">
+ <svg aria-hidden="true" viewBox="0 0 54 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M5 8h32v31H5zM11 29h10M11 34h6"/><path fill="currentColor" d="M12 15h5v5l-4 4h-1l2-4h-2zM21 15h5v5l-4 4h-1l2-4h-2z"/><circle cx="37" cy="31" r="12" fill="var(--wash)"/><path d="m31 31 4 4 8-9"/></svg>
+ <strong>Reference checker</strong><span>Look up a citation or DOI.</span></a>
+</div>
+<div class="manuscript">
           <form id="reviewForm">
             <div class="editorHead">
-              <label for="essay">Your essay</label>
+              <label for="essay">Essay checker</label>
               <button id="autoDemo" type="button">Use sample essay</button>
             </div>
-            <textarea id="essay" rows="10" required spellcheck="false" autocomplete="off" placeholder="Paste your text here…"></textarea>
+            <textarea id="essay" rows="10" required spellcheck="false" autocomplete="off" placeholder="Paste your essay and reference list to check your claims against the papers you cite…"></textarea>
             <div class="row quickBar">
               <span id="wordCount">0 words</span>
               <button id="settingsToggle" type="button" aria-controls="checkSettings" aria-expanded="false">Settings</button>
@@ -50,9 +70,8 @@
             <p id="firstUse" class="fine" hidden>The first AI check downloads 48–120 MB. Select “Passages only” in Settings to skip the download.</p>
           </form>
           <p class="privacyLine">Your essay stays on this device. <span id="lookupNotice">Citation details go to research indexes.</span> <a href="./about.html">Privacy</a></p>
-          </div>
-          <aside id="marginNote" aria-label="Example of a claim check">
-            <h2>Example review</h2>
+          <details id="marginNote">
+            <summary>See an example claim check</summary>
             <p class="specimen">The encoder is composed of a stack of <del>12</del> identical layers <sup>[1]</sup>.</p>
             <p class="correction">Check the number. The paper says six.</p>
             <div class="sourceNote">
@@ -61,7 +80,7 @@
               <a href="https://arxiv.org/pdf/1706.03762#page=3" target="_blank" rel="noopener noreferrer">Attention Is All You Need ↗</a>
               <p>Vaswani et al., 2017 · p. 3</p>
             </div>
-          </aside>
+          </details></div>
           </div>
           <!-- checker-report -->
         </div>

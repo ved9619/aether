@@ -279,9 +279,14 @@ with sync_playwright() as pw:
     assert p.evaluate(
         "document.querySelector('#start').getBoundingClientRect().bottom < innerHeight-70"
     )
-    assert p.locator("#landing h1").inner_text()=="Essay checker"
+    assert p.locator("#landing h1").inner_text() == "Your research workspace"
+    assert set(p.locator("#toolbox a").evaluate_all("links => links.map(a => a.getAttribute('href'))")) == {
+        f"./{name}.html" for name in ("discover", "library", "projects", "ask", "write", "check")
+    }
+    p.click("#marginNote summary")
     assert p.locator("#marginNote a").get_attribute("href").endswith("#page=3")
     assert p.locator("#marginNote mark").inner_text()=="N = 6"
+    p.click("#marginNote summary")
     for width, height in [(320, 640), (390, 830), (768, 900), (1024, 768), (1440, 920)]:
         p.set_viewport_size(dict(width=width, height=height))
         assert p.evaluate("document.documentElement.scrollWidth<=innerWidth")

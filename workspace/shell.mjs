@@ -23,7 +23,7 @@ const nav = document.createElement("aside");
 nav.id = "rail";
 nav.setAttribute("aria-label", "Workspace");
 nav.setAttribute("role", "navigation");
-nav.innerHTML = `<a href="./" class="logo"><img alt="" src="./mark.svg" width="32" height="32">Aether</a><button id="menu" aria-expanded="false" aria-controls="destinations">Menu ☰</button><div id="destinations"></div><div class="railEnd"><button id="theme">Dark mode</button><a id="helpNav" href="./about.html">Help & privacy</a></div>`;
+nav.innerHTML = `<a href="./" id="homeNav" class="logo"><img alt="" src="./mark.svg" width="32" height="32">Aether</a><button id="menu" aria-expanded="false" aria-controls="destinations">Menu ☰</button><div id="destinations"></div><div class="railEnd"><button id="theme">Dark mode</button><a id="helpNav" href="./about.html">Help & privacy</a></div>`;
 document.body.prepend(nav);
 const entries = [
   [
@@ -67,7 +67,7 @@ for (const [label, href, path, id] of entries) {
   }
   const a = document.createElement("a");
   a.id = id;
-  a.href = href;
+  a.href = id === "essayNav" ? "./#essay" : href;
   a.innerHTML =
     '<svg width="21" height="21" aria-hidden="true" viewBox="0 0 24 24"><path d="' +
     path +
@@ -79,8 +79,16 @@ for (const [label, href, path, id] of entries) {
     a.onclick = () => (a.href = href + "#" + project());
   document.getElementById("destinations").append(a);
 }
+for (const link of document.querySelectorAll("#toolbox a")) {
+  if (
+    ["ask.html", "projects.html", "write.html"].includes(
+      link.pathname.split("/").pop(),
+    )
+  )
+    link.onclick = () => (link.hash = project());
+}
 const current = home
-  ? "essayNav"
+  ? "homeNav"
   : {
       "essay.html": "essayNav",
       "check.html": "checkNav",
@@ -109,6 +117,11 @@ function toggle(open) {
   nav.classList.toggle("expanded", open);
   menu.setAttribute("aria-expanded", String(open));
   menu.textContent = open ? "Close ×" : "Menu ☰";
+}
+if (home) {
+  document
+    .getElementById("essayNav")
+    .addEventListener("click", () => toggle(false));
 }
 menu.onclick = () => toggle(!nav.classList.contains("expanded"));
 document.addEventListener("keydown", (e) => {

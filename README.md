@@ -2,7 +2,7 @@
 
 [Open Aether](https://ved9619.github.io/aether/) · [Try a reading guide](https://ved9619.github.io/aether/discover.html#guide=0) · [Automated checks](https://github.com/ved9619/aether/actions/workflows/test.yml)
 
-Paste an essay with its references to compare claims with the cited papers. Aether also helps you find papers, organize evidence and write a cited draft. No account, API key or software installation required.
+Start from the workspace to discover papers, save references, group sources into projects, ask questions, draft with citations, check individual references or compare essay claims with the papers you cite. No account, API key or software installation required.
 
 ![Aether homepage with essay checker](preview.png)
 
