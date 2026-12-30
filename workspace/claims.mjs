@@ -88,7 +88,7 @@ export function splitEssay(text) {
       .split(/^\s*(?:references|bibliography|works cited)\s*:?\s*$/im)[0],
   );
 }
-export function findClaim(raw, rows, sources) {
+export function findClaim(raw, rows, sources, semantic = false) {
   const refs = [...raw.matchAll(/\[([\d,\s–-]+)\]/g)];
   const ids = refs.flatMap((m) =>
     m[1].split(",").flatMap((part) => {
@@ -155,7 +155,17 @@ export function findClaim(raw, rows, sources) {
     for (const k of keys) if (row.keys.has(k)) common++;
     const exact = !row.fragment && normalize(row.text) === normalize(clean);
     const coverage = common / keys.size;
-    if (!exact && (common < 2 || coverage < 0.25)) continue;
+    if (
+      !exact &&
+      (common < 2 || coverage < 0.25) &&
+      !(
+        semantic &&
+        !base.multiple &&
+        !base.uncited &&
+        (common || rows.length <= 40)
+      )
+    )
+      continue;
     const { text, source, page, fragment } = row;
     hits.push({
       source,
@@ -169,10 +179,14 @@ export function findClaim(raw, rows, sources) {
     });
   }
   hits.sort((a, b) => b.score - a.score);
+  const lexical = hits.filter(
+    (h) => h.exact || (h.common >= 2 && h.coverage >= 0.25),
+  );
   return {
     ...base,
-    hits: hits.slice(0, 3),
-    reason: hits.length
+    candidates: semantic ? hits.slice(0, 8) : undefined,
+    hits: lexical.slice(0, 3),
+    reason: lexical.length
       ? ""
       : "No close passage in the selected text. Check the source or try its full text.",
   };
@@ -241,8 +255,20 @@ function strongEvidence(hit) {
   // A long paraphrase can contain many extra words. Require multiple shared
   // content terms plus stronger inference before accepting lower overlap.
   return (
+    (hit.similarity >= 0.63 && hit.common >= 2 && hit.support >= 0.95) ||
     hit.coverage >= 0.55 ||
     (hit.common >= 5 && hit.coverage >= 0.45 && hit.support >= 0.95)
+  );
+}
+function competingEvidence(claim, best) {
+  return claim.hits.some(
+    (h) =>
+      h.contradiction >= 0.7 &&
+      !(
+        best.similarity > 0.65 &&
+        h.similarity < best.similarity - 0.2 &&
+        h.coverage < best.coverage
+      ),
   );
 }
 export function rerank(claim) {
@@ -252,7 +278,6 @@ export function rerank(claim) {
     top.exact ||
     claim.multiple ||
     claim.uncited ||
-    claim.hits.some((h) => h.contradiction >= 0.7) ||
     directEvidence(claim.clean, top.text) ||
     evaluationEvidence(claim.clean, top.text)
   )
@@ -260,7 +285,9 @@ export function rerank(claim) {
   const rank = (h) => h.support * 0.75 + h.coverage * 0.25;
   const candidates = claim.hits.filter(
     (h) =>
-      strongEvidence(h) && verdict({ ...claim, hits: [h] }).level === "match",
+      strongEvidence(h) &&
+      !competingEvidence(claim, h) &&
+      verdict({ ...claim, hits: [h] }).level === "match",
   );
   const best = candidates.sort((a, b) => rank(b) - rank(a))[0];
   if (best && best !== top)
@@ -288,7 +315,8 @@ export function verdict(claim) {
     if (evaluation && !claim.hits.some((h) => h.contradiction >= 0.7))
       return evaluation;
   }
-  const numbers = (t) => t.match(/[-+]?\d+(?:[.,]\d+)*%?/g) || [];
+  const numbers = (t) =>
+    t.replace(/(\d)\s+%/g, "$1%").match(/[-+]?\d+(?:[.,]\d+)*%?/g) || [];
   const neg = (t) =>
     /\b(no|never|not|without|neither|none|cannot|failed to)\b|n['’]t\b/i.test(
       t,
@@ -304,6 +332,33 @@ export function verdict(claim) {
     };
   if (mismatch)
     return unsure("A number or percentage differs from the closest passage.");
+  // A comparison of subgroups is unsafe if its qualifier cannot be aligned.
+  const qualifier = claim.clean.match(
+    /\b(?:more|less|higher|lower|greater|smaller)\s+([a-z]+ly)\b(?=\s+[a-z]+(?:ed|ing)\b)/i,
+  );
+  if (qualifier && !normalize(best.text).includes(qualifier[0].toLowerCase()))
+    return unsure(
+      "Check the subgroup comparison. The passage uses different wording for the direction or degree.",
+    );
+  const direction = (text) => {
+    const pairs = new Map();
+    for (const [, word, noun] of text
+      .toLowerCase()
+      .matchAll(
+        /\b(higher|lower|more|less|increased|decreased|greater|smaller)\s+([a-z]{4,})/g,
+      ))
+      pairs.set(noun, /^(higher|more|increased|greater)$/.test(word));
+    return pairs;
+  };
+  const other = direction(best.text);
+  if (
+    [...direction(claim.clean)].some(
+      ([k, v]) => other.has(k) && other.get(k) !== v,
+    )
+  )
+    return unsure(
+      "The direction of the comparison differs. Check which group or measure increased.",
+    );
   if (neg(claim.clean) !== neg(best.text))
     return unsure(
       "Negation differs. Check whether the claim reverses the finding.",
@@ -323,13 +378,20 @@ export function verdict(claim) {
     return unsure(
       "The claim uses an absolute qualifier that may be stronger than the source.",
     );
+  if (
+    best.contradiction >= 0.85 &&
+    /\b(may|might|could|possibly)\b/i.test(claim.clean)
+  )
+    return unsure(
+      "The model is uncertain about a qualified claim. Check the original wording.",
+    );
   if (best.contradiction >= 0.85)
     return {
       level: "conflict",
       reason:
         "Local AI flagged a possible contradiction. Read both passages carefully.",
     };
-  if (strongEvidence(best) && !claim.hits.some((h) => h.contradiction >= 0.7))
+  if (strongEvidence(best) && !competingEvidence(claim, best))
     return {
       level: "match",
       reason:

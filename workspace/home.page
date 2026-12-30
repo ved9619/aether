@@ -45,7 +45,7 @@
               <!-- checker-options -->
             </div>
             <div id="lookupHint"><!-- checker-preview --></div>
-            <p id="firstUse" class="fine" hidden>The first AI check downloads 48–120 MB. Select “Passages only” in Settings to skip the download.</p>
+            <p id="firstUse" class="fine" hidden>The first AI check downloads about 71–143 MB. Select “Passages only” in Settings to skip the download.</p>
           </form>
           <p class="privacyLine">Your essay stays on this device. <span id="lookupNotice">Citation details go to research indexes.</span> <a href="./about.html">Privacy</a></p>
           <details id="marginNote">

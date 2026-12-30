@@ -119,3 +119,42 @@ const alternative = {
 rerank(alternative);
 assert.equal(alternative.hits[0].support, 0.99);
 assert.equal(verdict(alternative).level, "match");
+
+// The semantic shortlist must respect mapped citations and missing sources.
+const scoped = findClaim("Harvest yields grew [1].", rows, sources, true);
+assert.ok(scoped.candidates.length);
+assert.ok(scoped.candidates.every((h) => h.source === 0));
+assert.equal(
+  findClaim("Harvest yields grew [9].", rows, sources, true).candidates,
+  undefined,
+);
+const semanticHit = {
+  text: "Participants recorded benefits following rehabilitation.",
+  common: 3,
+  coverage: 0.38,
+  similarity: 0.81,
+  support: 0.98,
+};
+const semanticClaim = {
+  clean: "Participants saw benefits after rehabilitation.",
+  hits: [semanticHit],
+};
+assert.equal(verdict(semanticClaim).level, "match");
+assert.equal(
+  verdict({ ...semanticClaim, hits: [{ ...semanticHit, support: 0.3 }] }).level,
+  "review",
+);
+assert.equal(
+  verdict({
+    ...semanticClaim,
+    clean: "Participants did not see benefits after rehabilitation.",
+  }).level,
+  "review",
+);
+assert.equal(
+  verdict({
+    ...semanticClaim,
+    clean: "Participants in more densely populated areas saw benefits.",
+  }).level,
+  "review",
+);
