@@ -179,3 +179,32 @@ assert.equal(
   }).level,
   "match",
 );
+
+// A zero-point scale label isn't a denial of the measurement.
+const scaleClaim = {
+  clean: "A rating of 10 indicated the worst pain.",
+  hits: [{
+    text: "The scale measured pain (0 = no pain; 10 = the worst pain).",
+    deep: true, support: 0.99, similarity: 0.81, common: 4, coverage: 0.7,
+    contradiction: 0.001,
+  }],
+};
+assert.equal(verdict(scaleClaim).level, "match");
+scaleClaim.hits[0].text = "A rating of 10 did not indicate the worst pain.";
+assert.notEqual(verdict(scaleClaim).level, "match");
+
+const stats = {
+  clean: "The standard deviation of scores was 2.49.",
+  hits: [{ ...scaleClaim.hits[0], text: "The mean score was 2.49 (SD 1.18)." }],
+};
+assert.equal(verdict(stats).level, "review");
+stats.clean = "The standard deviation of scores was 1.18.";
+assert.equal(verdict(stats).level, "match");
+
+const comparison = {
+  clean: "Group A was more active than Group B.",
+  hits: [{ ...scaleClaim.hits[0], text: "Group B was less active than Group A." }],
+};
+assert.equal(verdict(comparison).level, "match");
+comparison.clean = "Group B was more active than Group A.";
+assert.equal(verdict(comparison).level, "review");

@@ -56,7 +56,7 @@ async function score(engine, claim, hit) {
   }
 }
 // Score a bounded shortlist on device. Never expand the citation scope.
-async function semanticSearch(claims) {
+async function semanticSearch(claims, deep) {
   const pending = claims.filter(
     (c) => !c.uncited && c.candidates?.length && !c.hits[0]?.exact,
   );
@@ -106,7 +106,7 @@ async function semanticSearch(claims) {
       const sorted = c.candidates
         .filter((h) => h.similarity >= 0.55 || c.hits.includes(h))
         .sort((a, b) => rank(b) - rank(a));
-      c.hits = sorted.slice(0, 3);
+      c.hits = sorted.slice(0, deep ? 6 : 3);
       if (cache.size > 1024) cache.clear();
     }
   } finally {
@@ -118,7 +118,7 @@ async function run({ essay, sources, mode }) {
   status("Finding passages on this device…");
   const rows = indexSources(sources);
   const claims = splitEssay(essay).map((raw) =>
-    findClaim(raw, rows, sources, mode !== "text", mode === "deep" ? 16 : 8),
+    findClaim(raw, rows, sources, mode !== "text", mode === "deep" ? 32 : 8),
   );
   if (!claims.length) throw Error("No sentences to check.");
   const send = () =>
@@ -129,7 +129,7 @@ async function run({ essay, sources, mode }) {
   send();
   if (mode !== "text") {
     try {
-      await semanticSearch(claims);
+      await semanticSearch(claims, mode === "deep");
     } catch (error) {
       console.warn("Using lexical retrieval", error.message);
     }

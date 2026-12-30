@@ -259,6 +259,8 @@ function strongEvidence(hit) {
     // Similarity alone cannot establish entailment. In deep mode require
     // agreement on meaning, and stronger inference for weaker retrieval.
     return (
+      (hit.similarity >= 0.82 && hit.support >= 0.85 && hit.common >= 5) ||
+      (hit.similarity >= 0.57 && hit.support >= 0.975 && hit.common >= 4) ||
       (hit.similarity >= 0.72 && hit.support >= 0.9) ||
       (hit.similarity >= 0.6 && hit.support >= 0.97 && hit.common >= 2) ||
       (hit.similarity == null && hit.support >= 0.97 && hit.coverage >= 0.65)
@@ -279,7 +281,8 @@ function competingEvidence(claim, best) {
       h.contradiction >= 0.7 &&
       !(
         best.similarity > 0.65 &&
-        h.similarity < best.similarity - 0.2 &&
+        h.similarity < best.similarity -
+          (best.deep && best.support >= 0.98 && best.similarity >= 0.8 ? 0.12 : 0.2) &&
         h.coverage < best.coverage
       ),
   );
@@ -354,9 +357,21 @@ export function verdict(claim) {
   const numbers = (t) =>
     t.replace(/(\d)\s+%/g, "$1%").match(/[-+]?\d+(?:[.,]\d+)*%?/g) || [];
   const neg = (t) =>
-    /\b(no|never|not(?! only\b)|lack(?:s|ed|ing)?|omit(?:s|ted|ting)?|non[- ]significant|without|neither|none|cannot|failed to)\b|n['’]t\b/i.test(
+    /\b(no|never|not(?! only\b)|lack(?:s|ed|ing)?|omit(?:s|ted|ting)?|non[- ]?(?:significant|randomi[sz]ed|randomi[sz]ation)|without|neither|none|cannot|failed to)\b|n['’]t\b/i.test(
       t,
     );
+  // The same sentence often reports a mean and its dispersion.
+  // A value occurring anywhere in the passage is insufficient.
+  const dispersion = /\b(?:standard deviation|SD|standard error|SE)\b/i;
+  if (dispersion.test(claim.clean) && numbers(claim.clean).length) {
+    const label = claim.clean.match(dispersion)[0].toLowerCase();
+    const pattern = /^(sd|standard deviation)$/.test(label)
+      ? /\b(?:standard deviation|SD)\b\s*(?:of|was|is|=|:)?\s*([-+]?\d+(?:[.,]\d+)*%?)/gi
+      : /\b(?:standard error|SE)\b\s*(?:of|was|is|=|:)?\s*([-+]?\d+(?:[.,]\d+)*%?)/gi;
+    const values = [...best.text.matchAll(pattern)].map((m) => m[1]);
+    if (!numbers(claim.clean).some((n) => values.includes(n)))
+      return unsure("Check which number is the standard deviation or standard error.");
+  }
   if (swappedQuantities(claim.clean, best.text))
     return unsure(
       "The quantities may refer to different groups or measures. Check each value against its label.",
@@ -390,9 +405,16 @@ export function verdict(claim) {
       pairs.set(noun, /^(higher|more|increased|greater)$/.test(word));
     return pairs;
   };
+  // Reversing both the subjects and the comparative preserves meaning.
+  const comparison = (s) => s.toLowerCase().match(
+    /^([\w -]+?) (?:is|was|were|are) (more|less) (\w+) than ([\w -]+?)(?:[.,]|$)/,
+  );
+  const a = comparison(claim.clean), b = comparison(best.text);
+  const inverted = best.deep && best.support >= 0.97 && a && b &&
+    a[1] === b[4] && a[4] === b[1] && a[3] === b[3] && a[2] !== b[2];
   const other = direction(best.text);
   if (
-    [...direction(claim.clean)].some(
+    !inverted && [...direction(claim.clean)].some(
       ([k, v]) => other.has(k) && other.get(k) !== v,
     )
   )
@@ -407,7 +429,11 @@ export function verdict(claim) {
       "The source limits this finding to a particular condition. Verify that the claim preserves it.",
     );
   if (
-    neg(claim.clean) !== neg(best.text) &&
+    neg(claim.clean) !== neg(
+      best.deep && best.support >= 0.97
+        ? best.text.replace(/\b0\s*=\s*no\s+(?=\w)/gi, "0 = ")
+        : best.text,
+    ) &&
     !(
       best.deep &&
       best.support >= 0.95 &&
