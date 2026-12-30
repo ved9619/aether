@@ -208,3 +208,11 @@ const comparison = {
 assert.equal(verdict(comparison).level, "match");
 comparison.clean = "Group B was more active than Group A.";
 assert.equal(verdict(comparison).level, "review");
+const survey = {
+  clean: "The model adjusted for participation in sports.",
+  hits: [{ ...scaleClaim.hits[0], text: "We adjusted for sports participation (no or yes)." }],
+};
+assert.equal(verdict(survey).level, "match");
+survey.clean = "We observed an inverse correlation between training and speed.";
+survey.hits[0].text = "Training and speed showed a positive correlation.";
+assert.equal(verdict(survey).level, "review");

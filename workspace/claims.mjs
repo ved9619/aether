@@ -431,7 +431,9 @@ export function verdict(claim) {
   if (
     neg(claim.clean) !== neg(
       best.deep && best.support >= 0.97
-        ? best.text.replace(/\b0\s*=\s*no\s+(?=\w)/gi, "0 = ")
+        ? best.text
+            .replace(/\(\s*(?:no\s*(?:or|\/|,)\s*yes|yes\s*(?:or|\/|,)\s*no)\s*\)/gi, "")
+            .replace(/\b0\s*=\s*no\s+(?=\w)/gi, "0 = ")
         : best.text,
     ) &&
     !(
@@ -474,6 +476,16 @@ export function verdict(claim) {
       reason:
         "Local AI flagged a possible contradiction. Read both passages carefully.",
     };
+  // Check correlation direction independently of semantic similarity.
+  const sign = (s) => {
+    if (!/\bcorrelat\w*/i.test(s)) return;
+    const negative = /\b(inverse|negative|negatively|inversely)\b/i.test(s);
+    const positive = /\b(positive|positively)\b/i.test(s);
+    if (negative !== positive) return negative ? -1 : 1;
+  };
+  const expected = sign(claim.clean), reported = sign(best.text);
+  if (expected && reported && expected !== reported)
+    return unsure("The reported correlation has the opposite direction.");
   if (strongEvidence(best) && !competingEvidence(claim, best))
     return {
       level: "match",
