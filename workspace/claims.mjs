@@ -88,7 +88,7 @@ export function splitEssay(text) {
       .split(/^\s*(?:references|bibliography|works cited)\s*:?\s*$/im)[0],
   );
 }
-export function findClaim(raw, rows, sources, semantic = false) {
+export function findClaim(raw, rows, sources, semantic = false, limit = 8) {
   const refs = [...raw.matchAll(/\[([\d,\s–-]+)\]/g)];
   const ids = refs.flatMap((m) =>
     m[1].split(",").flatMap((part) => {
@@ -184,7 +184,7 @@ export function findClaim(raw, rows, sources, semantic = false) {
   );
   return {
     ...base,
-    candidates: semantic ? hits.slice(0, 8) : undefined,
+    candidates: semantic ? hits.slice(0, limit) : undefined,
     hits: lexical.slice(0, 3),
     reason: lexical.length
       ? ""
@@ -251,7 +251,17 @@ function evaluationEvidence(clean, text) {
 
 // Only promote an alternative if it could independently pass the same safeguards.
 function strongEvidence(hit) {
-  if (hit.fragment || !(hit.support >= 0.9)) return false;
+  if (hit.fragment) return false;
+  if (hit.deep) {
+    // Similarity alone cannot establish entailment. In deep mode require
+    // agreement on meaning, and stronger inference for weaker retrieval.
+    return (
+      (hit.similarity >= 0.72 && hit.support >= 0.9) ||
+      (hit.similarity >= 0.6 && hit.support >= 0.97 && hit.common >= 2) ||
+      (hit.similarity == null && hit.support >= 0.97 && hit.coverage >= 0.65)
+    );
+  }
+  if (!(hit.support >= 0.9)) return false;
   // A long paraphrase can contain many extra words. Require multiple shared
   // content terms plus stronger inference before accepting lower overlap.
   return (
@@ -293,6 +303,26 @@ export function rerank(claim) {
   if (best && best !== top)
     claim.hits = [best, ...claim.hits.filter((h) => h !== best)];
 }
+// A sentence can contain all the right numbers but attach them to the wrong
+// groups. Compare labels in the short span following each quantity.
+function swappedQuantities(claim, passage) {
+  const groups = (t) =>
+    Array.from(t.matchAll(/\b(\d[\d,]*(?:\.\d+)?)\s+([^\d.;:]+)/g), (m) => ({
+      value: m[1].replaceAll(",", ""),
+      terms: words(m[2].split(/\s+/).slice(0, 4).join(" ")),
+    }));
+  const stated = groups(claim),
+    evidence = groups(passage);
+  if (stated.length < 2 || evidence.length < 2) return false;
+  return stated.some((s) => {
+    const overlap = (e) => [...s.terms].some((t) => e.terms.has(t));
+    return (
+      evidence.some((e) => e.value === s.value) &&
+      !evidence.some((e) => e.value === s.value && overlap(e)) &&
+      evidence.some((e) => e.value !== s.value && overlap(e))
+    );
+  });
+}
 export function verdict(claim) {
   if (!claim.hits.length) return { level: "missing", reason: claim.reason };
   const best = claim.hits[0];
@@ -318,8 +348,12 @@ export function verdict(claim) {
   const numbers = (t) =>
     t.replace(/(\d)\s+%/g, "$1%").match(/[-+]?\d+(?:[.,]\d+)*%?/g) || [];
   const neg = (t) =>
-    /\b(no|never|not|without|neither|none|cannot|failed to)\b|n['’]t\b/i.test(
+    /\b(no|never|not(?! only\b)|lack(?:s|ed|ing)?|omit(?:s|ted|ting)?|non[- ]significant|without|neither|none|cannot|failed to)\b|n['’]t\b/i.test(
       t,
+    );
+  if (swappedQuantities(claim.clean, best.text))
+    return unsure(
+      "The quantities may refer to different groups or measures. Check each value against its label.",
     );
   const mismatch = numbers(claim.clean).some(
     (n) => !numbers(best.text).includes(n),
@@ -359,7 +393,24 @@ export function verdict(claim) {
     return unsure(
       "The direction of the comparison differs. Check which group or measure increased.",
     );
-  if (neg(claim.clean) !== neg(best.text))
+  if (
+    /\bonly (?:when|if|after|for|among)\b/i.test(best.text) &&
+    !/\bonly\b/i.test(claim.clean)
+  )
+    return unsure(
+      "The source limits this finding to a particular condition. Verify that the claim preserves it.",
+    );
+  if (
+    neg(claim.clean) !== neg(best.text) &&
+    !(
+      best.deep &&
+      best.support >= 0.95 &&
+      /\b(?:challenge[sd]?|disputes?|rejects?) the (?:idea|view|notion|assumption) that\b/i.test(
+        claim.clean,
+      ) &&
+      neg(best.text)
+    )
+  )
     return unsure(
       "Negation differs. Check whether the claim reverses the finding.",
     );

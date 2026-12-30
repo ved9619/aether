@@ -1,0 +1,79 @@
+"""Evaluate unseen paper bodies with Aether's browser parser and claim worker."""
+
+import argparse, json, http.server, threading, tempfile, functools, httpx
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+
+parser = argparse.ArgumentParser()
+parser.add_argument("--public", action="store_true")
+parser.add_argument("--worker", default="claim-worker.mjs")
+parser.add_argument("--cache", type=Path)
+parser.add_argument("--mode", default="auto")
+args = parser.parse_args()
+cases = json.loads(Path("tests/fullpapers.json").read_text())
+assert not {x["doi"] for x in cases}.intersection(
+    x["doi"] for x in json.loads(Path("tests/fields.json").read_text())
+)
+url = "https://ved9619.github.io/aether/"
+if not args.public:
+    server = http.server.ThreadingHTTPServer(
+        ("127.0.0.1", 0),
+        functools.partial(http.server.SimpleHTTPRequestHandler, directory="_public"),
+    )
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    url = "http://127.0.0.1:%d/" % server.server_port
+with tempfile.TemporaryDirectory() as tmp, sync_playwright() as pw:
+    cache = args.cache or Path(tmp)
+    cache.mkdir(exist_ok=True, parents=True)
+    with httpx.Client(timeout=45) as client:
+        for c in cases:
+            file = cache / (c["pmc"] + ".xml")
+            if not file.exists():
+                name = c["pmc"] + ".1"
+                r = client.get(
+                    f"https://pmc-oa-opendata.s3.amazonaws.com/{name}/{name}.xml"
+                )
+                r.raise_for_status()
+                file.write_bytes(r.content)
+            c["xml"] = file.read_text()
+    b = pw.chromium.launch(channel="chrome")
+    p = b.new_page()
+    p.goto(url)
+    p.on(
+        "console",
+        lambda m: print(m.text[:140]) if m.type in ("warning", "error") else None,
+    )
+    results = p.evaluate(
+        r"""async ({cases,worker,mode})=>{
+ const {article}=await import('./fulltext.mjs');
+ const sources=cases.map(({xml,doi},i)=>{
+ const paper=article(xml,doi.toLowerCase());
+ if(!paper) throw Error('XML mismatch '+doi);
+ const pages=paper.pages.filter((_,j)=>paper.labels[j]!=='Abstract');
+ if(pages.join('').length<1000)throw Error('Short body '+doi);
+ return {number:i+1,pages,auto:true};
+ });
+ const essay=cases.flatMap((c,i)=>[c.positive,c.negative].map(x=>x+' ['+(i+1)+'].')).join('\n');
+ return new Promise((resolve,reject)=>{
+ const w=new Worker('./'+worker,{type:'module'});let rows;
+ w.onerror=e=>reject(Error(e.message));
+ w.onmessage=({data})=>{
+ if(data.claims)rows=data.claims;if(data.message && /of 60$/.test(data.message)) console.log(data.message);
+ if(data.done){w.terminate();resolve(rows)}
+ if(data.fallback||data.error) reject(Error("Inference failed"));
+ };
+ w.postMessage({sources,essay,mode})});
+ }""",
+        dict(cases=cases, worker=args.worker, mode=args.mode),
+    )
+    assert len(results) == len(cases) * 2
+    if args.cache:
+        (cache / ("scores-" + args.mode + ".json")).write_text(json.dumps(results))
+    for i, c in enumerate(cases):
+        a, b = results[2 * i : 2 * i + 2]
+        assert all(h["source"] == i for x in [a, b] for h in x["hits"])
+        print(c["field"], c["pmc"], a["level"], b["level"])
+    print(
+        "Supported positives, false supports:",
+        *[sum(x["level"] == "match" for x in results[k::2]) for k in [0, 1]],
+    )

@@ -16,8 +16,13 @@ async function load(device) {
     "./inference/",
     self.location.href,
   ).href;
-  const id = "Xenova/mobilebert-uncased-mnli";
-  const revision = "8b0ea66ab7b190bba77418ba03b67d69cfc9a1ee";
+  const deep = device === "deep";
+  const id = deep
+    ? "Xenova/DeBERTa-v3-base-mnli-fever-anli"
+    : "Xenova/mobilebert-uncased-mnli";
+  const revision = deep
+    ? "72a1ce83a0144efaf828b3c3844320a61197a53d"
+    : "8b0ea66ab7b190bba77418ba03b67d69cfc9a1ee";
   let last = 0;
   const progress_callback = (e) => {
     const mb = Math.floor(e.loaded / 1e6);
@@ -29,7 +34,7 @@ async function load(device) {
   status("Preparing " + device + " model…");
   const tokenizer = await AutoTokenizer.from_pretrained(id, { revision });
   const model = await AutoModelForSequenceClassification.from_pretrained(id, {
-    device,
+    device: deep ? "wasm" : device,
     dtype: device === "webgpu" ? "fp32" : "q8",
     revision,
     progress_callback,
@@ -37,6 +42,7 @@ async function load(device) {
   return { device, model, tokenizer };
 }
 async function score(engine, claim, hit) {
+  hit.deep = engine.device === "deep";
   const inputs = engine.tokenizer(hit.text, { text_pair: claim.clean });
   if (inputs.input_ids.dims[1] > 512) return;
   const { logits } = await engine.model(inputs);
@@ -44,8 +50,9 @@ async function score(engine, claim, hit) {
   const weights = values.map((v) => Math.exp(v - Math.max(...values)));
   const total = weights.reduce((a, b) => a + b, 0);
   for (const [i, label] of Object.entries(engine.model.config.id2label)) {
-    if (label === "ENTAILMENT") hit.support = weights[i] / total;
-    if (label === "CONTRADICTION") hit.contradiction = weights[i] / total;
+    if (label.toUpperCase() === "ENTAILMENT") hit.support = weights[i] / total;
+    if (label.toUpperCase() === "CONTRADICTION")
+      hit.contradiction = weights[i] / total;
   }
 }
 // Score a bounded shortlist on device. Never expand the citation scope.
@@ -111,7 +118,7 @@ async function run({ essay, sources, mode }) {
   status("Finding passages on this device…");
   const rows = indexSources(sources);
   const claims = splitEssay(essay).map((raw) =>
-    findClaim(raw, rows, sources, mode !== "text"),
+    findClaim(raw, rows, sources, mode !== "text", mode === "deep" ? 16 : 8),
   );
   if (!claims.length) throw Error("No sentences to check.");
   const send = () =>
@@ -134,13 +141,21 @@ async function run({ essay, sources, mode }) {
       try {
         gpu = !!(await navigator.gpu?.requestAdapter());
       } catch {}
-    for (const device of gpu ? ["webgpu", "wasm"] : ["wasm"]) {
+    for (const device of mode === "deep"
+      ? ["deep"]
+      : gpu
+        ? ["webgpu", "wasm"]
+        : ["wasm"]) {
       try {
         if (active?.device !== device) active = await load(device);
         let count = 0;
         for (const claim of pending) {
           status(
-            (device === "wasm" ? "CPU" : "WebGPU") +
+            (device === "deep"
+              ? "Deep check"
+              : device === "wasm"
+                ? "CPU"
+                : "WebGPU") +
               " · Comparing sentence " +
               ++count +
               " of " +
@@ -155,7 +170,7 @@ async function run({ essay, sources, mode }) {
       } catch (error) {
         console.warn("Local inference unavailable", device, error.name);
         active = null;
-        if (device === "wasm") {
+        if (device !== "webgpu") {
           postMessage({ fallback: true });
           return;
         }

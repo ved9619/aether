@@ -158,3 +158,24 @@ assert.equal(
   }).level,
   "review",
 );
+
+const paired = {
+  clean: "The survey covered 40 students and 20 teachers.",
+  hits: [
+    {
+      text: "The survey covered 20 students and 40 teachers.",
+      coverage: 1,
+      support: 0.999,
+      similarity: 0.99,
+      deep: true,
+    },
+  ],
+};
+assert.equal(verdict(paired).level, "review");
+assert.equal(
+  verdict({
+    ...paired,
+    clean: "The survey covered 20 students and 40 teachers.",
+  }).level,
+  "match",
+);
