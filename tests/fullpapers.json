@@ -1,0 +1,212 @@
+[
+  {
+    "field": "medicine",
+    "pmc": "PMC11612867",
+    "doi": "10.7759/cureus.72911",
+    "positive": "The fully fluorinated fluids to which PFH belongs lack reactive functional groups",
+    "negative": "PFH belongs to a group of partially fluorinated fluids with reactive functional groups"
+  },
+  {
+    "field": "medicine",
+    "pmc": "PMC11672219",
+    "doi": "10.7759/cureus.74563",
+    "positive": "Both medicines reduced migraine-related disability relative to baseline",
+    "negative": "Only one drug reduced migraine-related disability relative to baseline"
+  },
+  {
+    "field": "medicine",
+    "pmc": "PMC11464217",
+    "doi": "10.1212/cpj.0000000000200359",
+    "positive": "During 60 days of screening, 1,087 migraine participants documented 4,802 qualifying prodrome events",
+    "negative": "During 60 days of screening, 4,802 migraine participants documented 1,087 qualifying prodrome events"
+  },
+  {
+    "field": "medicine",
+    "pmc": "PMC12005609",
+    "doi": "10.1111/head.14860",
+    "positive": "The authors summarized skewed continuous variables using medians and interquartile ranges",
+    "negative": "Skewed continuous variables were summarized using means and standard deviations"
+  },
+  {
+    "field": "medicine",
+    "pmc": "PMC11655748",
+    "doi": "10.1186/s41687-024-00813-w",
+    "positive": "Omitting the country effect from the MMRM yielded a lower BIC",
+    "negative": "Including the country effect in the MMRM yielded a lower BIC"
+  },
+  {
+    "field": "psychology",
+    "pmc": "PMC11783979",
+    "doi": "10.1177/17470218241299918",
+    "positive": "The findings challenge the idea that focused attention consistently increases susceptibility to perceptual interference",
+    "negative": "The findings confirm that focused attention always increases susceptibility to perceptual interference"
+  },
+  {
+    "field": "psychology",
+    "pmc": "PMC11588118",
+    "doi": "10.1073/pnas.2406061121",
+    "positive": "Shifting attention between perception and memory is still an emerging research topic",
+    "negative": "Shifts of attention between perception and memory have been studied more extensively than shifts within perception"
+  },
+  {
+    "field": "psychology",
+    "pmc": "PMC11670960",
+    "doi": "10.1371/journal.pone.0310082",
+    "positive": "The task versions differed in the frequency of the piano tones",
+    "negative": "The frequency of piano tones was identical in every version of the task"
+  },
+  {
+    "field": "psychology",
+    "pmc": "PMC11286856",
+    "doi": "10.1038/s41598-024-68598-y",
+    "positive": "Salient items are harder to suppress when attentional cues provide less information",
+    "negative": "Less informative attentional cues make suppressing salient items easier"
+  },
+  {
+    "field": "psychology",
+    "pmc": "PMC11604789",
+    "doi": "10.1007/s00394-024-03514-8",
+    "positive": "Removing trials with reaction times under 100 ms eliminated 30 trials",
+    "negative": "Removing trials with reaction times over 100 ms eliminated 30 trials"
+  },
+  {
+    "field": "law",
+    "pmc": "PMC11414016",
+    "doi": "10.3389/fpsyg.2024.1363685",
+    "positive": "The mother was appointed guardian of the surrogate twins on best-interests grounds",
+    "negative": "The father was appointed guardian of the surrogate twins on best-interests grounds"
+  },
+  {
+    "field": "law",
+    "pmc": "PMC11928222",
+    "doi": "10.1093/ojls/gqae035",
+    "positive": "The author's account of legal guidance presupposes that people can understand the rules addressed to them",
+    "negative": "The author argues that legal guidance works even when its addressees cannot understand the rules"
+  },
+  {
+    "field": "law",
+    "pmc": "PMC11648754",
+    "doi": "10.1016/j.heliyon.2024.e39929",
+    "positive": "Five severity levels were used for each risk factor, with larger scores denoting greater risk",
+    "negative": "Five severity levels were used for each risk factor, with larger scores denoting lower risk"
+  },
+  {
+    "field": "law",
+    "pmc": "PMC11166611",
+    "doi": "10.1007/s10680-024-09707-5",
+    "positive": "Little research has examined how reception conditions influence migrants' fertility trajectories",
+    "negative": "The influence of reception conditions on migrant fertility trajectories has been exhaustively studied"
+  },
+  {
+    "field": "law",
+    "pmc": "PMC10048681",
+    "doi": "10.3390/healthcare11060911",
+    "positive": "The author describes India's regulatory framework for digital health as fragmented and unclear",
+    "negative": "The author describes India's digital health regulation as unified and unambiguous"
+  },
+  {
+    "field": "education",
+    "pmc": "PMC11462657",
+    "doi": "10.1186/s12904-024-01570-9",
+    "positive": "Choosing a suitable communication style was essential for gaining patients' trust",
+    "negative": "Choosing a suitable communication style was irrelevant to gaining patients' trust"
+  },
+  {
+    "field": "education",
+    "pmc": "PMC11055825",
+    "doi": "10.1007/s40670-023-01969-8",
+    "positive": "Instruction delivered by more advanced students is described as near-peer teaching",
+    "negative": "Instruction delivered exclusively by senior faculty is described as near-peer teaching"
+  },
+  {
+    "field": "education",
+    "pmc": "PMC11395966",
+    "doi": "10.1186/s40359-024-01973-6",
+    "positive": "The measurements can help uncover unfair educational practices",
+    "negative": "The measurements cannot help identify unfair practices in education"
+  },
+  {
+    "field": "education",
+    "pmc": "PMC10911246",
+    "doi": "10.1080/17482631.2024.2322705",
+    "positive": "Norwegian teacher training takes five years and culminates in a master's degree",
+    "negative": "Norwegian teacher training takes five years and culminates in a bachelor's degree"
+  },
+  {
+    "field": "education",
+    "pmc": "PMC11564526",
+    "doi": "10.1038/s41598-024-79507-8",
+    "positive": "All participants were adult undergraduate dancesport majors attending universities in Hubei",
+    "negative": "The participants were all postgraduate students majoring in dancesport at universities in Hubei"
+  },
+  {
+    "field": "ecology",
+    "pmc": "PMC11871174",
+    "doi": "10.1007/s13280-024-02104-6",
+    "positive": "The authors argue that more inclusive forest education can help forests meet goals at multiple scales",
+    "negative": "The authors argue that inclusive forest education prevents forests from meeting global goals"
+  },
+  {
+    "field": "ecology",
+    "pmc": "PMC11473659",
+    "doi": "10.1038/s41467-024-52612-y",
+    "positive": "The latest Stairway Plot 2 time point was omitted because it did not represent a proper step",
+    "negative": "The most recent time point from Stairway Plot 2 was retained in the analysis"
+  },
+  {
+    "field": "ecology",
+    "pmc": "PMC11305582",
+    "doi": "10.1371/journal.pone.0307887",
+    "positive": "Orchids were denser in moderately disturbed forest blocks than in intact ones",
+    "negative": "Intact forest blocks had greater orchid density than moderately disturbed blocks"
+  },
+  {
+    "field": "ecology",
+    "pmc": "PMC11166229",
+    "doi": "10.1002/pei3.10153",
+    "positive": "The monitoring network captured fine temporal variation in microclimate at just ten sites",
+    "negative": "The monitoring network captured fine temporal variation in microclimate at just twenty sites"
+  },
+  {
+    "field": "ecology",
+    "pmc": "PMC11470088",
+    "doi": "10.1002/ece3.70406",
+    "positive": "The authors identify KNFR as an important site for both reptile and amphibian diversity",
+    "negative": "The authors describe KNFR as unimportant for reptile and amphibian diversity"
+  },
+  {
+    "field": "income and health",
+    "pmc": "PMC13144246",
+    "doi": "10.1007/s11764-024-01730-z",
+    "positive": "Restricting the sample to English-speaking survivors who could read English limited generalizability",
+    "negative": "The sample included survivors who could neither read nor speak English"
+  },
+  {
+    "field": "income and health",
+    "pmc": "PMC11510123",
+    "doi": "10.1371/journal.pone.0306180",
+    "positive": "No statistically significant East–West German differences emerged for physical or mental health",
+    "negative": "Both mental and physical health differed significantly between East and West Germany"
+  },
+  {
+    "field": "income and health",
+    "pmc": "PMC11292485",
+    "doi": "10.31586/ojp.2024.986",
+    "positive": "Changes in socioeconomic status could affect study outcomes by changing access to resources and opportunities",
+    "negative": "Fluctuations in socioeconomic status cannot affect access to resources and opportunities"
+  },
+  {
+    "field": "income and health",
+    "pmc": "PMC11543212",
+    "doi": "10.1097/ms9.0000000000002488",
+    "positive": "To examine survival over time, the models were stratified according to median household income",
+    "negative": "To examine survival over time, the models were stratified by individual income instead of median household income"
+  },
+  {
+    "field": "income and health",
+    "pmc": "PMC11743237",
+    "doi": "10.1111/dar.13975",
+    "positive": "Evening drinking by couples was the most common home drinking occasion",
+    "negative": "Evening drinking by couples was the least common home drinking occasion"
+  }
+]
