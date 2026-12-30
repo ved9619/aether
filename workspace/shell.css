@@ -1232,4 +1232,152 @@ body[data-view="writeNav"] main > .row:first-child {
   }
 }
 
-.dark #rail .logo img {filter:brightness(1.65)}
+.dark #rail .logo img {
+  filter: brightness(1.65);
+}
+
+/* Research pages share the landscape, with a clear center for text. */
+@media screen {
+  body:not(:has(#landing)) {
+    position: relative;
+    isolation: isolate;
+  }
+  body:not(:has(#landing))::before {
+    content: "";
+    position: absolute;
+    inset: 54px 0 auto;
+    height: clamp(300px, 29vw, 470px);
+    background: url("./ridge.jpg") center bottom/100% 100% no-repeat;
+    mask-image:
+      linear-gradient(transparent, black 25%, black 68%, transparent),
+      linear-gradient(to right, black, transparent 27%, transparent 73%, black);
+    mask-composite: intersect;
+    pointer-events: none;
+    z-index: -1;
+  }
+  .dark body:not(:has(#landing))::before {
+    filter: invert(1) hue-rotate(180deg);
+    opacity: 0.4;
+  }
+  body:has(#intro[hidden]):not([data-view="library"])::before {
+    display: none;
+  }
+  body:not(:has(#landing))
+    :is(#intro, #libraryIntro, main.checker, #help)
+    > h1 {
+    text-align: center;
+    font:
+      normal clamp(42px, 4.8vw, 68px) / 1.1 Georgia,
+      serif;
+    letter-spacing: -0.05em;
+    word-spacing: 0.035em;
+    margin: 0 0 12px;
+  }
+  body:not(:has(#landing)) h1 em {
+    color: var(--accent);
+  }
+  body:not(:has(#landing)) :is(#intro, #libraryIntro, main.checker, #help) {
+    padding-top: clamp(34px, 6vh, 76px);
+  }
+  body:not(:has(#landing))
+    :is(#intro, #libraryIntro, main.checker, #help)
+    > p:first-of-type {
+    margin: 0 auto;
+    text-align: center;
+    max-width: 56ch;
+    line-height: 1.55;
+    font-size: 17px;
+    color: var(--muted);
+  }
+  body:not(:has(#landing))
+    :is(
+      #finder,
+      #checkForm,
+      #reviewForm,
+      .record,
+      .paper,
+      .desk section,
+      #sheet,
+      #supply,
+      dialog
+    ) {
+    background: var(--panel);
+    border: 1px solid var(--edge);
+    border-radius: 16px;
+    box-shadow:
+      0 12px 36px #152b4c0c,
+      0 2px 6px #152b4c08;
+  }
+  body:not(:has(#landing))
+    main
+    :is(
+      button,
+      textarea,
+      select,
+      input,
+      summary,
+      #switchDesk,
+      #libraryIntro a
+    ) {
+    border-radius: 9px;
+  }
+  body:not(:has(#landing)) main :is(.primary, #finder button, #libraryIntro a) {
+    color: var(--panel);
+    background: var(--accent);
+  }
+  body:not(:has(#landing))
+    main
+    :is(.primary, #finder button, #libraryIntro a):hover {
+    background: var(--proof);
+  }
+  body:not(:has(#landing)) main.checker {
+    max-width: 780px;
+  }
+  #libraryIntro,
+  #help > p:first-of-type {
+    text-align: center;
+  }
+  body[data-view="browse"] #intro:not([hidden]) ~ :is(#advanced, #suggest),
+  body[data-view="browse"] #home #pdfStart {
+    text-align: center;
+    justify-content: center;
+  }
+  body[data-view="browse"] #intro:not([hidden]) + #finder {
+    max-width: 780px;
+  }
+  #help h2:first-of-type {
+    margin-top: 48px;
+  }
+  #help h2 {
+    color: var(--ink);
+  }
+  body:not(:has(#landing)) .imprint {
+    text-align: center;
+  }
+  @media (max-width: 1100px) {
+    body:not(:has(#landing))::before {
+      opacity: 0.32;
+      height: 270px;
+    }
+  }
+  @media (max-width: 640px) {
+    body:not(:has(#landing))
+      :is(#intro, #libraryIntro, main.checker, #help)
+      > h1 {
+      font-size: clamp(31px, 8.6vw, 42px);
+    }
+    body:not(:has(#landing))
+      :is(#intro, #libraryIntro, main.checker, #help)
+      > p:first-of-type {
+      font-size: 15px;
+    }
+    body:not(:has(#landing))::before {
+      height: 210px;
+      opacity: 0.26;
+    }
+  }
+}
+#libraryIntro.empty + #collections {
+  justify-content: center;
+  text-align: center;
+}
