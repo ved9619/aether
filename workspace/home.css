@@ -496,3 +496,20 @@ body:has(#landing) {
 #landing #essay:not(:placeholder-shown) {
   height: clamp(180px, 32vh, 400px);
 }
+
+/* Keep the privacy note and example within the editor's own row. */
+#landing .manuscript {
+  display: flow-root;
+}
+#landing #status:not(:empty) {
+  clear: both;
+  margin: 20px 0;
+  padding: 14px 16px;
+  border-radius: 10px;
+  background: var(--tint);
+  color: var(--ink);
+  scroll-margin-top: 20px;
+}
+#landing .manuscript:has(~ #report:not([hidden])) #firstUse {
+  display: none;
+}

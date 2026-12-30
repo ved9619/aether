@@ -318,6 +318,23 @@ with sync_playwright() as pw:
     assert p.url == url
     assert p.evaluate("document.documentElement.scrollWidth<=390")
     assert not p.locator("#finder").count()
+    p.wait_for_function("!document.querySelector('#start').disabled")
+    p.click("#expandClaims")
+    assert p.locator("#results > details:not([open])").count() == 0
+    p.click("#expandClaims")
+    assert p.locator("#results > details[open]").count() == 0
+    with p.expect_download() as review:
+        p.click("#download")
+    assert "Solar power" in review.value.path().read_text()
+    p.set_viewport_size(dict(width=1164, height=900))
+    assert p.evaluate("""document.querySelector('#status').getBoundingClientRect().top >
+        document.querySelector('.privacyLine').getBoundingClientRect().bottom""")
+    p.fill("#essay", "This draft lacks references.")
+    assert not p.is_visible("#report")
+    p.click("#start")
+    assert "No references detected" in p.inner_text("#status")
+    assert p.is_visible("#collection") and p.is_enabled("#start")
+    p.set_viewport_size(dict(width=390, height=830))
     p.click("#clearEssay")
     assert not p.input_value("#essay") and not p.is_visible("#report")
     p.wait_for_function("document.querySelector('#wordCount').textContent==='0 words'")

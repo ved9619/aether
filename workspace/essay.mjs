@@ -230,6 +230,20 @@ function evidence(h) {
           : "")
   );
 }
+function updateExpansion() {
+  const rows = [...$("results").children];
+  $("expandClaims").hidden = !rows.length;
+  $("expandClaims").textContent = rows.every((row) => row.open)
+    ? "Collapse all"
+    : "Expand all";
+}
+$("results").addEventListener("toggle", updateExpansion, true);
+$("expandClaims").onclick = () => {
+  const rows = [...$("results").children];
+  const expand = rows.some((row) => !row.open);
+  for (const row of rows) row.open = expand;
+  updateExpansion();
+};
 function draw(claims) {
   results = claims;
   const open = new Set(
@@ -281,6 +295,7 @@ function draw(claims) {
       }
     }
   });
+  updateExpansion();
   $("report").hidden = false;
 }
 $("download").onclick = () => {
@@ -330,6 +345,14 @@ $("reviewForm").onsubmit = async (e) => {
     const { entries, body } = parseEssay(essay);
     if (!body.trim())
       return status("Include essay sentences before the bibliography.");
+    if (!entries.length) {
+      status(
+        "No references detected. Add a References heading and your bibliography, include a DOI or arXiv ID, or choose Paste source text under Evidence.",
+      );
+      if (quick && $("checkSettings").hidden) $("settingsToggle").click();
+      $("status").scrollIntoView({ block: "nearest" });
+      return;
+    }
     essay = body;
     const request = (controller = new AbortController());
     $("start").disabled = true;
@@ -344,23 +367,25 @@ $("reviewForm").onsubmit = async (e) => {
           entries.length,
       );
     progress(0);
-    const found = await resolveList(
-      entries,
-      request.signal,
-      progress,
-      $("readFull").checked,
-    );
+    let found;
+    try {
+      found = await resolveList(
+        entries,
+        request.signal,
+        progress,
+        $("readFull").checked,
+      );
+    } catch {
+      if (request.signal.aborted) return;
+      stop();
+      status(
+        "Paper lookup failed. Retry, turn off full text, or paste a source passage.",
+      );
+      return;
+    }
     if (request.signal.aborted) return;
     sources = found;
-    if (entries.length) papers();
-    else {
-      $("papers").hidden = false;
-      add(
-        $("papers"),
-        "p",
-        "No identifiable references. Include a References heading and the entries below it, or include DOIs. Author and year alone may refer to several papers.",
-      );
-    }
+    papers();
   } else
     sources = selected()
       ? selected().sources.map((s, i) => ({
@@ -391,7 +416,9 @@ $("reviewForm").onsubmit = async (e) => {
       timer = setTimeout(fail, 120000);
     };
     arm();
-    worker.onerror = fail;
+    worker.onerror = () => {
+      if (job === worker) fail();
+    };
     worker.onmessage = ({ data }) => {
       if (job !== worker) return;
       arm();

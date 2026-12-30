@@ -144,3 +144,56 @@ main.checker {
   background: #ffedac;
   color: #2a2916;
 }
+#results > details > summary {
+  display: grid;
+  grid-template-columns: max-content 1fr 16px;
+  gap: 12px;
+  align-items: start;
+  list-style: none;
+  color: var(--ink);
+}
+#results > details > summary::-webkit-details-marker {
+  display: none;
+}
+#results > details > summary::after {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border: solid var(--accent);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+  margin-top: 9px;
+}
+#results > details[open] > summary::after {
+  transform: rotate(225deg);
+}
+#results > details > summary b {
+  margin: 0;
+  line-height: 1.5;
+}
+#results > details > summary span {
+  background: none;
+  min-width: 0;
+}
+#results > details[open] {
+  border-color: var(--accent);
+}
+#results > details > summary:hover span {
+  color: var(--accent);
+}
+#report .row {
+  flex-wrap: wrap;
+}
+@media (max-width: 620px) {
+  #results > details > summary {
+    grid-template-columns: 1fr 16px;
+    gap: 8px;
+  }
+  #results > details > summary b {
+    justify-self: start;
+  }
+  #results > details > summary span {
+    grid-area: 2 / 1 / 3 / 3;
+    font-size: 17px;
+  }
+}
