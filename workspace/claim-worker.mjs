@@ -151,7 +151,7 @@ async function run({ essay, sources, mode }) {
         ? ["webgpu", "wasm"]
         : ["wasm"]) {
       try {
-        if (active?.device !== device) active = await load(device);
+        active = await load(device === "large" ? "deep" : device);
         let count = 0;
         for (const claim of pending) {
           status(
@@ -167,7 +167,22 @@ async function run({ essay, sources, mode }) {
           );
           for (const h of claim.hits) await score(active, claim, h);
           rerank(claim);
-          if (count % Math.max(5, Math.ceil(pending.length / 10)) === 0) send();
+          if (device !== "large" && count % Math.max(5, Math.ceil(pending.length / 10)) === 0) send();
+        }
+        if (device === "large") {
+          // Only one model in memory at a time. Double-check the leading
+          // evidence after Base has evaluated and ranked all six passages.
+          await active.model.dispose();
+          active = await load("large");
+          count = 0;
+          for (const claim of pending) {
+            status("Large model · Verifying " + ++count + " of " + pending.length);
+            const hit = claim.hits[0];
+            const second = { text: hit.text };
+            await score(active, claim, second);
+            hit.secondSupport = second.support ?? 0;
+            hit.secondContradiction = second.contradiction ?? 1;
+          }
         }
         send();
         break;

@@ -216,3 +216,20 @@ assert.equal(verdict(survey).level, "match");
 survey.clean = "We observed an inverse correlation between training and speed.";
 survey.hits[0].text = "Training and speed showed a positive correlation.";
 assert.equal(verdict(survey).level, "review");
+
+const dual = {
+  clean: "The lens has positive spherical aberration.",
+  hits: [{
+    ...scaleClaim.hits[0], text: "The lens has negative spherical aberration.",
+    secondSupport: 0.93, secondContradiction: 0.01,
+  }],
+};
+assert.equal(verdict(dual).level, "review");
+dual.clean = "The model improved fit.";
+dual.hits[0].text = "The model produced worse fit.";
+assert.equal(verdict(dual).level, "review");
+dual.hits[0].text = "The model fit improved.";
+dual.hits[0].secondSupport = 0.21;
+assert.equal(verdict(dual).level, "review");
+dual.hits[0].secondSupport = 0.94;
+assert.equal(verdict(dual).level, "match");

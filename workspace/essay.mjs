@@ -50,7 +50,7 @@ function preview() {
     const empty = !$("essay").value.trim();
     $("firstUse").textContent =
       $("mode").value === "large"
-        ? "DeBERTa Large runs on CPU. The first download is about 690 MB. Use a desktop with ample memory. If browser storage is limited, the download may repeat."
+        ? "DeBERTa Base + Large runs on CPU. The first download is about 940 MB. Use a desktop with ample memory. If browser storage is limited, the download may repeat."
         : $("mode").value === "deep"
         ? "Deep check runs locally on CPU. The first check downloads about 290 MB and may take several minutes."
         : "The first AI check downloads about 71–143 MB. Choose Deep check in Settings for complex paraphrases or Passages only to skip AI.";
@@ -481,7 +481,7 @@ $("reviewForm").onsubmit = async (e) => {
         stop();
         const engine = {
           webgpu: "Local AI · WebGPU",
-          large: "DeBERTa Large · CPU",
+          large: "DeBERTa Base + Large · CPU",
           deep: "Deep check · DeBERTa · CPU",
           wasm: "Local AI · CPU",
           text: "Passages only · no model needed",

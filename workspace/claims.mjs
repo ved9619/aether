@@ -412,6 +412,17 @@ export function verdict(claim) {
   const a = comparison(claim.clean), b = comparison(best.text);
   const inverted = best.deep && best.support >= 0.97 && a && b &&
     a[1] === b[4] && a[4] === b[1] && a[3] === b[3] && a[2] !== b[2];
+  // High similarity can survive a reversal of a single adjective.
+  const polarities = [
+    [/\bpositive\b/i, /\bnegative\b/i],
+    [/\b(improv\w*|better)\b/i, /\b(wors\w*|deteriorat\w*)\b/i],
+    [/\b(similar|homogene\w*)\b/i, /\b(maximi[sz]\w* differences|dissimilar|heterogene\w*)\b/i],
+  ];
+  for (const [up, down] of polarities) {
+    const sign = (s) => Number(up.test(s)) - Number(down.test(s));
+    if (sign(best.text) * sign(claim.clean) < 0)
+      return unsure("The claim and passage use opposing descriptions. Check the direction.");
+  }
   const other = direction(best.text);
   if (
     !inverted && [...direction(claim.clean)].some(
@@ -423,7 +434,9 @@ export function verdict(claim) {
     );
   if (
     /\bonly (?:when|if|after|for|among)\b/i.test(best.text) &&
-    !/\bonly\b/i.test(claim.clean)
+    !/\bonly\b/i.test(claim.clean) &&
+    !(best.secondSupport >= 0.6 && /\bbut not\b/i.test(claim.clean) &&
+      /\bbut not\b/i.test(best.text.replace(/,/g, "")))
   )
     return unsure(
       "The source limits this finding to a particular condition. Verify that the claim preserves it.",
@@ -486,7 +499,12 @@ export function verdict(claim) {
   const expected = sign(claim.clean), reported = sign(best.text);
   if (expected && reported && expected !== reported)
     return unsure("The reported correlation has the opposite direction.");
-  if (strongEvidence(best) && !competingEvidence(claim, best))
+  if (best.secondSupport != null &&
+      (best.secondContradiction >= 0.15 || best.secondSupport < 0.4))
+    return unsure("The second model could not confirm this evidence.");
+  const corroborated = !best.fragment && best.secondSupport >= 0.6 &&
+    best.support >= 0.85 && best.similarity >= 0.68 && best.common >= 3;
+  if ((strongEvidence(best) || corroborated) && !competingEvidence(claim, best))
     return {
       level: "match",
       reason:
