@@ -1,0 +1,114 @@
+[
+  {
+    "field": "sleep",
+    "pmc": "PMC11513007",
+    "doi": "10.1038/s41598-024-76368-z",
+    "positive": "Age, sex and apnea–hypopnea index were used to match patients",
+    "negative": "Patients were matched using age alone"
+  },
+  {
+    "field": "sleep",
+    "pmc": "PMC11593185",
+    "doi": "10.3390/curroncol31110515",
+    "positive": "A score of 10 on the visual analogue scale represented the worst pain",
+    "negative": "A score of 10 on the visual analogue scale represented no pain"
+  },
+  {
+    "field": "sleep",
+    "pmc": "PMC11541315",
+    "doi": "10.1007/s11136-024-03752-7",
+    "positive": "More serious sleep difficulties corresponded to higher values on a 0–100 scale",
+    "negative": "More serious sleep difficulties corresponded to lower values on a 0–100 scale"
+  },
+  {
+    "field": "sleep",
+    "pmc": "PMC11699828",
+    "doi": "10.2147/nss.s496376",
+    "positive": "Averaging the individual items produced the overall fatigue score",
+    "negative": "The overall fatigue score was the maximum of the individual items"
+  },
+  {
+    "field": "urban heat",
+    "pmc": "PMC11932381",
+    "doi": "10.13075/ijomeh.1896.02458",
+    "positive": "The largest gap in minimum temperature reached 4.3 degrees Celsius",
+    "negative": "The largest gap in minimum temperature reached 8.6 degrees Celsius"
+  },
+  {
+    "field": "urban heat",
+    "pmc": "PMC11650395",
+    "doi": "10.1001/jamanetworkopen.2024.50280",
+    "positive": "Counts and percentages were used to describe categorical variables",
+    "negative": "Means and standard deviations were used to describe categorical variables"
+  },
+  {
+    "field": "urban heat",
+    "pmc": "PMC11006209",
+    "doi": "10.1126/sciadv.adj7398",
+    "positive": "The difference in temperature persistence between urban and rural locations can go in either direction",
+    "negative": "Urban areas always have greater temperature persistence than rural areas"
+  },
+  {
+    "field": "urban heat",
+    "pmc": "PMC11266779",
+    "doi": "10.1029/2024gh001114",
+    "positive": "During daylight, ground surfaces much hotter than walls can dominate the radiative heat load",
+    "negative": "Walls always dominate radiative heat loads even when the ground is much hotter"
+  },
+  {
+    "field": "exercise",
+    "pmc": "PMC11626867",
+    "doi": "10.1080/19932820.2024.2438513",
+    "positive": "The data were summarized with means and standard deviations",
+    "negative": "The researchers avoided using standard deviations to summarize the data"
+  },
+  {
+    "field": "exercise",
+    "pmc": "PMC11649666",
+    "doi": "10.3389/fphys.2024.1486901",
+    "positive": "The authors justified their protocol by noting that similar studies often use static stretches lasting at least two minutes",
+    "negative": "The protocol was chosen because similar studies never use static stretches lasting two minutes"
+  },
+  {
+    "field": "exercise",
+    "pmc": "PMC11380692",
+    "doi": "10.1038/s41598-024-70698-8",
+    "positive": "Gymnasts with better scores had higher centre-of-mass velocity except in the rear support phase",
+    "negative": "The rear support phase was the only phase where better-scoring gymnasts had higher centre-of-mass velocity"
+  },
+  {
+    "field": "exercise",
+    "pmc": "PMC11704707",
+    "doi": "10.12965/jer.2448640.320",
+    "positive": "The SMI calculation normalized combined upper and lower skeletal mass by squared height",
+    "negative": "The SMI calculation multiplied skeletal mass by squared height"
+  },
+  {
+    "field": "water quality",
+    "pmc": "PMC11732666",
+    "doi": "10.1016/j.heliyon.2024.e41160",
+    "positive": "For total colony counts below the specified limit the assigned risk value was 0.10",
+    "negative": "For total colony counts below the specified limit the assigned risk value was 0.90"
+  },
+  {
+    "field": "water quality",
+    "pmc": "PMC11554413",
+    "doi": "10.1155/2024/8899070",
+    "positive": "The researchers inferred reduced infiltration of silt, clay and organic matter from landfill sites into boreholes",
+    "negative": "The researchers inferred increased infiltration of silt, clay and organic matter from landfill sites into boreholes"
+  },
+  {
+    "field": "water quality",
+    "pmc": "PMC12180910",
+    "doi": "10.1017/age.2024.12",
+    "positive": "Focus groups indicated that perceptions of coastal quality depend partly on the land next to the coast",
+    "negative": "Focus groups indicated that adjacent land has no bearing on perceptions of coastal quality"
+  },
+  {
+    "field": "water quality",
+    "pmc": "PMC11408025",
+    "doi": "10.1016/j.heliyon.2024.e37377",
+    "positive": "The daily average flow was calculated by averaging estimates taken every 15 minutes",
+    "negative": "The daily average flow was calculated as the median of estimates taken every 15 minutes"
+  }
+]
