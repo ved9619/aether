@@ -16,12 +16,14 @@ async function load(device) {
     "./inference/",
     self.location.href,
   ).href;
-  const deep = device === "deep";
-  const id = deep
-    ? "Xenova/DeBERTa-v3-base-mnli-fever-anli"
+  const deep = device === "deep" || device === "large";
+  const id = device === "large"
+    ? "Xenova/DeBERTa-v3-large-mnli-fever-anli-ling-wanli"
+    : deep ? "Xenova/DeBERTa-v3-base-mnli-fever-anli"
     : "Xenova/mobilebert-uncased-mnli";
-  const revision = deep
-    ? "72a1ce83a0144efaf828b3c3844320a61197a53d"
+  const revision = device === "large"
+    ? "a70e12f8244efae07cf6fdfa935df30e3ac4a060"
+    : deep ? "72a1ce83a0144efaf828b3c3844320a61197a53d"
     : "8b0ea66ab7b190bba77418ba03b67d69cfc9a1ee";
   let last = 0;
   const progress_callback = (e) => {
@@ -42,7 +44,7 @@ async function load(device) {
   return { device, model, tokenizer };
 }
 async function score(engine, claim, hit) {
-  hit.deep = engine.device === "deep";
+  hit.deep = ["deep", "large"].includes(engine.device);
   const inputs = engine.tokenizer(hit.text, { text_pair: claim.clean });
   if (inputs.input_ids.dims[1] > 512) return;
   const { logits } = await engine.model(inputs);
@@ -118,7 +120,7 @@ async function run({ essay, sources, mode }) {
   status("Finding passages on this device…");
   const rows = indexSources(sources);
   const claims = splitEssay(essay).map((raw) =>
-    findClaim(raw, rows, sources, mode !== "text", mode === "deep" ? 32 : 8),
+    findClaim(raw, rows, sources, mode !== "text", ["deep", "large"].includes(mode) ? 32 : 8),
   );
   if (!claims.length) throw Error("No sentences to check.");
   const send = () =>
@@ -129,7 +131,7 @@ async function run({ essay, sources, mode }) {
   send();
   if (mode !== "text") {
     try {
-      await semanticSearch(claims, mode === "deep");
+      await semanticSearch(claims, ["deep", "large"].includes(mode));
     } catch (error) {
       console.warn("Using lexical retrieval", error.message);
     }
@@ -143,8 +145,8 @@ async function run({ essay, sources, mode }) {
       try {
         gpu = !!(await navigator.gpu?.requestAdapter());
       } catch {}
-    for (const device of mode === "deep"
-      ? ["deep"]
+    for (const device of ["deep", "large"].includes(mode)
+      ? [mode]
       : gpu
         ? ["webgpu", "wasm"]
         : ["wasm"]) {
@@ -153,7 +155,7 @@ async function run({ essay, sources, mode }) {
         let count = 0;
         for (const claim of pending) {
           status(
-            (device === "deep"
+            (device === "large" ? "Large model" : device === "deep"
               ? "Deep check"
               : device === "wasm"
                 ? "CPU"
