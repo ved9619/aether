@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Projects · Aether</title>
+    <link rel="stylesheet" href="./discover.css" />
+    <link rel="stylesheet" href="./projects.css" />
+  <link rel="stylesheet" href="./shell.css"><link rel="icon" href="./mark.svg"></head>
+  <body><script src="./shell.mjs" type="module"></script>
+    
+    <main>
+      <h1 class="deskTitle">Research <em>projects</em></h1>
+      <div id="bar">
+        <div>
+          <label for="projects">Project</label>
+          <select id="projects" aria-label="Switch project"></select>
+        </div>
+        <div class="row">
+          <a id="switchDesk" href="./ask.html">Ask AI →</a
+          ><button id="new">+ New project</button
+          ><button id="review">Review sources</button>
+          <details id="projectTools">
+            <summary>More</summary>
+            <div>
+              <button id="rename">Rename project</button
+              ><button id="export">Export notes</button
+              ><button id="bib">Export BibTeX</button>
+            </div>
+          </details>
+        </div>
+      </div>
+      <p id="state" role="status">Opening local library…</p>
+      <div class="desk">
+        <section class="shelf">
+          <div class="row">
+            <h2>Sources</h2>
+            <small id="total"></small>
+          </div>
+          <button class="primary" id="upload">+ Add PDFs or text</button>
+          <label class="fine"
+            ><input type="checkbox" id="useOCR" /> Read scanned pages (English
+            OCR)</label
+          >
+          <input
+            id="files"
+            type="file"
+            accept="application/pdf,.pdf,.txt,text/plain"
+            multiple
+            hidden
+          />
+          <button id="import">Import saved papers</button>
+          <p class="fine">
+            PDFs, notes and chat stay in this browser. Clearing site data
+            removes them.
+          </p>
+          <input
+            type="search"
+            id="search"
+            placeholder="Titles, tags or notes"
+            aria-label="Filter sources"
+          />
+          <select id="statusFilter" aria-label="Filter by reading status">
+            <option>All stages</option>
+            <option>To read</option>
+            <option>Reading</option>
+            <option>Read</option>
+          </select>
+          <div id="list"></div>
+        </section>
+        <section id="reader">
+          <div class="row">
+            <button id="sourceTab">Reader</button
+            ><button id="notesTab">Project notes</button>
+          </div>
+          <div id="sourcePane">
+            <div id="empty">
+              <small>START HERE</small>
+              <h2>Build your first reading set</h2>
+              <p>
+                Add a text PDF or import a saved abstract. Then ask a question
+                across your sources.
+              </p>
+              <a href="./discover.html">Find papers ↗</a>
+            </div>
+            <div id="active" hidden>
+              <h2 id="title"></h2>
+              <p id="authors"></p>
+              <a id="original" target="_blank" rel="noopener noreferrer"
+                >View source ↗</a
+              >
+              <div class="row">
+                <select id="stage" aria-label="Reading stage">
+                  <option>To read</option>
+                  <option>Reading</option>
+                  <option>Read</option></select
+                ><input
+                  id="tags"
+                  placeholder="Add tags"
+                  aria-label="Paper tags"
+                />
+              </div>
+              <div id="pager" class="row">
+                <button id="prev" aria-label="Previous page">←</button
+                ><span id="position"></span
+                ><button id="next" aria-label="Next page">→</button>
+              </div>
+              <div class="paper"><p id="page"></p></div>
+              <div class="row">
+                <button id="quote">Pin selected text</button
+                ><button id="attach">Attach PDF</button
+                ><input
+                  type="file"
+                  accept=".pdf,application/pdf"
+                  hidden
+                  id="attachment"
+                />
+              </div>
+              <label
+                >Source notes<textarea
+                  id="note"
+                  rows="4"
+                  placeholder="Findings, caveats or ideas…"
+                ></textarea>
+              </label>
+              <div class="row">
+                <button id="pin">Copy notes to project</button
+                ><button id="remove">Remove</button>
+              </div>
+            </div>
+          </div>
+          <div id="notesPane" hidden>
+            <h2>Project notes</h2>
+            <textarea
+              id="notes"
+              rows="22"
+              aria-label="Project notes"
+              placeholder="Draft an outline or collect cited passages here…"
+            ></textarea>
+          </div>
+        </section>
+        <section id="chat">
+          <div class="row">
+            <h2>Ask your sources</h2>
+            <small id="included"></small>
+          </div>
+          <p class="fine">
+            Check the sources to include. Abstracts cover only the summary. PDF
+            references use file page numbers.
+          </p>
+          <form id="ask">
+            <textarea
+              id="question"
+              required
+              aria-label="Question"
+              maxlength="450"
+              rows="3"
+              placeholder="What evidence supports the main finding?"
+            ></textarea>
+            <label
+              ><input type="checkbox" id="ai" /> Draft an AI answer with
+              Qwen</label
+            >
+            <p class="fine">
+              Optional model loads about 540 MB on first use. Check drafts
+              against the linked text.
+            </p>
+            <button class="primary" id="submit">Find evidence →</button>
+          </form>
+          <div class="row">
+            <button id="methods">Methods</button
+            ><button id="limits">Limitations</button
+            ><button id="overview">Compare findings</button
+            ><button id="clear">Clear history</button>
+          </div>
+          <p id="progress" role="status"></p>
+          <div id="answers"></div>
+        </section>
+      </div>
+      <dialog id="matrix">
+        <form method="dialog"><button>Close</button></form>
+        <h2>Review sources</h2>
+        <p>
+          Included sources by year. Expand a title to review its passages. Each
+          excerpt links back to the original text.
+        </p>
+        <div id="rows"></div>
+      </dialog>
+    </main><div class="imprint"><a href="./about.html"><strong>AETHER</strong> · Academic Evidence Toolkit for Higher Education and Research</a></div>
+    <dialog id="savedBox">
+      <div class="row">
+        <h2>Import saved papers</h2>
+        <button id="close">Close</button>
+      </div>
+      <div id="savedList"></div>
+    </dialog>
+    <script type="module" src="./projects.mjs"></script>
+  </body>
+</html>

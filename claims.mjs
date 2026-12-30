@@ -1,0 +1,534 @@
+// Keep the evidence verbatim. Normalization is only for retrieval.
+const stop = new Set(
+  "a an the to of and or for it as is was were at in by from with on are have has had that this these there using study paper showed found results after during both much also can could would should".split(
+    " ",
+  ),
+);
+// Group inflections for retrieval only. The model still reads the verbatim text.
+const roots = new Map();
+for (const group of [
+  "evaluate evaluated evaluating evaluation evaluations assessed assess tested testing",
+  "optimization optimise optimize optimized optimised optimizing",
+  "increase increases increased increasing rose rise risen grew",
+  "decrease decreases decreased decreasing fell fall declined reduced reduction",
+  "train training trained",
+  "easy easier easily",
+  "deep deeper deepest depth",
+  "learn learns learning learned learnt",
+  "associate associated association associations linked correlated correlation",
+  "compare compared comparing comparison",
+  "perform performed performance",
+  "pretrain pretraining pretrained",
+  "participant participants subject subjects",
+  "report reported reporting reports",
+  "receive received receiving",
+  "use used uses using",
+]) {
+  const forms = group.split(" ");
+  for (const token of forms) roots.set(token, forms[0]);
+}
+const words = (text) =>
+  new Set(
+    (
+      text
+        .toLowerCase()
+        .replace(/\bpre[- ]train/g, "pretrain")
+        .match(/[\p{L}\p{N}]+/gu) || []
+    )
+      .filter((x) => !stop.has(x))
+      .map((x) => roots.get(x) || (x.length > 4 ? x.replace(/s$/, "") : x)),
+  );
+const normalize = (t) =>
+  t
+    .toLowerCase()
+    .replace(/\s+/g, " ")
+    .replace(/[.!?]+$/, "")
+    .trim();
+const segmenter =
+  typeof Intl.Segmenter === "function"
+    ? new Intl.Segmenter("en", { granularity: "sentence" })
+    : null;
+function sentences(text) {
+  return text
+    .split(/\n+/)
+    .flatMap((line) =>
+      segmenter
+        ? Array.from(segmenter.segment(line), (s) => s.segment)
+        : line.split(/(?<=[.!?])\s+/),
+    )
+    .map((x) => x.trim())
+    .filter(Boolean);
+}
+export function indexSources(sources) {
+  const rows = [];
+  sources.forEach((s, i) =>
+    s.pages.forEach((page, n) => {
+      for (const line of sentences(page)) {
+        for (let start = 0; start < line.length; start += 600) {
+          const text = line.slice(start, start + 660);
+          rows.push({
+            text,
+            source: i,
+            page: n + 1,
+            keys: words(text),
+            fragment: line.length > 660,
+          });
+          if (start + 660 >= line.length) break;
+        }
+      }
+    }),
+  );
+  return rows;
+}
+export function splitEssay(text) {
+  return sentences(
+    text
+      .trim()
+      .replace(/([.!?])\s+(\[[\d,\s–-]+\])(?=\s|$)/g, " $2$1")
+      .split(/^\s*(?:references|bibliography|works cited)\s*:?\s*$/im)[0],
+  ).filter((line) => /[\p{L}\p{N}]/u.test(line));
+}
+export function findClaim(raw, rows, sources, semantic = false, limit = 8) {
+  const refs = [...raw.matchAll(/\[([\d,\s–-]+)\]/g)];
+  const ids = refs.flatMap((m) =>
+    m[1].split(",").flatMap((part) => {
+      const [a, b] = part.split(/[–-]/).map(Number);
+      if (b !== undefined && (b < a || b - a > sources.length)) return [-1];
+      return Array.from({ length: (b ?? a) - a + 1 }, (_, n) =>
+        sources.findIndex((s, i) => (s.number ?? i + 1) === a + n),
+      );
+    }),
+  );
+  const authorRefs = [...raw.matchAll(/\(([^()]*?\b(?:19|20)\d{2}[a-z]?)\)/gi)];
+  for (const ref of authorRefs) {
+    for (const part of ref[1].split(";")) {
+      const year = part.match(/\d{4}/)?.[0];
+      const author = /^\d{4}[a-z]?$/i.test(part.trim())
+        ? raw
+            .slice(0, ref.index)
+            .trim()
+            .replace(/ et al\.$/i, "")
+            .split(/\s+/)
+            .at(-1) || ""
+        : part;
+      const candidates = sources
+        .map((s, i) => ({ s, i }))
+        .filter(({ s }) => {
+          const family = s.authors?.[0]?.split(",")[0]?.split(" ").at(-1);
+          return (
+            family &&
+            String(s.year) === year &&
+            words(author).has([...words(family)][0])
+          );
+        });
+      ids.push(candidates.length === 1 ? candidates[0].i : -1);
+    }
+  }
+  const clean = [...refs, ...authorRefs]
+    .reduce((t, m) => t.replace(m[0], ""), raw)
+    .replace(/\s+([.,!?])/g, "$1")
+    .trim();
+  const keys = words(clean);
+  const base = { raw, clean, hits: [], multiple: new Set(ids).size > 1 };
+  if (ids.some((i) => !sources[i]))
+    return {
+      ...base,
+      unavailable: true,
+      reason:
+        "Citation could not be mapped. Check the source numbers or author and year.",
+    };
+  const blocked = ids.map((i) => sources[i]).find((s) => s.issue);
+  if (blocked)
+    return {
+      ...base,
+      unavailable: true,
+      reason: "Reference [" + blocked.number + "] · " + blocked.issue,
+    };
+  base.uncited = !ids.length && sources.some((s) => s.auto);
+  if (keys.size < 2 || clean.length > 650)
+    return {
+      ...base,
+      reason: "Use a complete, shorter sentence for this check.",
+    };
+  const hits = [];
+  for (const row of rows) {
+    if (ids.length && !ids.includes(row.source)) continue;
+    let common = 0;
+    for (const k of keys) if (row.keys.has(k)) common++;
+    const exact = !row.fragment && normalize(row.text) === normalize(clean);
+    const coverage = common / keys.size;
+    if (base.uncited && !exact && (common < 3 || coverage < 0.55)) continue;
+    if (
+      !exact &&
+      (common < 2 || coverage < 0.25) &&
+      !(
+        semantic &&
+        !base.multiple &&
+        !base.uncited &&
+        (common || rows.length <= 40)
+      )
+    )
+      continue;
+    const { text, source, page, fragment } = row;
+    hits.push({
+      source,
+      page,
+      text,
+      exact,
+      coverage,
+      common,
+      fragment,
+      score: exact ? 2 : coverage + (0.2 * common) / row.keys.size,
+    });
+  }
+  hits.sort((a, b) => b.score - a.score);
+  const lexical = hits.filter(
+    (h) => h.exact || (h.common >= 2 && h.coverage >= 0.25),
+  );
+  return {
+    ...base,
+    candidates: semantic ? hits.slice(0, limit) : undefined,
+    hits: lexical.slice(0, 3),
+    reason: lexical.length
+      ? ""
+      : "No close passage in the selected text. Check the source or try its full text.",
+  };
+}
+// Compare a single explicit count only when the surrounding statement agrees.
+// Keep percentages, ranges and unrelated measurements in manual review.
+function countFrame(text) {
+  const line = normalize(text).replace(/\b[a-z]\s*=\s*(?=\d)/g, "");
+  const match = line.match(/^([^\d%]+ )([1-9]\d*) ([a-z][a-z -]*)$/);
+  if (
+    !match ||
+    /\b(?:roughly|nearly|around|minimum|maximum|at most|more|less|about|over|under|approximately|at least|up to|not|than|or|between|may|might)\b/.test(
+      line,
+    )
+  )
+    return;
+  return { prefix: match[1], value: match[2], unit: match[3] };
+}
+
+function directEvidence(clean, text) {
+  const claim = countFrame(clean);
+  if (!claim) return;
+  const passage = normalize(text);
+  // PDF extractors sometimes prepend a section number and heading.
+  const start = passage.lastIndexOf(claim.prefix);
+  if (
+    start >= 0 &&
+    (!start || /^\d[\d.]* [^.!?]+: $/.test(passage.slice(0, start)))
+  ) {
+    const source = countFrame(passage.slice(start));
+    if (
+      source &&
+      source.prefix === claim.prefix &&
+      source.unit === claim.unit &&
+      source.value !== claim.value
+    )
+      return {
+        level: "contradicted",
+        reason: `Your sentence says ${claim.value} ${claim.unit}. The source says ${source.value} ${source.unit}.`,
+      };
+  }
+}
+
+function evaluationEvidence(clean, text) {
+  const task = normalize(clean).match(
+    /^(?:(?:the authors|we) (?:tested|evaluated|assessed) (?:the|their) model|the model was (?:tested|evaluated|assessed)) on ((?:two|three|four|five|six|seven|eight|nine|ten|[1-9]\d*) (?:[a-z-]+ ){1,5}(?:tasks|benchmarks|datasets))$/,
+  )?.[1];
+  if (!task) return;
+  const source = normalize(text);
+  const prefix = "experiments on " + task + " ";
+  if (
+    source.startsWith(prefix) &&
+    /^(?:show|showed|demonstrate|demonstrated) (?:that )?(?:these|our|the|this) models?\b/.test(
+      source.slice(prefix.length),
+    )
+  )
+    return {
+      level: "match",
+      reason: `The source reports experiments on ${task}. This supports the evaluation described in your sentence.`,
+    };
+}
+
+// Only promote an alternative if it could independently pass the same safeguards.
+function strongEvidence(hit) {
+  if (hit.fragment) return false;
+  if (hit.deep) {
+    // Similarity alone cannot establish entailment. In deep mode require
+    // agreement on meaning, and stronger inference for weaker retrieval.
+    return (
+      (hit.similarity >= 0.82 && hit.support >= 0.85 && hit.common >= 5) ||
+      (hit.similarity >= 0.57 && hit.support >= 0.975 && hit.common >= 4) ||
+      (hit.similarity >= 0.72 && hit.support >= 0.9) ||
+      (hit.similarity >= 0.6 && hit.support >= 0.97 && hit.common >= 2) ||
+      (hit.similarity == null && hit.support >= 0.97 && hit.coverage >= 0.65)
+    );
+  }
+  if (!(hit.support >= 0.9)) return false;
+  // A long paraphrase can contain many extra words. Require multiple shared
+  // content terms plus stronger inference before accepting lower overlap.
+  return (
+    (hit.similarity >= 0.63 && hit.common >= 2 && hit.support >= 0.95) ||
+    hit.coverage >= 0.55 ||
+    (hit.common >= 5 && hit.coverage >= 0.45 && hit.support >= 0.95)
+  );
+}
+function competingEvidence(claim, best) {
+  return claim.hits.some(
+    (h) =>
+      h.contradiction >= 0.7 &&
+      !(best.secondSupport >= 0.5 && h.secondContradiction < 0.08 &&
+        h.common < best.common && h.similarity < best.similarity) &&
+      !(
+        best.similarity > 0.65 &&
+        h.similarity < best.similarity -
+          (best.deep && best.support >= 0.98 && best.similarity >= 0.8 ? 0.12 : 0.2) &&
+        h.coverage < best.coverage
+      ),
+  );
+}
+export function rerank(claim) {
+  const top = claim.hits[0];
+  if (
+    !top ||
+    top.exact ||
+    claim.multiple ||
+    claim.uncited ||
+    directEvidence(claim.clean, top.text) ||
+    evaluationEvidence(claim.clean, top.text)
+  )
+    return;
+  const rank = (h) => h.support * 0.75 + h.coverage * 0.25;
+  const candidates = claim.hits.filter(
+    (h) =>
+      strongEvidence(h) &&
+      !competingEvidence(claim, h) &&
+      verdict({ ...claim, hits: [h] }).level === "match",
+  );
+  const best = candidates.sort((a, b) => rank(b) - rank(a))[0];
+  if (best && best !== top)
+    claim.hits = [best, ...claim.hits.filter((h) => h !== best)];
+}
+// A sentence can contain all the right numbers but attach them to the wrong
+// groups. Compare labels in the short span following each quantity.
+function swappedQuantities(claim, passage) {
+  const groups = (t) =>
+    Array.from(t.matchAll(/\b(\d[\d,]*(?:\.\d+)?)\s+([^\d.;:]+)/g), (m) => ({
+      value: m[1].replaceAll(",", ""),
+      terms: words(m[2].split(/\s+/).slice(0, 4).join(" ")),
+    }));
+  const stated = groups(claim),
+    evidence = groups(passage);
+  if (stated.length < 2 || evidence.length < 2) return false;
+  return stated.some((s) => {
+    const overlap = (e) => [...s.terms].some((t) => e.terms.has(t));
+    return (
+      evidence.some((e) => e.value === s.value) &&
+      !evidence.some((e) => e.value === s.value && overlap(e)) &&
+      evidence.some((e) => e.value !== s.value && overlap(e))
+    );
+  });
+}
+export function verdict(claim) {
+  if (claim.unavailable) return { level: "unavailable", reason: claim.reason };
+  if (claim.uncited)
+    return {
+      level: "uncited",
+      reason:
+        "No inline citation was mapped. Add [1] or an author and year to identify the source. Any excerpts below are suggestions only.",
+    };
+  if (!claim.hits.length) return { level: "missing", reason: claim.reason };
+  const best = claim.hits[0];
+  const unsure = (reason) => ({ level: "review", reason });
+  if (claim.multiple)
+    return unsure("Several references cited. Review each source separately.");
+  if (best.exact)
+    return {
+      level: "match",
+      reason: "Same sentence in the source. Check the surrounding context.",
+    };
+  if (!best.fragment) {
+    const count = directEvidence(claim.clean, best.text);
+    if (count) return count;
+    const evaluation = evaluationEvidence(claim.clean, best.text);
+    if (evaluation && !claim.hits.some((h) => h.contradiction >= 0.7))
+      return evaluation;
+  }
+  const numbers = (t) =>
+    t.replace(/(\d)\s+%/g, "$1%").match(/[-+]?\d+(?:[.,]\d+)*%?/g) || [];
+  const neg = (t) =>
+    /\b(no|never|not(?! only\b)|lack(?:s|ed|ing)?|omit(?:s|ted|ting)?|non[- ]?(?:significant|randomi[sz]ed|randomi[sz]ation)|without|neither|none|cannot|failed to)\b|n['’]t\b/i.test(
+      t,
+    );
+  // The same sentence often reports a mean and its dispersion.
+  // A value occurring anywhere in the passage is insufficient.
+  const dispersion = /\b(?:standard deviation|SD|standard error|SE)\b/i;
+  if (dispersion.test(claim.clean) && numbers(claim.clean).length) {
+    const label = claim.clean.match(dispersion)[0].toLowerCase();
+    const pattern = /^(sd|standard deviation)$/.test(label)
+      ? /\b(?:standard deviation|SD)\b\s*(?:of|was|is|=|:)?\s*([-+]?\d+(?:[.,]\d+)*%?)/gi
+      : /\b(?:standard error|SE)\b\s*(?:of|was|is|=|:)?\s*([-+]?\d+(?:[.,]\d+)*%?)/gi;
+    const values = [...best.text.matchAll(pattern)].map((m) => m[1]);
+    if (!numbers(claim.clean).some((n) => values.includes(n)))
+      return unsure("Check which number is the standard deviation or standard error.");
+  }
+  if (swappedQuantities(claim.clean, best.text))
+    return unsure(
+      "The quantities may refer to different groups or measures. Check each value against its label.",
+    );
+  const mismatch = numbers(claim.clean).some(
+    (n) => !numbers(best.text).includes(n),
+  );
+  if (mismatch && best.contradiction >= 0.85)
+    return {
+      level: "conflict",
+      reason:
+        "A quantity differs and the model flags a possible contradiction. Compare the units and values in the passage.",
+    };
+  if (mismatch)
+    return unsure("A number or percentage differs from the closest passage.");
+  // A comparison of subgroups is unsafe if its qualifier cannot be aligned.
+  const qualifier = claim.clean.match(
+    /\b(?:more|less|higher|lower|greater|smaller)\s+([a-z]+ly)\b(?=\s+[a-z]+(?:ed|ing)\b)/i,
+  );
+  if (qualifier && !normalize(best.text).includes(qualifier[0].toLowerCase()))
+    return unsure(
+      "Check the subgroup comparison. The passage uses different wording for the direction or degree.",
+    );
+  const direction = (text) => {
+    const pairs = new Map();
+    for (const [, word, noun] of text
+      .toLowerCase()
+      .matchAll(
+        /\b(higher|lower|more|less|increased|decreased|greater|smaller)\s+([a-z]{4,})/g,
+      ))
+      pairs.set(noun, /^(higher|more|increased|greater)$/.test(word));
+    return pairs;
+  };
+  // Reversing both the subjects and the comparative preserves meaning.
+  const comparison = (s) => s.toLowerCase().match(
+    /^([\w -]+?) (?:is|was|were|are) (more|less) (\w+) than ([\w -]+?)(?:[.,]|$)/,
+  );
+  const a = comparison(claim.clean), b = comparison(best.text);
+  const inverted = best.deep && best.support >= 0.97 && a && b &&
+    a[1] === b[4] && a[4] === b[1] && a[3] === b[3] && a[2] !== b[2];
+  // High similarity can survive a reversal of a single adjective.
+  const polarities = [
+    [/\b(enhanc\w+|increas\w+|boost\w*|rais\w+|grow\w*)\b/i,
+     /\b(reduc\w+|decreas\w+|declin\w+|lower\w*|diminish\w*)\b/i],
+    [/\bpositive\b/i, /\bnegative\b/i],
+    [/\b(improv\w*|better)\b/i, /\b(wors\w*|deteriorat\w*)\b/i],
+    [/\b(similar|homogene\w*)\b/i, /\b(maximi[sz]\w* differences|dissimilar|heterogene\w*)\b/i],
+  ];
+  for (const [up, down] of polarities) {
+    const sign = (s) => Number(up.test(s)) - Number(down.test(s));
+    if (sign(best.text) * sign(claim.clean) < 0)
+      return unsure("The claim and passage use opposing descriptions. Check the direction.");
+  }
+  const other = direction(best.text);
+  if (
+    !inverted && [...direction(claim.clean)].some(
+      ([k, v]) => other.has(k) && other.get(k) !== v,
+    )
+  )
+    return unsure(
+      "The direction of the comparison differs. Check which group or measure increased.",
+    );
+  if (
+    /\bonly (?:when|if|after|for|among)\b/i.test(best.text) &&
+    !/\bonly\b/i.test(claim.clean) &&
+    !(best.secondSupport >= 0.6 && /\bbut not\b/i.test(claim.clean) &&
+      /\bbut not\b/i.test(best.text.replace(/,/g, "")))
+  )
+    return unsure(
+      "The source limits this finding to a particular condition. Verify that the claim preserves it.",
+    );
+  if (
+    neg(claim.clean) !== neg(
+      best.deep && best.support >= 0.97
+        ? best.text
+            .replace(/\(\s*(?:no\s*(?:or|\/|,)\s*yes|yes\s*(?:or|\/|,)\s*no)\s*\)/gi, "")
+            .replace(/\b0\s*=\s*no\s+(?=\w)/gi, "0 = ")
+        : best.text,
+    ) &&
+    !(
+      best.deep &&
+      best.support >= 0.95 &&
+      /\b(?:challenge[sd]?|disputes?|rejects?) the (?:idea|view|notion|assumption) that\b/i.test(
+        claim.clean,
+      ) &&
+      neg(best.text)
+    )
+  )
+    return unsure(
+      "Negation differs. Check whether the claim reverses the finding.",
+    );
+  if (
+    /\b(?:cause[ds]?|causing|prevents?|prevented|proves?|proven)\b/i.test(
+      claim.clean,
+    ) &&
+    /\b(?:correlat\w*|associat\w*|observational|linked)\b/i.test(best.text)
+  )
+    return unsure("An association alone cannot establish cause and effect.");
+  if (
+    /\b(?:all|every|always|only|exclusively|entirely)\b/i.test(claim.clean) &&
+    !/\b(?:all|every|always|only|exclusively|entirely)\b/i.test(best.text) &&
+    !(best.contradiction >= 0.85)
+  )
+    return unsure(
+      "The claim uses an absolute qualifier that may be stronger than the source.",
+    );
+  if (
+    best.contradiction >= 0.85 &&
+    /\b(may|might|could|possibly)\b/i.test(claim.clean)
+  )
+    return unsure(
+      "The model is uncertain about a qualified claim. Check the original wording.",
+    );
+  if (best.contradiction >= 0.85)
+    return {
+      level: "conflict",
+      reason:
+        "Local AI flagged a possible contradiction. Read both passages carefully.",
+    };
+  // Check correlation direction independently of semantic similarity.
+  const sign = (s) => {
+    if (!/\bcorrelat\w*/i.test(s)) return;
+    const negative = /\b(inverse|negative|negatively|inversely)\b/i.test(s);
+    const positive = /\b(positive|positively)\b/i.test(s);
+    if (negative !== positive) return negative ? -1 : 1;
+  };
+  const expected = sign(claim.clean), reported = sign(best.text);
+  if (expected && reported && expected !== reported)
+    return unsure("The reported correlation has the opposite direction.");
+  // Neutral and contradiction are different outcomes. Only defer to
+  // Base on neutral readings with substantial independent text overlap.
+  const neutral = best.secondSupport >= 0.25 && best.secondContradiction < 0.03 &&
+    best.support >= 0.92 && best.contradiction < 0.02 && best.coverage >= 0.55 &&
+    best.similarity >= 0.72 && best.common >= 4;
+  if (best.secondSupport != null && !neutral &&
+      (best.secondContradiction >= 0.15 || best.secondSupport < 0.4))
+    return unsure("The second model could not confirm this evidence.");
+  // Evidence from both classifiers can compensate for low lexical
+  // similarity. Require a strong shared vocabulary for moderate scores.
+  const corroborated = !best.fragment && best.secondContradiction < 0.05 &&
+    best.contradiction < 0.1 && best.common >= 3 && (
+      (best.support >= 0.97 && best.secondSupport >= 0.9 && best.similarity >= 0.4) ||
+      (best.support >= 0.85 && best.secondSupport >= 0.6 && best.similarity >= 0.68) ||
+      (best.support >= 0.75 && best.secondSupport >= 0.5 &&
+        best.similarity >= 0.8 && best.common >= 5)
+    );
+  if ((strongEvidence(best) || corroborated) && !competingEvidence(claim, best))
+    return {
+      level: "match",
+      reason:
+        "Local AI found likely support in the first passage. Verify before citing.",
+    };
+  return unsure(
+    best.support == null
+      ? "Related wording found. Compare the source with your claim."
+      : "The model and text overlap do not establish clear support.",
+  );
+}

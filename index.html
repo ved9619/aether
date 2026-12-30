@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Aether · Research workspace</title>
+    <meta
+      name="description"
+      content="Check essay claims against cited research, search for papers and save reading notes. Free, with no account required."
+    />
+    <meta property="og:title" content="Aether · Research workspace" />
+    <meta
+      property="og:description"
+      content="Find papers, organize your sources, ask questions, write and check your citations."
+    />
+    <meta
+      property="og:image"
+      content="https://ved9619.github.io/aether/preview.png"
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="stylesheet" href="./discover.css" />
+  <link rel="stylesheet" href="./check.css"><link rel="stylesheet" href="./essay.css"><link rel="stylesheet" href="./home.css"><link rel="stylesheet" href="./shell.css"><link rel="icon" href="./mark.svg"></head>
+  <body><script src="./shell.mjs" type="module"></script>
+    <main id="landing">
+      <div id="intro">
+        <h1>Your research <em>workspace</em></h1>
+        <p>Find papers, write with sources and check your claims.</p>
+        <div class="checker" id="quickCheck">
+          <div class="manuscript">
+          <form id="reviewForm">
+            <div class="editorHead">
+              <label for="essay"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7"><path d="M5 3h10l4 4v14H5zM14 3v5h5M9 14l2 2 4-5"/></svg>Essay checker</label>
+              <button id="autoDemo" type="button">Use sample essay</button>
+            </div>
+            <textarea id="essay" rows="10" required spellcheck="false" autocomplete="off" placeholder="Paste your essay and references here…"></textarea>
+            <div class="row quickBar">
+              <span id="wordCount">0 words</span>
+              <button id="settingsToggle" type="button" aria-controls="checkSettings" aria-expanded="false"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7"><path d="M3 7h4m4 0h10M3 17h10m4 0h4M11 7a2 2 0 1 1-4 0 2 2 0 0 1 4 0Zm6 10a2 2 0 1 1-4 0 2 2 0 0 1 4 0Z"/></svg>Settings</button>
+              <button type="reset" id="clearEssay" hidden>Clear</button>
+              <button id="start" class="primary">Check essay <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7"><path d="M4 12h16M14 6l6 6-6 6"/></svg></button>
+              <button id="stop" type="button" hidden>Stop</button>
+            </div>
+            <div id="checkSettings" hidden>
+              <button id="demo" type="button">Local example</button>
+              <!-- options-start -->
+        <div class="row">
+          <label for="collection">Evidence</label
+          ><select id="collection">
+            <option value="online">Find cited papers automatically</option>
+            <option value="">Paste source text</option></select
+          ><button type="button" hidden id="draft">Load writing draft</button>
+        </div>
+        <textarea
+          id="evidence"
+          hidden
+          rows="5"
+          spellcheck="false"
+          autocomplete="off"
+          placeholder="Paste the relevant passage or abstract. To compare multiple papers, add them in Projects."
+        ></textarea>
+        <ol id="sourceList" hidden></ol>
+        <div id="automatic">
+          <label class="fullOption"
+            ><input id="readFull" type="checkbox" checked /> Read open full
+            text</label
+          >
+          
+          <p class="fine">
+            When you check, Aether sends detected DOIs or bibliography entries
+            to Crossref, OpenAlex, DataCite, Europe PMC and NCBI. Open papers download directly
+            from repositories and publishers. Turn off full text to save data.
+            Your essay body stays on this device. Review the lookup list before
+            checking.
+          </p>
+          
+        </div>
+        <p id="manualHelp" hidden class="fine">
+          Use [1] for the first source, [2] for the second, or (Lee, 2022) for a
+          matching project paper. Check the numbering before running. Other
+          sentences search all selected sources.
+          <a href="./projects.html">Add papers or PDFs ↗</a>
+        </p>
+        <hr />
+        <div class="row">
+          <label for="mode">Analysis</label
+          ><select id="mode">
+            <option value="auto">Local AI · WebGPU or CPU</option>
+            <option value="large">DeBERTa Base + Large · experimental (~940 MB)</option>
+            <option value="deep">Deep check · complex paraphrases (~290 MB)</option>
+            <option value="wasm">Local AI · CPU only</option>
+            <option value="text">Passages only · no AI</option>
+          </select>
+        </div>
+        <p id="privacy" class="fine">
+          AI compares passages on this device. It loads MiniLM and MobileBERT from Hugging
+          Face on first use (~122 MB on WebGPU or ~50 MB on CPU, plus a 21 MB
+          runtime). DeBERTa Base + Large is experimental and downloads about 940 MB. Deep check uses DeBERTa Base instead of MobileBERT. It runs on the CPU, takes longer and downloads about 290 MB in total on first use.
+        </p>
+        <!-- options-end -->
+            </div>
+            <div id="lookupHint"><!-- preview-start -->
+          <details id="preview">
+            <summary id="detected">Waiting for references</summary>
+            <ul id="queries"></ul>
+          </details>
+          <!-- preview-end --></div>
+            <p id="firstUse" class="fine" hidden>The first AI check downloads about 71–143 MB. Select “Passages only” in Settings to skip the download.</p>
+          </form>
+          <p class="privacyLine">Your essay stays on this device. <span id="lookupNotice">Citation details go to research indexes.</span> <a href="./about.html">Privacy</a></p>
+          <details id="marginNote">
+            <summary>Example review</summary>
+            <p class="specimen">The encoder is composed of a stack of <del>12</del> identical layers <sup>[1]</sup>.</p>
+            <p class="correction">Check the number. The paper says six.</p>
+            <div class="sourceNote">
+              <h3>Source passage</h3>
+              <blockquote>“The encoder is composed of a stack of <mark>N = 6</mark> identical layers.”</blockquote>
+              <a href="https://arxiv.org/pdf/1706.03762#page=3" target="_blank" rel="noopener noreferrer">Attention Is All You Need ↗</a>
+              <p>Vaswani et al., 2017 · p. 3</p>
+            </div>
+          </details></div>
+          <!-- report-start -->
+      <p role="status" id="status"></p>
+      <div id="papers" hidden></div>
+      <div id="report" hidden>
+        <div class="row">
+          <h2>Evidence review</h2>
+          <button type="button" id="expandClaims">Expand all</button>
+          <button type="button" id="download">Export report</button>
+        </div>
+        <div id="stats"></div>
+        <p hidden id="citationHelp"></p>
+        <p class="fine">
+          Open a sentence to see the evidence and why it was flagged. A match can indicate similar wording. Check the context.
+          A missing match may reflect a paraphrase or an incomplete source.
+        </p>
+        <label id="filterLabel" hidden>Show sentences
+          <select id="claimFilter">
+            <option value="all">All sentences</option>
+            <option value="linked">Linked to readable sources</option>
+            <option value="uncited">No citation linked</option>
+            <option value="unavailable">Source unavailable</option>
+            <option value="attention">Review and conflicts</option>
+          </select>
+        </label>
+        <p id="filterCount" role="status"></p>
+        <div id="results"></div>
+      </div>
+      <!-- report-end -->
+        </div>
+      </div>
+    <div id="toolbox" role="navigation" aria-label="Research tools">
+<a href="./discover.html"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7"><path d="M17 10A7 7 0 1 1 3 10a7 7 0 0 1 14 0Zm-2 5 6 6"/></svg><strong>Discover</strong><span>Find research papers</span></a>
+<a href="./library.html"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7"><path d="M3 4h4v16H3zM10 4h3v16h-3zM16 5l4-1 3 15-4 1z"/></svg><strong>My library</strong><span>Save and import papers</span></a>
+<a href="./projects.html"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7"><path d="M2 6q0-2 2-2h5l3 3h8q2 0 2 2v9q0 2-2 2H4q-2 0-2-2ZM2 10h20"/></svg><strong>Projects</strong><span>Organize PDFs and notes</span></a>
+<a href="./ask.html"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7"><path d="M3 5q0-2 2-2h14q2 0 2 2v11q0 2-2 2h-9l-7 4ZM8 9h8M8 13h5"/></svg><strong>Ask AI</strong><span>Ask questions about sources</span></a>
+<a href="./write.html"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7"><path d="M4 20l5-1L21 7l-4-4L5 15zM14 6l4 4M13 21h8"/></svg><strong>Writing</strong><span>Draft and cite as you write</span></a>
+<a href="./check.html"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7"><path d="M4 3h11l4 4v4M14 3v5h5M4 3v18h7M8 12h4M8 8h2M14 18l2 2 5-6"/></svg><strong>Reference checker</strong><span>Verify a citation or DOI</span></a>
+</div>
+<div class="fullName"><b>AETHER</b> · Academic Evidence Toolkit for Higher Education and Research</div>
+</main>
+  <script type="module" src="./essay.mjs"></script></body>
+</html>

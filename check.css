@@ -1,0 +1,82 @@
+.checker {
+  max-width: 745px;
+  padding: clamp(30px, 7vh, 84px) 0;
+  overflow-wrap: anywhere;
+}
+.checker h1 {
+  font:
+    normal clamp(36px, 5vw, 62px) / 1.1 Georgia,
+    serif;
+  letter-spacing: -0.04em;
+  margin: 14px 0;
+}
+.checker small {
+  letter-spacing: 0.15em;
+  color: var(--accent);
+  font-weight: bold;
+}
+.checker > p {
+  font-size: 17px;
+  color: var(--muted);
+}
+.checker form,
+.record {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: clamp(15px, 3vw, 26px);
+  margin: 22px 0;
+}
+.checker textarea {
+  font: inherit;
+  resize: vertical;
+  width: 100%;
+  padding: 14px;
+  margin: 10px 0;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+}
+.checker label {
+  font-weight: 650;
+}
+.checker .fine {
+  font-size: 13px;
+  color: var(--muted);
+  margin: 14px 0 0;
+}
+.checker .row {
+  flex-wrap: wrap;
+}
+.checker .primary {
+  background: var(--accent);
+  color: var(--panel);
+  padding: 13px 18px;
+}
+#result h2 {
+  font-size: 21px;
+  margin: 12px 0;
+}
+#result h2:before {
+  content: "";
+  display: inline-block;
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: #da9229;
+  margin-right: 9px;
+}
+#result .found:before {
+  background: #109367;
+}
+#result .none:before {
+  background: #d85454;
+}
+.record h3 {
+  margin: 6px 0;
+  font:
+    normal 24px/1.25 Georgia,
+    serif;
+}
+.record p {
+  margin: 8px 0;
+}

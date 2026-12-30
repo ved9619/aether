@@ -1,0 +1,515 @@
+#landing #reviewForm {
+  border: 1px solid var(--edge);
+  border-radius: 16px;
+  box-shadow:
+    0 12px 36px #152b4c0c,
+    0 2px 6px #152b4c08;
+  margin: 0;
+  padding: 0 24px;
+  background: var(--panel);
+}
+#landing #reviewForm:focus-within {
+  border-color: var(--ink);
+}
+.editorHead,
+.quickBar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+}
+.editorHead {
+  min-height: 58px;
+}
+.editorHead label {
+  font-size: 15px;
+  font-weight: 600;
+}
+#landing #autoDemo,
+#landing #settingsToggle,
+#landing #clearEssay {
+  border: 0;
+  border-radius: 0;
+  padding: 9px 0;
+  font-size: 14px;
+  background: none;
+  color: var(--ink);
+  font-weight: 500;
+}
+#landing #autoDemo {
+  text-decoration: underline;
+  text-decoration-color: var(--edge);
+  text-underline-offset: 4px;
+}
+#landing :is(#autoDemo, #settingsToggle, #clearEssay):hover {
+  color: var(--proof);
+}
+#landing #essay {
+  display: block;
+  height: clamp(108px, 16vh, 185px);
+  padding: 6px 0;
+  line-height: 1.7;
+  font-size: 17px;
+  color: var(--ink);
+  background: transparent;
+  resize: vertical;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  min-height: 90px;
+}
+#landing #essay:focus {
+  outline: none;
+}
+#landing #essay::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+#landing .quickBar {
+  border-top: 1px solid var(--line);
+  padding: 14px 0;
+  justify-content: flex-start;
+  gap: 20px;
+}
+#wordCount {
+  color: var(--muted);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  margin-right: auto;
+}
+#landing .quickBar :is(#start, #stop) {
+  border-radius: 9px;
+  padding: 12px 18px;
+  font-weight: 600;
+  font-size: 15px;
+}
+#landing #start {
+  background: var(--accent);
+  color: var(--panel);
+}
+#landing #start:hover {
+  background: var(--proof);
+}
+#landing #start:disabled {
+  display: none;
+}
+#checkSettings {
+  border-top: 1px solid var(--line);
+  padding: 14px 0;
+}
+#checkSettings #demo {
+  margin-bottom: 16px;
+}
+#landing #preview {
+  margin: 0 0 14px;
+  padding: 10px;
+  border-radius: 2px;
+  font-size: 14px;
+}
+#landing #firstUse {
+  margin: 0;
+  padding-bottom: 16px;
+}
+#landing .privacyLine {
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--muted);
+  margin-top: 14px;
+}
+#landing a {
+  color: inherit;
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+#landing a:hover {
+  color: var(--proof);
+}
+#marginNote {
+  padding-top: 14px;
+}
+#marginNote h2,
+#marginNote h3 {
+  font: 600 14px/1.5 system-ui;
+  letter-spacing: -0.01em;
+  margin: 0;
+}
+#marginNote .specimen,
+#marginNote blockquote {
+  font:
+    normal clamp(20px, 1.6vw, 25px) / 1.45 Georgia,
+    serif;
+  letter-spacing: -0.014em;
+  color: var(--ink);
+  margin: 18px 0;
+}
+#marginNote sup {
+  font: normal 13px system-ui;
+  color: var(--muted);
+}
+#marginNote del {
+  position: relative;
+  text-decoration: none;
+  padding: 0 4px;
+}
+#marginNote del:after {
+  content: "";
+  position: absolute;
+  border: 2px solid var(--proof);
+  border-radius: 54% 46% 57% 46%;
+  inset: -3px -3px -2px;
+  transform: rotate(-13deg);
+}
+#marginNote .correction {
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--proof);
+  font-weight: 500;
+}
+.sourceNote {
+  border-top: 1px solid var(--edge);
+  margin-top: 25px;
+  padding-top: 18px;
+}
+#marginNote blockquote {
+  font-size: 19px;
+}
+#marginNote mark {
+  background: #f4e3a3;
+  color: #2f2a1f;
+  padding: 0 3px;
+}
+#marginNote a {
+  font-size: 14px;
+}
+#marginNote .sourceNote p {
+  color: var(--muted);
+  font-size: 13px;
+  margin-top: 4px;
+}
+#quickCheck #status:not(:empty) {
+  margin: 24px 0;
+}
+#quickCheck:has(#report:not([hidden])) #marginNote {
+  display: none;
+}
+body:has(#landing) {
+  position: relative;
+  isolation: isolate;
+}
+#landing {
+  width: min(900px, 90%);
+  padding-bottom: 28px;
+}
+#landing:before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 54px;
+  height: clamp(320px, 33vw, 600px);
+  z-index: -1;
+  background: url("./ridge.jpg") center bottom/100% 100% no-repeat;
+  mask-image: linear-gradient(transparent, #000 24%, #000 74%, transparent);
+}
+.dark #landing:before {
+  filter: invert(1) hue-rotate(180deg);
+  opacity: 0.4;
+}
+#landing #intro {
+  max-width: none;
+  padding-top: clamp(36px, 6vh, 80px);
+  text-align: center;
+}
+#landing #intro h1 {
+  font:
+    normal clamp(46px, 5.1vw, 74px) / 1.1 Georgia,
+    serif;
+  letter-spacing: -0.05em;
+  word-spacing: 0.035em;
+  margin: 0 0 12px;
+}
+#landing #intro em {
+  color: var(--accent);
+  font-weight: 400;
+}
+#landing #intro > p {
+  font-size: 18px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+#landing #quickCheck {
+  width: min(100%, 780px);
+  padding: 0;
+  margin: clamp(24px, 4vh, 44px) auto 0;
+  text-align: left;
+}
+#landing .manuscript {
+  position: relative;
+}
+#landing .editorHead label,
+#landing #settingsToggle,
+#landing #start {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+#landing #start:disabled {
+  display: none;
+}
+#landing #start[hidden] {
+  display: none;
+}
+#landing #start svg,
+#landing #settingsToggle svg {
+  width: 18px;
+  height: 18px;
+}
+#landing .editorHead svg,
+#landing #autoDemo {
+  color: var(--accent);
+}
+#landing #autoDemo {
+  text-decoration: none;
+}
+#landing #autoDemo:hover {
+  text-decoration: underline;
+}
+#landing #reviewForm:focus-within {
+  border-color: var(--accent);
+}
+#landing #essay {
+  scroll-margin-top: 90px;
+}
+#landing #marginNote {
+  padding: 0;
+  margin-top: 14px;
+}
+#marginNote summary {
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--accent);
+  cursor: pointer;
+  font-weight: 500;
+  text-align: right;
+}
+#landing .privacyLine {
+  float: left;
+  margin: 0;
+  max-width: 79%;
+}
+#landing #reviewForm {
+  margin-bottom: 14px;
+}
+#landing #marginNote .specimen {
+  clear: both;
+}
+#landing #toolbox {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0 24px;
+  margin-top: clamp(30px, 5vh, 64px);
+}
+#landing #toolbox a {
+  display: grid;
+  grid-template-columns: 28px 1fr;
+  gap: 5px 12px;
+  align-items: center;
+  text-decoration: none;
+  padding: 21px 8px;
+  border-top: 1px solid var(--edge);
+  color: var(--ink);
+}
+#toolbox svg {
+  grid-row: 1/3;
+  align-self: start;
+  margin-top: 1px;
+  color: var(--accent);
+  justify-self: center;
+}
+#toolbox strong {
+  font: 600 16px/1.35 system-ui;
+  letter-spacing: -0.025em;
+}
+#toolbox span {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.42;
+  font-weight: 400;
+}
+#landing #toolbox a:hover {
+  color: var(--accent);
+  background: var(--tint);
+}
+#landing .fullName {
+  text-align: center;
+  margin: 26px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+#landing .fullName b {
+  letter-spacing: 0.1em;
+}
+#rail #homeNav.here {
+  background: none;
+  color: var(--ink);
+}
+@media (max-width: 920px) {
+  #landing:before {
+    height: 310px;
+  }
+  #landing #intro {
+    padding-top: 34px;
+  }
+  #landing #toolbox {
+    gap: 0 10px;
+  }
+  #landing #toolbox a {
+    gap: 4px 6px;
+  }
+}
+@media (max-width: 740px) {
+  #landing #toolbox {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  #landing .privacyLine {
+    float: none;
+    max-width: none;
+  }
+  #marginNote summary {
+    text-align: left;
+  }
+  #landing #marginNote {
+    margin-top: 6px;
+  }
+  #landing #intro > p {
+    font-size: 16px;
+  }
+  #landing #intro h1 {
+    font-size: clamp(36px, 7.3vw, 48px);
+  }
+}
+@media (max-width: 560px) {
+  #landing:before {
+    height: 227px;
+    top: 65px;
+    background-size: 100% 80%;
+  }
+  #landing #intro {
+    padding-top: 26px;
+  }
+  #landing #intro h1 {
+    font-size: clamp(32px, 8.6vw, 44px);
+    line-height: 1.04;
+    max-width: 9em;
+    margin: 0 auto 10px;
+  }
+  #landing #intro > p {
+    font-size: 15px;
+    max-width: 245px;
+    margin: auto;
+  }
+  #landing #quickCheck {
+    margin-top: 26px;
+  }
+  #landing #reviewForm {
+    padding: 0 14px;
+    margin-bottom: 10px;
+  }
+  #landing #essay {
+    font-size: 16px;
+    height: clamp(95px, 14vh, 150px);
+  }
+  #landing .quickBar {
+    gap: 7px 12px;
+    padding: 10px 0;
+  }
+  #landing .editorHead {
+    min-height: 48px;
+    gap: 6px;
+  }
+  #landing .editorHead svg,
+  #landing #settingsToggle svg {
+    display: none;
+  }
+  #landing #autoDemo,
+  #landing #settingsToggle,
+  #wordCount,
+  #landing .privacyLine {
+    font-size: 12px;
+  }
+  #landing #start {
+    font-size: 14px;
+    padding: 11px 13px;
+  }
+  #landing #toolbox {
+    margin-top: 24px;
+  }
+  #landing #toolbox a {
+    display: flex;
+    align-items: flex-start;
+    flex-direction: column;
+    padding: 14px 3px;
+  }
+  #toolbox strong {
+    font-size: 15px;
+  }
+  #toolbox span {
+    font-size: 13px;
+  }
+  #toolbox svg {
+    margin-bottom: 5px;
+  }
+}
+@media (max-width: 370px) {
+  #landing #start svg {
+    display: none;
+  }
+  #landing #start {
+    padding: 12px 8px;
+  }
+  #landing .quickBar {
+    gap: 6px;
+  }
+}
+
+@media (min-width: 921px) and (max-height: 780px) {
+  #landing #intro {
+    padding-top: 28px;
+  }
+  #landing #quickCheck {
+    margin-top: 22px;
+  }
+  #landing #toolbox {
+    margin-top: 22px;
+  }
+  #landing #toolbox a {
+    padding: 14px 8px;
+  }
+  #landing:before {
+    height: 350px;
+  }
+}
+#landing #settingsToggle[aria-expanded="true"] {
+  color: var(--accent);
+}
+#landing #essay:not(:placeholder-shown) {
+  height: clamp(180px, 32vh, 400px);
+}
+
+/* Keep the privacy note and example within the editor's own row. */
+#landing .manuscript {
+  display: flow-root;
+}
+#landing #status:not(:empty) {
+  clear: both;
+  margin: 20px 0;
+  padding: 14px 16px;
+  border-radius: 10px;
+  background: var(--tint);
+  color: var(--ink);
+  scroll-margin-top: 20px;
+}
+#landing .manuscript:has(~ #report:not([hidden])) #firstUse {
+  display: none;
+}

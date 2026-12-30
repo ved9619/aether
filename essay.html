@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <title>Essay claim checker · Aether</title>
+    <link rel="stylesheet" href="./discover.css" />
+    <link rel="stylesheet" href="./check.css" />
+    <link rel="stylesheet" href="./essay.css" />
+  <link rel="stylesheet" href="./shell.css"><link rel="icon" href="./mark.svg"></head>
+  <body><script src="./shell.mjs" type="module"></script>
+    <main class="checker">
+      <h1>Essay <em>checker</em></h1>
+      <p>
+        Paste your essay with its reference list. Aether finds cited papers and
+        checks each English sentence against open papers. When full text is
+        unavailable, it uses the abstract and labels it.
+      </p>
+      <form id="reviewForm">
+        <div class="row">
+          <label for="essay">Your essay</label
+          ><button type="button" id="demo">Local example</button>
+        </div>
+        <textarea
+          id="essay"
+          rows="7"
+          required
+          spellcheck="false"
+          autocomplete="off"
+          placeholder="Paste your essay here, including the References, Bibliography or Works Cited section…"
+        ></textarea>
+        <!-- options-start -->
+        <div class="row">
+          <label for="collection">Evidence</label
+          ><select id="collection">
+            <option value="online">Find cited papers automatically</option>
+            <option value="">Paste source text</option></select
+          ><button type="button" hidden id="draft">Load writing draft</button>
+        </div>
+        <textarea
+          id="evidence"
+          hidden
+          rows="5"
+          spellcheck="false"
+          autocomplete="off"
+          placeholder="Paste the relevant passage or abstract. To compare multiple papers, add them in Projects."
+        ></textarea>
+        <ol id="sourceList" hidden></ol>
+        <div id="automatic">
+          <label class="fullOption"
+            ><input id="readFull" type="checkbox" checked /> Read open full
+            text</label
+          >
+          <!-- example-start -->
+          <button id="autoDemo" type="button">Try a cited essay</button>
+          <!-- example-end -->
+          <p class="fine">
+            When you check, Aether sends detected DOIs or bibliography entries
+            to Crossref, OpenAlex, DataCite, Europe PMC and NCBI. Open papers download directly
+            from repositories and publishers. Turn off full text to save data.
+            Your essay body stays on this device. Review the lookup list before
+            checking.
+          </p>
+          <!-- preview-start -->
+          <details id="preview">
+            <summary id="detected">Waiting for references</summary>
+            <ul id="queries"></ul>
+          </details>
+          <!-- preview-end -->
+        </div>
+        <p id="manualHelp" hidden class="fine">
+          Use [1] for the first source, [2] for the second, or (Lee, 2022) for a
+          matching project paper. Check the numbering before running. Other
+          sentences search all selected sources.
+          <a href="./projects.html">Add papers or PDFs ↗</a>
+        </p>
+        <hr />
+        <div class="row">
+          <label for="mode">Analysis</label
+          ><select id="mode">
+            <option value="auto">Local AI · WebGPU or CPU</option>
+            <option value="large">DeBERTa Base + Large · experimental (~940 MB)</option>
+            <option value="deep">Deep check · complex paraphrases (~290 MB)</option>
+            <option value="wasm">Local AI · CPU only</option>
+            <option value="text">Passages only · no AI</option>
+          </select>
+        </div>
+        <p id="privacy" class="fine">
+          AI compares passages on this device. It loads MiniLM and MobileBERT from Hugging
+          Face on first use (~122 MB on WebGPU or ~50 MB on CPU, plus a 21 MB
+          runtime). DeBERTa Base + Large is experimental and downloads about 940 MB. Deep check uses DeBERTa Base instead of MobileBERT. It runs on the CPU, takes longer and downloads about 290 MB in total on first use.
+        </p>
+        <!-- options-end -->
+        <div class="row actions">
+          <button class="primary" id="start">Check essay →</button
+          ><button type="button" hidden id="stop">Stop</button
+          ><button type="reset">Clear</button>
+        </div>
+      </form>
+      <!-- report-start -->
+      <p role="status" id="status"></p>
+      <div id="papers" hidden></div>
+      <div id="report" hidden>
+        <div class="row">
+          <h2>Evidence review</h2>
+          <button type="button" id="expandClaims">Expand all</button>
+          <button type="button" id="download">Export report</button>
+        </div>
+        <div id="stats"></div>
+        <p hidden id="citationHelp"></p>
+        <p class="fine">
+          Open a sentence to see the evidence and why it was flagged. A match can indicate similar wording. Check the context.
+          A missing match may reflect a paraphrase or an incomplete source.
+        </p>
+        <label id="filterLabel" hidden>Show sentences
+          <select id="claimFilter">
+            <option value="all">All sentences</option>
+            <option value="linked">Linked to readable sources</option>
+            <option value="uncited">No citation linked</option>
+            <option value="unavailable">Source unavailable</option>
+            <option value="attention">Review and conflicts</option>
+          </select>
+        </label>
+        <p id="filterCount" role="status"></p>
+        <div id="results"></div>
+      </div>
+      <!-- report-end -->
+    </main><div class="imprint"><a href="./about.html"><strong>AETHER</strong> · Academic Evidence Toolkit for Higher Education and Research</a></div>
+    <script type="module" src="./essay.mjs"></script>
+  </body>
+</html>

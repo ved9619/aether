@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Discover papers · Aether</title>
+    <meta
+      name="description"
+      content="Check essay claims against cited research, search for papers and save reading notes. Free, with no account required."
+    />
+    <meta property="og:title" content="Aether · Your research workspace" />
+    <meta
+      property="og:description"
+      content="Find, read and organize research papers."
+    />
+    <meta
+      property="og:image"
+      content="https://ved9619.github.io/aether/preview.png"
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="stylesheet" href="./discover.css" />
+  <link rel="stylesheet" href="./shell.css"><link rel="icon" href="./mark.svg"></head>
+  <body><script src="./shell.mjs" type="module"></script>
+    
+    <main>
+      <div id="intro">
+        <h1>Discover <em>papers</em></h1>
+        <p>Search by topic, title or keyword across academic indexes.</p>
+      </div>
+      <form id="finder" role="search">
+        <input
+          type="search"
+          required
+          maxlength="120"
+          id="q"
+          aria-label="Search research papers"
+          placeholder="Topic, title or author"
+          autocomplete="off"
+        /><button>Search</button>
+      </form>
+      <details id="advanced">
+        <summary>Search filters</summary>
+        <div id="scopeRow">
+          <select id="scope" aria-label="Research index">
+            <option value="all">All disciplines</option>
+            <option value="pubmed">PubMed · medicine</option>
+            <option value="europe">Europe PMC</option>
+            <option value="crossref">Crossref</option>
+            <option value="semantic">Semantic Scholar</option>
+            <option value="arxiv">arXiv only</option>
+          </select>
+          <input
+            type="number"
+            min="1000"
+            max="2100"
+            placeholder="Since year"
+            id="year"
+            aria-label="Published since year"
+            form="finder"
+          />
+          <select id="order" aria-label="Index order">
+            <option value="">Relevance</option>
+            <option value="cited_by_count:desc">Most cited</option>
+            <option value="publication_date:desc">Most recent</option>
+          </select>
+        </div>
+      </details>
+      <div id="suggest">
+        <span>Try</span><button>Machine learning</button
+        ><button>Climate change</button>
+      </div>
+      <div id="home">
+        <div id="tracked"></div>
+        <div id="pdfStart">
+          <a href="./projects.html">Open a PDF →</a> &nbsp; · &nbsp;
+          <a href="./check.html">Check a reference →</a>
+        </div>
+        <div class="row">
+          <h2>Reading guides</h2>
+          <small>4 papers per guide</small>
+        </div>
+        <div id="guides"></div>
+      </div>
+      <div id="workspace" hidden>
+        <div id="libraryIntro" hidden>
+          <h1>My <em>library</em></h1>
+          <p>Save papers from Discover or import your existing references.</p>
+          <a href="./discover.html">Find papers →</a>
+        </div>
+        <div id="collections" class="row" hidden>
+          <select id="folder" aria-label="Library collection"></select
+          ><button id="importRefs">Import RIS or BibTeX</button
+          ><input
+            id="refFile"
+            type="file"
+            hidden
+            accept=".ris,.bib,.bibtex,.txt"
+          /><button id="toProject">Add these papers to a project</button>
+        </div>
+        <div class="row">
+          <h2 id="heading"></h2>
+          <div class="row" id="actions"></div>
+        </div>
+        <p id="message" role="status"></p>
+        <details id="options" hidden>
+          <summary>Filter, export or share this page</summary>
+          <div id="tools" hidden>
+            <input
+              type="search"
+              id="filter"
+              placeholder="Filter title, author or abstract"
+              aria-label="Filter papers"
+            /><select id="sort" aria-label="Sort papers">
+              <option>Best match</option>
+              <option>Newest first</option>
+              <option>Oldest first</option>
+            </select>
+          </div>
+          <div id="localFilters" class="row" hidden>
+            <input
+              id="authorFilter"
+              placeholder="Author on this page"
+              aria-label="Author"
+            /><input
+              id="subjectFilter"
+              placeholder="Subject on this page"
+              aria-label="Subject"
+            /><label><input id="freeOnly" type="checkbox" /> Open access</label>
+          </div>
+          <div id="extras" class="row"></div>
+        </details>
+        <div id="paging" class="row"></div>
+        <div id="paperResults"></div>
+        <div id="bottom" class="row"></div>
+      </div>
+    </main><div class="imprint"><a href="./about.html"><strong>AETHER</strong> · Academic Evidence Toolkit for Higher Education and Research</a></div>
+    <footer>
+      Searches go to the selected index. Saved papers and notes stay in this
+      browser.
+      <a href="https://github.com/ved9619/aether">GitHub ↗</a>
+    </footer>
+    <div id="tray" hidden>
+      <span id="chosen"></span><button id="compare">Compare</button
+      ><button id="clear">Clear</button>
+    </div>
+    <dialog id="dialog">
+      <div class="row">
+        <h2 id="dialogTitle"></h2>
+        <button id="close">Close</button>
+      </div>
+      <div id="inside"></div>
+    </dialog>
+    <div id="notice" role="status" hidden></div>
+    <script src="./rank.js"></script>
+    <script type="module" src="./discover.mjs"></script>
+  </body>
+</html>
