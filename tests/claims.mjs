@@ -233,3 +233,20 @@ dual.hits[0].secondSupport = 0.21;
 assert.equal(verdict(dual).level, "review");
 dual.hits[0].secondSupport = 0.94;
 assert.equal(verdict(dual).level, "match");
+
+// An apparent contradiction about another outcome must be reviewed by
+// the second classifier before it can be set aside.
+dual.hits.push({
+  text: "The outcome did not improve.", common: 1, similarity: 0.76,
+  coverage: 0.5, contradiction: 0.9,
+});
+assert.equal(verdict(dual).level, "review");
+dual.hits[1].secondContradiction = 0.01;
+assert.equal(verdict(dual).level, "match");
+dual.hits[1].secondContradiction = 0.91;
+assert.equal(verdict(dual).level, "review");
+const reversal = {
+  clean: "Digital payments reduced revenue.",
+  hits: [{ ...dual.hits[0], text: "Digital payments enhanced revenue." }],
+};
+assert.equal(verdict(reversal).level, "review");

@@ -416,6 +416,8 @@ export function verdict(claim) {
     a[1] === b[4] && a[4] === b[1] && a[3] === b[3] && a[2] !== b[2];
   // High similarity can survive a reversal of a single adjective.
   const polarities = [
+    [/\b(enhanc\w+|increas\w+|boost\w*|rais\w+|grow\w*)\b/i,
+     /\b(reduc\w+|decreas\w+|declin\w+|lower\w*|diminish\w*)\b/i],
     [/\bpositive\b/i, /\bnegative\b/i],
     [/\b(improv\w*|better)\b/i, /\b(wors\w*|deteriorat\w*)\b/i],
     [/\b(similar|homogene\w*)\b/i, /\b(maximi[sz]\w* differences|dissimilar|heterogene\w*)\b/i],
@@ -501,7 +503,12 @@ export function verdict(claim) {
   const expected = sign(claim.clean), reported = sign(best.text);
   if (expected && reported && expected !== reported)
     return unsure("The reported correlation has the opposite direction.");
-  if (best.secondSupport != null &&
+  // Neutral and contradiction are different outcomes. Only defer to
+  // Base on neutral readings with substantial independent text overlap.
+  const neutral = best.secondSupport >= 0.25 && best.secondContradiction < 0.03 &&
+    best.support >= 0.92 && best.contradiction < 0.02 && best.coverage >= 0.55 &&
+    best.similarity >= 0.72 && best.common >= 4;
+  if (best.secondSupport != null && !neutral &&
       (best.secondContradiction >= 0.15 || best.secondSupport < 0.4))
     return unsure("The second model could not confirm this evidence.");
   // Evidence from both classifiers can compensate for low lexical

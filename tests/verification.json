@@ -1,0 +1,142 @@
+[
+  {
+    "field": "nursing education",
+    "pmc": "PMC11488250",
+    "doi": "10.1186/s12912-024-02393-y",
+    "positive": "The researchers explored predictors of nursing students\u2019 satisfaction with blended learning using backward multiple linear regression",
+    "negative": "The researchers used only descriptive statistics to examine satisfaction with blended learning"
+  },
+  {
+    "field": "nursing education",
+    "pmc": "PMC11471290",
+    "doi": "10.7759/cureus.69321",
+    "positive": "The authors recommended additional teaching materials after identifying gaps in students\u2019 knowledge of pediatric pain assessment",
+    "negative": "The authors recommended cutting educational materials because students already mastered pediatric pain assessment"
+  },
+  {
+    "field": "nursing education",
+    "pmc": "PMC11594254",
+    "doi": "10.3390/ijerph21111431",
+    "positive": "Both univariate and multivariate logistic regression were used to investigate factors associated with experiencing bullying",
+    "negative": "The investigators used univariate logistic regression alone to study bullying"
+  },
+  {
+    "field": "nursing education",
+    "pmc": "PMC11304200",
+    "doi": "10.4102/curationis.v47i1.2579",
+    "positive": "More favorable perceptions corresponded to higher scores on a scale capped at 96",
+    "negative": "Higher scores on the 96-point scale reflected more negative perceptions"
+  },
+  {
+    "field": "nursing education",
+    "pmc": "PMC11731237",
+    "doi": "10.4103/jehp.jehp_1955_23",
+    "positive": "Students in the experimental group averaged 20.95 years of age and most participants were women",
+    "negative": "Students in the experimental group averaged 20.95 years of age and most participants were men"
+  },
+  {
+    "field": "climate change",
+    "pmc": "PMC11467585",
+    "doi": "10.1016/j.heliyon.2024.e38461",
+    "positive": "The authors averaged experts\u2019 initial four-point ratings to obtain item-level relevance scores",
+    "negative": "The authors used the highest expert rating rather than an average to assess each item's relevance"
+  },
+  {
+    "field": "climate change",
+    "pmc": "PMC13326975",
+    "doi": "10.1111/1754-9485.13813",
+    "positive": "Less wealthy countries experience greater biodiversity losses",
+    "negative": "Wealthier countries experience greater biodiversity losses"
+  },
+  {
+    "field": "climate change",
+    "pmc": "PMC11608228",
+    "doi": "10.1038/s41598-024-80139-1",
+    "positive": "A focused analysis singled out Mediterranean subregions with the strongest response to climate change",
+    "negative": "A focused analysis singled out only Mediterranean subregions least responsive to climate change"
+  },
+  {
+    "field": "climate change",
+    "pmc": "PMC11694845",
+    "doi": "10.1088/2752-5309/ad8476",
+    "positive": "Young adult women were injured less often than men but were more likely to seek emergency care",
+    "negative": "Young adult women were injured more often than men and were less likely to seek emergency care"
+  },
+  {
+    "field": "climate change",
+    "pmc": "PMC11317609",
+    "doi": "10.1073/pnas.2310074121",
+    "positive": "The researchers defined current California hotspots using clusters of at least 11 grid cells in the highest 2% of the index",
+    "negative": "The researchers defined California hotspots using clusters of fewer than 11 grid cells in the highest 2% of the index"
+  },
+  {
+    "field": "food waste",
+    "pmc": "PMC11275412",
+    "doi": "10.3390/foods13142201",
+    "positive": "The study reports a significant negative effect of food waste attitudes on food waste behavior",
+    "negative": "The study reports a significant positive effect of food waste attitudes on food waste behavior"
+  },
+  {
+    "field": "food waste",
+    "pmc": "PMC11727217",
+    "doi": "10.3390/foods13244032",
+    "positive": "Increasing the individual factors was expected to raise RS obtention",
+    "negative": "Increasing the individual factors was expected to lower RS obtention"
+  },
+  {
+    "field": "food waste",
+    "pmc": "PMC11682140",
+    "doi": "10.1038/s41598-024-82779-9",
+    "positive": "Neither the edible-part nor the waste essential oils showed significant antioxidant activity",
+    "negative": "Both edible-part and waste essential oils showed significant antioxidant activity"
+  },
+  {
+    "field": "food waste",
+    "pmc": "PMC11647035",
+    "doi": "10.3389/fmicb.2024.1487165",
+    "positive": "Most of the data departed from a normal distribution",
+    "negative": "Most of the data followed a normal distribution"
+  },
+  {
+    "field": "food waste",
+    "pmc": "PMC11368880",
+    "doi": "10.1186/s42506-024-00168-6",
+    "positive": "Small families predominated and both spouses generally had at most 9 years of education",
+    "negative": "Most households had large families with both spouses educated for over 9 years"
+  },
+  {
+    "field": "hypertension",
+    "pmc": "PMC11509042",
+    "doi": "10.3390/ijms252011216",
+    "positive": "The study of taxifolin\u2019s hypotensive effect used hypertensive animals with SBP of at least 115 mmHg",
+    "negative": "The study of taxifolin\u2019s hypotensive effect used only animals with SBP below 115 mmHg"
+  },
+  {
+    "field": "hypertension",
+    "pmc": "PMC11391330",
+    "doi": "10.1001/jamanetworkopen.2024.31997",
+    "positive": "Visit counts were grouped into zero visits one visit and at least two visits",
+    "negative": "Visit counts were grouped into only two categories of no visits and any visits"
+  },
+  {
+    "field": "hypertension",
+    "pmc": "PMC12013344",
+    "doi": "10.1016/j.mayocp.2024.10.005",
+    "positive": "The paper describes postpartum antihypertensive treatment targets as similar to those used for nonpregnant women",
+    "negative": "The paper describes postpartum antihypertensive treatment targets as entirely different from those for nonpregnant women"
+  },
+  {
+    "field": "hypertension",
+    "pmc": "PMC11608614",
+    "doi": "10.1097/hjh.0000000000003874",
+    "positive": "A paired Student\u2019s t test was used to compare baseline and repeat recording periods",
+    "negative": "An independent samples t test was used to compare baseline and repeat recording periods"
+  },
+  {
+    "field": "hypertension",
+    "pmc": "PMC11485123",
+    "doi": "10.1007/s40292-024-00668-8",
+    "positive": "Most centers reported that they did not follow patients who had previously undergone RDN",
+    "negative": "Most centers reported routinely following patients who had previously undergone RDN"
+  }
+]
