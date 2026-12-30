@@ -1,0 +1,142 @@
+[
+  {
+    "field": "patient satisfaction",
+    "pmc": "PMC12340739",
+    "doi": "10.1111/jocn.17605",
+    "positive": "The study aimed to identify the main drivers of patient satisfaction with triage nursing care",
+    "negative": "The study aimed exclusively to assess job satisfaction among triage nurses"
+  },
+  {
+    "field": "patient satisfaction",
+    "pmc": "PMC11641982",
+    "doi": "10.3390/jcm13237404",
+    "positive": "The IOL has negative spherical aberration that enhances depth of focus",
+    "negative": "The IOL has positive spherical aberration that enhances depth of focus"
+  },
+  {
+    "field": "patient satisfaction",
+    "pmc": "PMC11630803",
+    "doi": "10.7759/cureus.73392",
+    "positive": "The design enabled researchers to identify patient subgroups potentially more responsive to tele-consultations",
+    "negative": "The design prevented researchers from identifying subgroups responsive to tele-consultations"
+  },
+  {
+    "field": "patient satisfaction",
+    "pmc": "PMC12988887",
+    "doi": "10.1007/s11764-024-01677-1",
+    "positive": "Participants varied more widely in both geography and cancer type",
+    "negative": "All participants had the same cancer type and geographical location"
+  },
+  {
+    "field": "patient satisfaction",
+    "pmc": "PMC11406630",
+    "doi": "10.1177/11786329241280864",
+    "positive": "The authors favor LASSO for predictive accuracy particularly when multicollinearity is present",
+    "negative": "The authors advise against LASSO when multicollinearity is present"
+  },
+  {
+    "field": "diet quality",
+    "pmc": "PMC11331720",
+    "doi": "10.1016/j.cdnut.2024.103798",
+    "positive": "The team found no indicators for protection against NCDs suitable for adaptation to the available data collection platform",
+    "negative": "The team identified several indicators for protection against NCDs that fit the available platform"
+  },
+  {
+    "field": "diet quality",
+    "pmc": "PMC12125687",
+    "doi": "10.1016/j.cdnut.2024.104499",
+    "positive": "Harmonizing food order across regions improves comparisons between countries",
+    "negative": "Harmonizing food order across regions makes international comparisons less reliable"
+  },
+  {
+    "field": "diet quality",
+    "pmc": "PMC11279674",
+    "doi": "10.3390/nu16142189",
+    "positive": "The analysis was restricted to adults aged at least 19 years",
+    "negative": "The analysis included participants younger than 19 years"
+  },
+  {
+    "field": "diet quality",
+    "pmc": "PMC11548913",
+    "doi": "10.11606/s1518-8787.2024058006470",
+    "positive": "Healthier diets correspond to higher Nova-WPF and lower Nova-UPF scores",
+    "negative": "Healthier diets correspond to lower Nova-WPF and higher Nova-UPF scores"
+  },
+  {
+    "field": "diet quality",
+    "pmc": "PMC11371742",
+    "doi": "10.3389/fpubh.2024.1409105",
+    "positive": "Adolescents in Jeddah had a significantly higher median diet quality score than those in Madinah",
+    "negative": "Adolescents in Madinah had a significantly higher median diet quality score than those in Jeddah"
+  },
+  {
+    "field": "social media",
+    "pmc": "PMC11529242",
+    "doi": "10.1186/s40359-024-02115-8",
+    "positive": "Hypothesis 4 predicts a significant positive effect of TW-B on TJoP",
+    "negative": "Hypothesis 4 predicts a significant negative effect of TW-B on TJoP"
+  },
+  {
+    "field": "social media",
+    "pmc": "PMC11300332",
+    "doi": "10.3389/fpsyg.2024.1277846",
+    "positive": "Compulsive use of social media was linked to fatigue that in turn led to anxiety and depression",
+    "negative": "Social media fatigue from compulsive use reduced anxiety and depression"
+  },
+  {
+    "field": "social media",
+    "pmc": "PMC11449762",
+    "doi": "10.3389/fpubh.2024.1459536",
+    "positive": "Doctors averaged 37.65 years of age and 62.9% were women",
+    "negative": "Doctors averaged 37.65 years of age and 62.9% were men"
+  },
+  {
+    "field": "social media",
+    "pmc": "PMC11659644",
+    "doi": "10.3389/fpsyg.2024.1448168",
+    "positive": "The authors hypothesized that both positive and negative affect mediate the relationship between SMU and SMA",
+    "negative": "The authors hypothesized that neither positive nor negative affect mediates the relationship between SMU and SMA"
+  },
+  {
+    "field": "social media",
+    "pmc": "PMC11327116",
+    "doi": "10.3389/fpsyg.2024.1406895",
+    "positive": "The authors proposed a positive association between social comparison and social media fatigue",
+    "negative": "The authors proposed a negative association between social comparison and social media fatigue"
+  },
+  {
+    "field": "urban green space",
+    "pmc": "PMC11441694",
+    "doi": "10.1371/journal.pone.0311033",
+    "positive": "Both attitudes toward urban green space and sociodemographic factors matter in encouraging environmentally friendly lifestyles among students",
+    "negative": "Sociodemographic factors play no role in encouraging environmentally friendly lifestyles among students"
+  },
+  {
+    "field": "urban green space",
+    "pmc": "PMC11511879",
+    "doi": "10.1038/s41598-024-74448-8",
+    "positive": "Specific OTUs outnumbered common OTUs in the EMF community of each greening tree",
+    "negative": "Common OTUs outnumbered specific OTUs in the EMF community of each greening tree"
+  },
+  {
+    "field": "urban green space",
+    "pmc": "PMC11268670",
+    "doi": "10.1371/journal.pone.0307518",
+    "positive": "Lower PARA_MN values denote more compact buildings in an area",
+    "negative": "Lower PARA_MN values denote less compact buildings in an area"
+  },
+  {
+    "field": "urban green space",
+    "pmc": "PMC11786947",
+    "doi": "10.1002/hec.4921",
+    "positive": "The author lacked comparable time-varying TVZ-specific information for the regression model",
+    "negative": "The regression included comparable time-varying TVZ-specific information"
+  },
+  {
+    "field": "urban green space",
+    "pmc": "PMC10861851",
+    "doi": "10.1073/pnas.2306200121",
+    "positive": "Across pollutants a one standard deviation increase in total green space was associated with a 0.8% decline in concentrations",
+    "negative": "Across pollutants a one standard deviation increase in total green space was associated with a 0.8% increase in concentrations"
+  }
+]
