@@ -1,0 +1,142 @@
+[
+  {
+    "field": "dentistry",
+    "pmc": "PMC11661965",
+    "doi": "10.1038/s41415-024-7846-1",
+    "positive": "Patients afraid only of injections could escape detection by the tool",
+    "negative": "The tool reliably detects every patient afraid only of injections"
+  },
+  {
+    "field": "dentistry",
+    "pmc": "PMC11727085",
+    "doi": "10.3390/children11121532",
+    "positive": "The six emoji faces were split evenly between positive and negative emotions",
+    "negative": "Four of the six emoji faces portrayed negative emotions"
+  },
+  {
+    "field": "dentistry",
+    "pmc": "PMC11551622",
+    "doi": "10.1002/cre2.70034",
+    "positive": "Participants averaged 41.24 years of age",
+    "negative": "Participants averaged 42.24 years of age"
+  },
+  {
+    "field": "dentistry",
+    "pmc": "PMC11421110",
+    "doi": "10.1186/s12903-024-04887-2",
+    "positive": "Patients gave their current overall health an average rating of 2.49",
+    "negative": "The standard deviation of patients' overall health ratings was 2.49"
+  },
+  {
+    "field": "dentistry",
+    "pmc": "PMC11707684",
+    "doi": "10.2340/aos.v83.42436",
+    "positive": "The researchers tested cross-cultural validity against published MDAS scores for comparable populations",
+    "negative": "Cross-cultural validity was assessed solely through repeat testing of the same individuals"
+  },
+  {
+    "field": "migration",
+    "pmc": "PMC11617399",
+    "doi": "10.1016/j.isci.2024.111358",
+    "positive": "Older birds exhibited a greater prevalence of Haemoproteus than younger birds",
+    "negative": "Haemoproteus was more prevalent in younger birds than older birds"
+  },
+  {
+    "field": "migration",
+    "pmc": "PMC11096376",
+    "doi": "10.1038/s41467-024-48248-7",
+    "positive": "Conditional R squared accounts for both random and fixed effects",
+    "negative": "Conditional R squared excludes variance from random effects"
+  },
+  {
+    "field": "migration",
+    "pmc": "PMC10589677",
+    "doi": "10.1073/pnas.2306317120",
+    "positive": "The three models forecast less migration activity when geomagnetic disturbances exceeded roughly 500 nT",
+    "negative": "The three models forecast more migration activity when geomagnetic disturbances exceeded roughly 500 nT"
+  },
+  {
+    "field": "migration",
+    "pmc": "PMC10963019",
+    "doi": "10.1073/pnas.2308433121",
+    "positive": "Changes in green-up timing could leave long-distance migrants particularly vulnerable to seasonal mismatches",
+    "negative": "Long-distance migrants are immune to mismatches caused by shifts in green-up timing"
+  },
+  {
+    "field": "migration",
+    "pmc": "PMC10696060",
+    "doi": "10.1038/s41467-023-43046-z",
+    "positive": "Arkansas ranked first for average spring stopover density followed by Oklahoma",
+    "negative": "Oklahoma ranked first for average spring stopover density followed by Arkansas"
+  },
+  {
+    "field": "occupational psychology",
+    "pmc": "PMC11693672",
+    "doi": "10.3389/fmed.2024.1478316",
+    "positive": "ProQOL is the most widely used instrument for assessing both benefits and harms of helping trauma sufferers",
+    "negative": "ProQOL measures exclusively the adverse effects of helping trauma sufferers"
+  },
+  {
+    "field": "occupational psychology",
+    "pmc": "PMC11554980",
+    "doi": "10.1007/s10433-024-00830-0",
+    "positive": "How job satisfaction varies by education among older German workers remains poorly understood",
+    "negative": "Educational differences in job satisfaction among older German workers are thoroughly understood"
+  },
+  {
+    "field": "occupational psychology",
+    "pmc": "PMC11785509",
+    "doi": "10.1177/00197939241301704",
+    "positive": "The authors hypothesized that working from home would be more strongly linked to job satisfaction for women",
+    "negative": "The authors hypothesized that working from home would be more strongly linked to job satisfaction for men"
+  },
+  {
+    "field": "occupational psychology",
+    "pmc": "PMC11701866",
+    "doi": "10.7759/cureus.75258",
+    "positive": "The Likert ratings ran from 1 to 6 and spanned very negative to very positive feelings",
+    "negative": "The Likert ratings ran from 0 to 6 and spanned very negative to very positive feelings"
+  },
+  {
+    "field": "occupational psychology",
+    "pmc": "PMC11641187",
+    "doi": "10.3390/healthcare12232432",
+    "positive": "Among formal carers of older adults better quality of life correlated significantly with less absenteeism",
+    "negative": "Among formal carers of older adults better quality of life correlated significantly with more absenteeism"
+  },
+  {
+    "field": "rainfall and ecology",
+    "pmc": "PMC11718337",
+    "doi": "10.1016/j.mex.2024.103094",
+    "positive": "RNNs are particularly well suited to capturing complex patterns in time series",
+    "negative": "RNNs are unsuitable for capturing complex patterns in time series"
+  },
+  {
+    "field": "rainfall and ecology",
+    "pmc": "PMC11589684",
+    "doi": "10.1038/s41598-024-75320-5",
+    "positive": "The authors penalized continuous metrics using rainfall detectability to focus on actual rain events",
+    "negative": "The authors ignored rainfall detectability when computing continuous metrics"
+  },
+  {
+    "field": "rainfall and ecology",
+    "pmc": "PMC11638400",
+    "doi": "10.1007/s00442-024-05638-4",
+    "positive": "At site 2 litter type made no statistically significant difference to Mn concentrations in decomposed litter",
+    "negative": "At site 2 Mn concentrations in decomposed litter differed significantly by litter type"
+  },
+  {
+    "field": "rainfall and ecology",
+    "pmc": "PMC11561329",
+    "doi": "10.1038/s41598-024-79196-3",
+    "positive": "The authors classified trends as significant when their p values fell below 0.05",
+    "negative": "The authors classified trends as significant when their p values exceeded 0.05"
+  },
+  {
+    "field": "rainfall and ecology",
+    "pmc": "PMC11730830",
+    "doi": "10.1111/1365-2656.14216",
+    "positive": "Average partnerships in 1997 were shorter than the study-wide average",
+    "negative": "Average partnerships in 1997 were longer than the study-wide average"
+  }
+]

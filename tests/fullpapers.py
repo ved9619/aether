@@ -10,8 +10,16 @@ parser.add_argument("--worker", default="claim-worker.mjs")
 parser.add_argument("--cache", type=Path)
 parser.add_argument("--mode", default="auto")
 parser.add_argument("--confirmation", action="store_true")
+parser.add_argument("--holdout", action="store_true")
 args = parser.parse_args()
-cases = json.loads(Path("tests/confirmation.json" if args.confirmation else "tests/fullpapers.json").read_text())
+groups = ["fields", "fullpapers", "confirmation", "holdout"]
+datasets = {g: json.loads(Path(f"tests/{g}.json").read_text()) for g in groups}
+cases = datasets["holdout" if args.holdout else "confirmation" if args.confirmation else "fullpapers"]
+for name in groups[1:]:
+    assert len({x["doi"].lower() for x in datasets[name]}) == len(datasets[name])
+    assert not {x["doi"].lower() for x in datasets[name]}.intersection(
+        x["doi"].lower() for g in groups if g != name for x in datasets[g]
+    )
 assert not {x["doi"] for x in cases}.intersection(
     x["doi"] for x in json.loads(Path("tests/fields.json").read_text())
 )
