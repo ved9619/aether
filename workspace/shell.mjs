@@ -23,7 +23,7 @@ const nav = document.createElement("aside");
 nav.id = "rail";
 nav.setAttribute("aria-label", "Workspace");
 nav.setAttribute("role", "navigation");
-nav.innerHTML = `<a href="./" class="logo"><img alt="" src="./mark.svg" width="32" height="32">Aether</a><button id="menu" aria-expanded="false" aria-controls="destinations">Menu ☰</button><div id="destinations"></div><div class="railEnd"><button id="theme">Dark mode</button><a href="./about.html">Help & privacy</a></div>`;
+nav.innerHTML = `<a href="./" class="logo"><img alt="" src="./mark.svg" width="32" height="32">Aether</a><button id="menu" aria-expanded="false" aria-controls="destinations">Menu ☰</button><div id="destinations"></div><div class="railEnd"><button id="theme">Dark mode</button><a id="helpNav" href="./about.html">Help & privacy</a></div>`;
 document.body.prepend(nav);
 const entries = [
   [
@@ -84,6 +84,7 @@ const current = home
   : {
       "essay.html": "essayNav",
       "check.html": "checkNav",
+      "about.html": "helpNav",
       "discover.html": "browse",
       "library.html": "library",
       "projects.html": "projectNav",

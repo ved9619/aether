@@ -92,6 +92,12 @@ for name in [
         "</head>",
         '<link rel="stylesheet" href="./shell.css"><link rel="icon" href="./mark.svg"></head>',
     ).replace("<body>", '<body><script src="./shell.mjs" type="module"></script>')
+    if name not in ("index.html", "about.html"):
+        s = s.replace(
+            "</main>",
+            '</main><div class="imprint"><a href="./about.html"><strong>AETHER</strong> · '
+            "Academic Evidence Toolkit for Higher Education and Research</a></div>",
+        )
     p.write_text(s)
 shutil.copytree("static/csl", out / "csl", dirs_exist_ok=True)
 for name in ["refs", "word", "ocr"]:

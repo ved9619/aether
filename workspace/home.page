@@ -23,6 +23,7 @@
   <body>
     <main id="landing">
       <div id="intro">
+        <div class="fullName">Academic Evidence Toolkit for Higher Education and Research</div>
         <h1>Essay checker</h1>
         <p>Paste your essay and reference list. Aether checks your claims against the papers you cite.</p>
         <div class="checker" id="quickCheck">

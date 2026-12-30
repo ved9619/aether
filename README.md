@@ -1,4 +1,4 @@
-# Aether · Research workspace
+# AETHER · Academic Evidence Toolkit for Higher Education and Research
 
 [Open Aether](https://ved9619.github.io/aether/) · [Try a reading guide](https://ved9619.github.io/aether/discover.html#guide=0) · [Automated checks](https://github.com/ved9619/aether/actions/workflows/test.yml)
 
@@ -8,7 +8,7 @@ Paste an essay with its references to compare claims with the cited papers. Aeth
 
 ## [Check an essay against sources](https://ved9619.github.io/aether/essay.html)
 
-On the [homepage](https://ved9619.github.io/aether/), paste an English essay including its **References**, **Bibliography** or **Works Cited** section. Select **Check essay** to find papers automatically. Choose **Try an example** for a sample. Open **Settings** to change sources or analysis mode. The preview shows what may be sent to research indexes. An inline DOI or arXiv identifier also works without a bibliography.
+On the [homepage](https://ved9619.github.io/aether/), paste an English essay including its **References**, **Bibliography** or **Works Cited** section. Select **Check essay** to find papers automatically. Choose **Use sample essay** for a sample. Open **Settings** to change sources or analysis mode. The preview shows what may be sent to research indexes. An inline DOI or arXiv identifier also works without a bibliography.
 
 Automatic lookup sends detected reference entries or identifiers to Crossref, OpenAlex and Europe PMC. With **Read open full text** selected by default, the browser requests public article XML from Europe PMC and open PDFs from supported repositories and publishers. Aether verifies article DOIs or PDF titles, extracts text locally and links excerpts to sections or PDF pages. An abstract is used when a readable copy cannot be obtained. Each reference shows its coverage. Unmatched citations stay visible.
 

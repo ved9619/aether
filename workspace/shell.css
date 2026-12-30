@@ -767,3 +767,18 @@ body[data-view="writeNav"] main > .row small {
  #rail #destinations a.here{color:var(--proof);background:var(--tint)}
  #rail.expanded .railEnd a:before{display:grid}
 }
+
+.fullName,.imprint{font: 14px/1.5 system-ui;color:var(--muted)}
+.fullName{margin-bottom:12px}
+.imprint{width:min(1130px,90%);margin:52px auto 24px;padding-top:18px;border-top:1px solid var(--line);font-size:13px}
+.imprint a{color:inherit;font-weight:400}
+.imprint strong{letter-spacing:.08em;color:var(--ink)}
+#help{max-width:700px;padding:clamp(30px,6vw,72px) 0;line-height:1.68;font-size:17px}
+#help h1{font:normal clamp(38px,4vw,58px)/1.1 Georgia,serif;letter-spacing:-.045em;margin:0 0 18px}
+#help h2{padding-top:24px;margin:32px 0 12px;border-top:1px solid var(--edge);font:normal 29px/1.2 Georgia,serif;letter-spacing:-.025em}
+#help li{padding:4px}
+#help ol{padding-left:1.2em}
+#help li::marker,#rail #helpNav.here{color:var(--proof)}
+#help a{color:var(--accent);text-decoration:underline;text-underline-offset:3px}
+@media(max-width:600px){.fullName{font-size:12px;max-width:240px;margin-bottom:8px}}
+@media print{.imprint{display:none}}
