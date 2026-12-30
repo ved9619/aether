@@ -86,3 +86,16 @@ Run `python tests/fullpapers.py --mode deep` with Chrome, Playwright and httpx. 
 The target of over 90% support recall was not met. Claims are manually constructed and labels are not independently adjudicated. These results do not guarantee safety on future claims. A review label does not mean the claim is false.
 
 Footnotes separated by ↩ are processed individually. Check reference numbering in the preview, especially if copying from a browser removed inline numbers. Add numbered markers such as [1] after sourced sentences. Reports distinguish unlinked citations, unavailable sources and a search that found no passage. General web pages and books can require pasting source text. Direct PMC IDs may return only abstracts.
+
+### Cross-field replication audit
+
+Run `python tests/fullpapers.py --mode deep --replication --gate` after building the site. Replace the batch flag with any one below. The gate requires more than 90% of supported claims matched and zero misleading claims matched. Missing evidence and review decisions count as misses on positive examples. A missing source on a negative example does not count as a detected contradiction.
+
+| Batch | First run supported | First run false matches | Revised checker supported | Revised false matches |
+| --- | ---: | ---: | ---: | ---: |
+| `--holdout` | 13/20 | 1/20 | 15/20 | 0/20 |
+| `--validation` | 16/20 | 0/20 | 19/20 | 0/20 |
+| `--prospective` | 17/20 | 0/20 | 18/20 | 0/20 |
+| `--replication` | 16/20 | 0/20 | 16/20 | 0/20 |
+
+The first runs used successive development versions. Each batch was committed before scoring. The last batch alone was fresh for the final checker. Revised results use saved model outputs replayed through the final decision rules for the first three batches. The first false match confused a mean with a standard deviation. Remaining misses include age restrictions, hypotheses, subgroup statistics and changes expressed per standard deviation. The strict gate failed. These hand-authored pairs measure verification given an article body, not end-to-end citation discovery or model pretraining novelty.
