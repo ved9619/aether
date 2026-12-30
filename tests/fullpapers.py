@@ -9,21 +9,20 @@ parser.add_argument("--public", action="store_true")
 parser.add_argument("--worker", default="claim-worker.mjs")
 parser.add_argument("--cache", type=Path)
 parser.add_argument("--mode", default="auto")
-parser.add_argument("--confirmation", action="store_true")
-parser.add_argument("--holdout", action="store_true")
-parser.add_argument("--validation", action="store_true")
-args = parser.parse_args()
+parser.add_argument("--gate", action="store_true", help="Require >90% recall and no false supports")
+selection = parser.add_mutually_exclusive_group()
 groups = ["fields", "fullpapers", "confirmation", "holdout", "validation"]
+for group in groups[2:]:
+    selection.add_argument("--" + group, dest="batch", action="store_const", const=group)
+parser.set_defaults(batch="fullpapers")
+args = parser.parse_args()
 datasets = {g: json.loads(Path(f"tests/{g}.json").read_text()) for g in groups}
-cases = datasets["validation" if args.validation else "holdout" if args.holdout else "confirmation" if args.confirmation else "fullpapers"]
+cases = datasets[args.batch]
 for name in groups[1:]:
     assert len({x["doi"].lower() for x in datasets[name]}) == len(datasets[name])
     assert not {x["doi"].lower() for x in datasets[name]}.intersection(
         x["doi"].lower() for g in groups if g != name for x in datasets[g]
     )
-assert not {x["doi"] for x in cases}.intersection(
-    x["doi"] for x in json.loads(Path("tests/fields.json").read_text())
-)
 url = "https://ved9619.github.io/aether/"
 if not args.public:
     server = http.server.ThreadingHTTPServer(
@@ -78,12 +77,14 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as pw:
     )
     assert len(results) == len(cases) * 2
     if args.cache:
-        (cache / ("scores-" + args.mode + ".json")).write_text(json.dumps(results))
+        (cache / ("scores-" + args.batch + "-" + args.mode + ".json")).write_text(json.dumps(results))
     for i, c in enumerate(cases):
         a, b = results[2 * i : 2 * i + 2]
         assert all(h["source"] == i for x in [a, b] for h in x["hits"])
         print(c["field"], c["pmc"], a["level"], b["level"])
-    print(
-        "Supported positives, false supports:",
-        *[sum(x["level"] == "match" for x in results[k::2]) for k in [0, 1]],
-    )
+    supported, false_supports = [
+        sum(x["level"] == "match" for x in results[k::2]) for k in [0, 1]
+    ]
+    print(f"Supported {supported}/{len(cases)}, false supports {false_supports}/{len(cases)}")
+    if args.gate and (10 * supported <= 9 * len(cases) or false_supports):
+        raise SystemExit("Benchmark failed the support or false-positive requirement")
