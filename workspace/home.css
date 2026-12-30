@@ -15,7 +15,7 @@
 #landing :is(#autoDemo,#settingsToggle,#clearEssay):hover{color:var(--proof)}
 #landing #essay{display:block;height:clamp(230px,34vh,425px);padding:20px 0;line-height:1.7;font-size:19px;font-family:Georgia,serif;color:var(--ink);background:transparent;resize:vertical;margin:0;border:0;border-radius:0;min-height:130px}
 #landing #essay:focus{outline:none}
-#landing #essay::placeholder{color:var(--muted);opacity:.82}
+#landing #essay::placeholder{color:var(--muted);opacity:1}
 #landing .quickBar{border-top:1px solid var(--line);padding:14px 0;justify-content:flex-start;gap:20px}
 #wordCount{color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums;margin-right:auto}
 #landing .quickBar :is(#start,#stop){border-radius:4px;padding:12px 23px;font-weight:600;font-size:15px}

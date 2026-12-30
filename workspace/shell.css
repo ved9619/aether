@@ -155,8 +155,16 @@ body {
   color: var(--ink);
 }
 .dark :is(.primary, #finder button) {
-  background: #a8ebc9;
-  color: #0a3025;
+  background: var(--ink);
+  color: var(--panel);
+}
+.dark :is(.primary, #finder button):hover {
+  background: var(--proof);
+}
+input::placeholder,
+textarea::placeholder {
+  color: var(--muted);
+  opacity: 1;
 }
 .dark .guide p,
 .dark .guide h3 {
