@@ -1,0 +1,142 @@
+[
+  {
+    "field": "financial stress",
+    "pmc": "PMC11227159",
+    "doi": "10.1186/s12889-024-19312-0",
+    "positive": "The sample was predominantly female and averaged 21.64 years of age",
+    "negative": "The sample was predominantly male and averaged 21.64 years of age"
+  },
+  {
+    "field": "financial stress",
+    "pmc": "PMC11302419",
+    "doi": "10.2147/prbm.s446520",
+    "positive": "The beneficial role of work engagement in job performance has been extensively studied",
+    "negative": "The role of work engagement in job performance has received almost no research attention"
+  },
+  {
+    "field": "financial stress",
+    "pmc": "PMC10724991",
+    "doi": "10.1186/s12877-023-04532-7",
+    "positive": "The financial security estimate incorporated employment status and pension coverage alongside retirement and average income",
+    "negative": "The financial security estimate excluded work-related pension coverage"
+  },
+  {
+    "field": "financial stress",
+    "pmc": "PMC9858108",
+    "doi": "10.3390/dj11010009",
+    "positive": "Dental practice employees accounted for 74% of participants and owners for 24%",
+    "negative": "Dental practice owners accounted for 74% of participants and employees for 24%"
+  },
+  {
+    "field": "financial stress",
+    "pmc": "PMC10893755",
+    "doi": "10.1186/s40352-024-00264-x",
+    "positive": "Higher ladder ratings reflected greater perceived social standing",
+    "negative": "Higher ladder ratings reflected lower perceived social standing"
+  },
+  {
+    "field": "physical activity",
+    "pmc": "PMC11487859",
+    "doi": "10.1186/s12889-024-20322-1",
+    "positive": "Women were first authors on 37% of the 92 physical activity articles published in the 1990s",
+    "negative": "Women were first authors on 63% of the 92 physical activity articles published in the 1990s"
+  },
+  {
+    "field": "physical activity",
+    "pmc": "PMC11575169",
+    "doi": "10.1186/s12889-024-20709-0",
+    "positive": "Both datasets showed higher scores for expectation and non-directive support than for punishment and restriction",
+    "negative": "Both datasets showed lower scores for expectation and non-directive support than for punishment and restriction"
+  },
+  {
+    "field": "physical activity",
+    "pmc": "PMC11598520",
+    "doi": "10.3389/fspor.2024.1476949",
+    "positive": "First Nations participants with physically active friends or family reported significantly higher VPA than those without active friends or family",
+    "negative": "First Nations participants with physically active friends or family reported significantly lower VPA than those without active friends or family"
+  },
+  {
+    "field": "physical activity",
+    "pmc": "PMC12084166",
+    "doi": "10.1007/s12094-024-03795-9",
+    "positive": "The best way to incorporate exercise into patients\u2019 lifestyles warrants further study",
+    "negative": "The optimal way to integrate exercise into patients\u2019 lifestyles is conclusively established"
+  },
+  {
+    "field": "physical activity",
+    "pmc": "PMC11706679",
+    "doi": "10.2188/jea.je20240041",
+    "positive": "Model 3 also accounted for whether participants took part in high school sports clubs",
+    "negative": "Model 3 omitted high school sports club participation"
+  },
+  {
+    "field": "burnout",
+    "pmc": "PMC11422298",
+    "doi": "10.1007/s44192-024-00097-y",
+    "positive": "The authors reported a statistically significant inverse correlation between EE and PA",
+    "negative": "The authors reported a statistically significant positive correlation between EE and PA"
+  },
+  {
+    "field": "burnout",
+    "pmc": "PMC11584928",
+    "doi": "10.1001/jamanetworkopen.2024.48714",
+    "positive": "The groups had comparable weighted DP prevalence at 18.4% and 18.1%",
+    "negative": "The groups had comparable weighted DP prevalence at 18.4% and 18.9%"
+  },
+  {
+    "field": "burnout",
+    "pmc": "PMC11333246",
+    "doi": "10.3389/fpubh.2024.1444833",
+    "positive": "Higher scores reflect both greater exhaustion and increased detachment from work",
+    "negative": "Higher scores reflect greater exhaustion but reduced detachment from work"
+  },
+  {
+    "field": "burnout",
+    "pmc": "PMC11627258",
+    "doi": "10.13075/ijomeh.1896.02434",
+    "positive": "A positive sense of workplace community appears to be an important social resource for migrant employees",
+    "negative": "A positive sense of workplace community is irrelevant to migrant employees"
+  },
+  {
+    "field": "burnout",
+    "pmc": "PMC11674007",
+    "doi": "10.3390/bs14121117",
+    "positive": "Prior research linked nurses\u2019 burnout to age and gender as well as experience and job rank",
+    "negative": "Prior research ruled out any association between nurses\u2019 burnout and job rank"
+  },
+  {
+    "field": "health literacy",
+    "pmc": "PMC11354901",
+    "doi": "10.3390/ijerph21081048",
+    "positive": "The researchers asked whether nursing students rated their health literacy differently before and after COVID-19",
+    "negative": "The researchers only asked about nursing students\u2019 health literacy before COVID-19"
+  },
+  {
+    "field": "health literacy",
+    "pmc": "PMC11471997",
+    "doi": "10.1093/heapro/daae130",
+    "positive": "Participants volunteered and received no compensation",
+    "negative": "Participants were compensated for taking part"
+  },
+  {
+    "field": "health literacy",
+    "pmc": "PMC11726391",
+    "doi": "10.7759/cureus.75693",
+    "positive": "The authors summarized continuous variables with means and standard deviations and categorical variables with counts and percentages",
+    "negative": "Continuous variables were summarized exclusively with medians and interquartile ranges"
+  },
+  {
+    "field": "health literacy",
+    "pmc": "PMC11728227",
+    "doi": "10.3390/healthcare12242585",
+    "positive": "Higher scores correspond to greater general HL",
+    "negative": "Higher scores correspond to poorer general HL"
+  },
+  {
+    "field": "health literacy",
+    "pmc": "PMC11814345",
+    "doi": "10.1111/dar.13985",
+    "positive": "Only gender and age group were adjusted for in the first model",
+    "negative": "The first model adjusted for income in addition to gender and age group"
+  }
+]
