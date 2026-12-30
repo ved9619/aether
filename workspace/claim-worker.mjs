@@ -1,4 +1,10 @@
-import { indexSources, splitEssay, findClaim, verdict } from "./claims.mjs";
+import {
+  indexSources,
+  splitEssay,
+  findClaim,
+  rerank,
+  verdict,
+} from "./claims.mjs";
 const status = (message) => postMessage({ message });
 let active;
 async function load(device) {
@@ -72,7 +78,8 @@ async function run({ essay, sources, mode }) {
               " of " +
               pending.length,
           );
-          for (const h of claim.hits.slice(0, 2)) await score(active, claim, h);
+          for (const h of claim.hits) await score(active, claim, h);
+          rerank(claim);
           if (count % Math.max(5, Math.ceil(pending.length / 10)) === 0) send();
         }
         send();

@@ -76,8 +76,24 @@ console.log(
   "Workspace retrieval, source boundaries, references, pagination and citation browsing passed",
 );
 
-const sample = [{id:"x",file:true,title:"Field test",pages:["Introduction to agriculture.","Limitations: One season only.","Methods: Sampling plots.","Results: Yield rose."]}];
-for (const [query,page] of [["What limitations are reported?",2],["Compare methods",3],["Compare the main findings",4]]) {
- assert.equal(retrieve(sample,query)[0].page,page);
+const sample = [
+  {
+    id: "x",
+    file: true,
+    title: "Field test",
+    pages: [
+      "Introduction to agriculture.",
+      "Limitations: One season only.",
+      "Methods: Sampling plots.",
+      "Results: Yield rose.",
+    ],
+  },
+];
+for (const [query, page] of [
+  ["What limitations are reported?", 2],
+  ["Compare methods", 3],
+  ["Compare the main findings", 4],
+]) {
+  assert.equal(retrieve(sample, query)[0].page, page);
 }
-assert.equal(retrieve(sample,"quasars").length,0);
+assert.equal(retrieve(sample, "quasars").length, 0);

@@ -25,21 +25,30 @@ function chunks(text) {
   return out;
 }
 export function retrieve(sources, question) {
-  const prompt = question.trim().replace(/[?.!]+$/, "").toLowerCase();
-  const general = ["compare methods", "what limitations are reported", "compare the main findings"].includes(prompt);
-  const keys = general ? [] : [...new Set(tokens(question))]
-    .filter(
-      (k) =>
-        ![
-          "findings",
-          "results",
-          "key",
-          "overview",
-          "limitations",
-          "conclusions",
-        ].includes(k),
-    )
-    .slice(0, 24);
+  const prompt = question
+    .trim()
+    .replace(/[?.!]+$/, "")
+    .toLowerCase();
+  const general = [
+    "compare methods",
+    "what limitations are reported",
+    "compare the main findings",
+  ].includes(prompt);
+  const keys = general
+    ? []
+    : [...new Set(tokens(question))]
+        .filter(
+          (k) =>
+            ![
+              "findings",
+              "results",
+              "key",
+              "overview",
+              "limitations",
+              "conclusions",
+            ].includes(k),
+        )
+        .slice(0, 24);
   const overview =
     /\b(summari[sz]e|overview|main findings|key findings|compare|methods|limitations|conclusions)\b/i.test(
       question,

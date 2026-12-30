@@ -1,14 +1,42 @@
 // Keep the evidence verbatim. Normalization is only for retrieval.
 const stop = new Set(
-  "a an the to of and or for it as is was were at in by from with on are have has had that this these there using study paper showed found results after".split(
+  "a an the to of and or for it as is was were at in by from with on are have has had that this these there using study paper showed found results after during both much also can could would should".split(
     " ",
   ),
 );
+// Group inflections for retrieval only. The model still reads the verbatim text.
+const roots = new Map();
+for (const group of [
+  "evaluate evaluated evaluating evaluation evaluations assessed assess tested testing",
+  "optimization optimise optimize optimized optimised optimizing",
+  "increase increases increased increasing rose rise risen grew",
+  "decrease decreases decreased decreasing fell fall declined reduced reduction",
+  "train training trained",
+  "easy easier easily",
+  "deep deeper deepest depth",
+  "learn learns learning learned learnt",
+  "associate associated association associations linked correlated correlation",
+  "compare compared comparing comparison",
+  "perform performed performance",
+  "pretrain pretraining pretrained",
+  "participant participants subject subjects",
+  "report reported reporting reports",
+  "receive received receiving",
+  "use used uses using",
+]) {
+  const forms = group.split(" ");
+  for (const token of forms) roots.set(token, forms[0]);
+}
 const words = (text) =>
   new Set(
-    (text.toLowerCase().match(/[\p{L}\p{N}]+/gu) || [])
+    (
+      text
+        .toLowerCase()
+        .replace(/\bpre[- ]train/g, "pretrain")
+        .match(/[\p{L}\p{N}]+/gu) || []
+    )
       .filter((x) => !stop.has(x))
-      .map((x) => (x.length > 4 ? x.replace(/s$/, "") : x)),
+      .map((x) => roots.get(x) || (x.length > 4 ? x.replace(/s$/, "") : x)),
   );
 const normalize = (t) =>
   t
@@ -135,6 +163,7 @@ export function findClaim(raw, rows, sources) {
       text,
       exact,
       coverage,
+      common,
       fragment,
       score: exact ? 2 : coverage + (0.2 * common) / row.keys.size,
     });
@@ -206,6 +235,37 @@ function evaluationEvidence(clean, text) {
     };
 }
 
+// Only promote an alternative if it could independently pass the same safeguards.
+function strongEvidence(hit) {
+  if (hit.fragment || !(hit.support >= 0.9)) return false;
+  // A long paraphrase can contain many extra words. Require multiple shared
+  // content terms plus stronger inference before accepting lower overlap.
+  return (
+    hit.coverage >= 0.55 ||
+    (hit.common >= 5 && hit.coverage >= 0.45 && hit.support >= 0.95)
+  );
+}
+export function rerank(claim) {
+  const top = claim.hits[0];
+  if (
+    !top ||
+    top.exact ||
+    claim.multiple ||
+    claim.uncited ||
+    claim.hits.some((h) => h.contradiction >= 0.7) ||
+    directEvidence(claim.clean, top.text) ||
+    evaluationEvidence(claim.clean, top.text)
+  )
+    return;
+  const rank = (h) => h.support * 0.75 + h.coverage * 0.25;
+  const candidates = claim.hits.filter(
+    (h) =>
+      strongEvidence(h) && verdict({ ...claim, hits: [h] }).level === "match",
+  );
+  const best = candidates.sort((a, b) => rank(b) - rank(a))[0];
+  if (best && best !== top)
+    claim.hits = [best, ...claim.hits.filter((h) => h !== best)];
+}
 export function verdict(claim) {
   if (!claim.hits.length) return { level: "missing", reason: claim.reason };
   const best = claim.hits[0];
@@ -236,11 +296,32 @@ export function verdict(claim) {
   const mismatch = numbers(claim.clean).some(
     (n) => !numbers(best.text).includes(n),
   );
+  if (mismatch && best.contradiction >= 0.85)
+    return {
+      level: "conflict",
+      reason:
+        "A quantity differs and the model flags a possible contradiction. Compare the units and values in the passage.",
+    };
   if (mismatch)
     return unsure("A number or percentage differs from the closest passage.");
   if (neg(claim.clean) !== neg(best.text))
     return unsure(
       "Negation differs. Check whether the claim reverses the finding.",
+    );
+  if (
+    /\b(?:cause[ds]?|causing|prevents?|prevented|proves?|proven)\b/i.test(
+      claim.clean,
+    ) &&
+    /\b(?:correlat\w*|associat\w*|observational|linked)\b/i.test(best.text)
+  )
+    return unsure("An association alone cannot establish cause and effect.");
+  if (
+    /\b(?:all|every|always|only|exclusively|entirely)\b/i.test(claim.clean) &&
+    !/\b(?:all|every|always|only|exclusively|entirely)\b/i.test(best.text) &&
+    !(best.contradiction >= 0.85)
+  )
+    return unsure(
+      "The claim uses an absolute qualifier that may be stronger than the source.",
     );
   if (best.contradiction >= 0.85)
     return {
@@ -248,12 +329,7 @@ export function verdict(claim) {
       reason:
         "Local AI flagged a possible contradiction. Read both passages carefully.",
     };
-  if (
-    best.support >= 0.9 &&
-    best.coverage >= 0.55 &&
-    !best.fragment &&
-    !claim.hits.some((h) => h.contradiction >= 0.7)
-  )
+  if (strongEvidence(best) && !claim.hits.some((h) => h.contradiction >= 0.7))
     return {
       level: "match",
       reason:

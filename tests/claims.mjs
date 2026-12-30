@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import {
+  rerank,
   findClaim,
   splitEssay,
   indexSources,
@@ -81,3 +82,40 @@ assert.equal(
   "review",
 );
 assert.equal(assess("The encoder has 12 identical layers.").level, "review");
+
+const synthetic = [
+  {
+    pages: [
+      "Regular attendance was associated with improved exam performance.",
+      "The wetland survey recorded 48 species.",
+      "The library served 120 visitors.",
+    ],
+  },
+];
+function evaluateSentence(sentence) {
+  const c = findClaim(sentence, indexSources(synthetic), synthetic);
+  if (c.hits.length) c.hits[0].support = 0.99;
+  return verdict(c).level;
+}
+assert.equal(
+  evaluateSentence("Regular attendance caused improved exam performance [1]."),
+  "review",
+);
+assert.equal(
+  evaluateSentence("The wetland survey recorded 84 species [1]."),
+  "contradicted",
+);
+assert.equal(
+  evaluateSentence("The library always served 120 visitors [1]."),
+  "review",
+);
+const alternative = {
+  clean: "Harvests increased after irrigation.",
+  hits: [
+    { text: "Irrigation costs and harvests.", support: 0.12, coverage: 0.8 },
+    { text: "Harvests rose after irrigation.", support: 0.99, coverage: 0.7 },
+  ],
+};
+rerank(alternative);
+assert.equal(alternative.hits[0].support, 0.99);
+assert.equal(verdict(alternative).level, "match");
