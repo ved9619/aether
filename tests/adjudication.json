@@ -1,0 +1,142 @@
+[
+  {
+    "field": "chronic pain",
+    "pmc": "PMC11609182",
+    "doi": "10.3389/fpain.2024.1430870",
+    "positive": "High levels of pain catastrophizing were observed in both chronic pain groups",
+    "negative": "High levels of pain catastrophizing were confined to just one of the chronic pain groups"
+  },
+  {
+    "field": "chronic pain",
+    "pmc": "PMC11084020",
+    "doi": "10.1186/s40337-024-01014-y",
+    "positive": "High school students accounted for 74.7% of participants at the time of the study",
+    "negative": "High school students accounted for 47.7% of participants at the time of the study"
+  },
+  {
+    "field": "chronic pain",
+    "pmc": "PMC13241598",
+    "doi": "10.1177/10497323241289805",
+    "positive": "The authors describe distress as involving complex connections between the mind and body",
+    "negative": "The authors treat mental and bodily distress as completely independent"
+  },
+  {
+    "field": "chronic pain",
+    "pmc": "PMC11591445",
+    "doi": "10.3390/bs14111103",
+    "positive": "Patients learn to recognize these thought patterns and formulate more adaptive coping statements",
+    "negative": "Patients are discouraged from developing more adaptive coping statements"
+  },
+  {
+    "field": "chronic pain",
+    "pmc": "PMC11413546",
+    "doi": "10.2196/57196",
+    "positive": "The average of 109.2 reflected a moderate level of perceived psychological well-being",
+    "negative": "The average of 109.2 reflected an extremely low level of perceived psychological well-being"
+  },
+  {
+    "field": "working hours",
+    "pmc": "PMC11658300",
+    "doi": "10.1186/s12889-024-21063-x",
+    "positive": "Larger values correspond to greater comfort",
+    "negative": "Larger values correspond to lower comfort"
+  },
+  {
+    "field": "working hours",
+    "pmc": "PMC11020288",
+    "doi": "10.1093/joccuh/uiad004",
+    "positive": "Education was split into high school or below versus college graduation or above",
+    "negative": "Education was categorized solely by years of postgraduate study"
+  },
+  {
+    "field": "working hours",
+    "pmc": "PMC11650789",
+    "doi": "10.1016/j.shaw.2024.10.006",
+    "positive": "The researchers distinguished four educational categories from elementary school or less through college or university",
+    "negative": "The researchers used two educational categories combining elementary and high school graduates"
+  },
+  {
+    "field": "working hours",
+    "pmc": "PMC11585935",
+    "doi": "10.1186/s12889-024-20754-9",
+    "positive": "Employees working over 80 hours per week were excluded from these analyses",
+    "negative": "Employees working over 80 hours per week were specifically retained in these analyses"
+  },
+  {
+    "field": "working hours",
+    "pmc": "PMC11090669",
+    "doi": "10.35371/aoem.2024.36.e9",
+    "positive": "The definition of a drinker required at least two drinking occasions per week and at least five glasses per occasion",
+    "negative": "The definition of a drinker required only one glass on one occasion per week"
+  },
+  {
+    "field": "digital literacy",
+    "pmc": "PMC11604651",
+    "doi": "10.1038/s41598-024-81069-8",
+    "positive": "The authors calculated dimension-specific averages to evaluate digital literacy among seafarers",
+    "negative": "The authors evaluated seafarers using a single total without computing averages for individual dimensions"
+  },
+  {
+    "field": "digital literacy",
+    "pmc": "PMC11611090",
+    "doi": "10.1371/journal.pone.0314804",
+    "positive": "Optimizing resource allocation increases farmers\u2019 income",
+    "negative": "Optimizing resource allocation reduces farmers\u2019 income"
+  },
+  {
+    "field": "digital literacy",
+    "pmc": "PMC11665462",
+    "doi": "10.1016/j.heliyon.2024.e40951",
+    "positive": "The paper describes fintech firms boosting revenue through efficient cross-border payments linked to blockchain adoption",
+    "negative": "The paper describes blockchain-linked cross-border payment systems reducing fintech revenue"
+  },
+  {
+    "field": "digital literacy",
+    "pmc": "PMC13777560",
+    "doi": "10.17135/jdhs.2024.24.3.171",
+    "positive": "Greater interest in a major was associated with a more favorable attitude toward AI",
+    "negative": "Greater interest in a major was associated with a less favorable attitude toward AI"
+  },
+  {
+    "field": "digital literacy",
+    "pmc": "PMC11298828",
+    "doi": "10.1016/j.heliyon.2024.e34086",
+    "positive": "The researchers used TRI to improve both TAM and TRAM",
+    "negative": "The researchers discarded TRI rather than using it to improve TAM or TRAM"
+  },
+  {
+    "field": "traffic safety",
+    "pmc": "PMC11825389",
+    "doi": "10.5339/qmj.2024.65",
+    "positive": "Most patients were younger than 40 and their average age was 24.6 years",
+    "negative": "Most patients were older than 40 and their average age was 24.6 years"
+  },
+  {
+    "field": "traffic safety",
+    "pmc": "PMC11682298",
+    "doi": "10.1038/s41598-024-82431-6",
+    "positive": "Full-time employment was more common among respondents than part-time employment",
+    "negative": "Part-time employment was more common among respondents than full-time employment"
+  },
+  {
+    "field": "traffic safety",
+    "pmc": "PMC11673912",
+    "doi": "10.1186/s12245-024-00800-4",
+    "positive": "The standard stage lasts under 20 minutes",
+    "negative": "The standard stage lasts over 20 minutes"
+  },
+  {
+    "field": "traffic safety",
+    "pmc": "PMC11092285",
+    "doi": "10.12659/ajcr.943346",
+    "positive": "The patient had no prior history of epilepsy or diabetes",
+    "negative": "The patient had a prior history of both epilepsy and diabetes"
+  },
+  {
+    "field": "traffic safety",
+    "pmc": "PMC11049463",
+    "doi": "10.3390/children11040425",
+    "positive": "Patients aged 10\u201314 made up the majority and 52.5% of patients were female",
+    "negative": "Patients aged 10\u201314 made up the majority and 52.5% of patients were male"
+  }
+]

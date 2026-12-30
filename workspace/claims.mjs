@@ -279,6 +279,8 @@ function competingEvidence(claim, best) {
   return claim.hits.some(
     (h) =>
       h.contradiction >= 0.7 &&
+      !(best.secondSupport >= 0.5 && h.secondContradiction < 0.08 &&
+        h.common < best.common && h.similarity < best.similarity) &&
       !(
         best.similarity > 0.65 &&
         h.similarity < best.similarity -
@@ -502,8 +504,15 @@ export function verdict(claim) {
   if (best.secondSupport != null &&
       (best.secondContradiction >= 0.15 || best.secondSupport < 0.4))
     return unsure("The second model could not confirm this evidence.");
-  const corroborated = !best.fragment && best.secondSupport >= 0.6 &&
-    best.support >= 0.85 && best.similarity >= 0.68 && best.common >= 3;
+  // Evidence from both classifiers can compensate for low lexical
+  // similarity. Require a strong shared vocabulary for moderate scores.
+  const corroborated = !best.fragment && best.secondContradiction < 0.05 &&
+    best.contradiction < 0.1 && best.common >= 3 && (
+      (best.support >= 0.97 && best.secondSupport >= 0.9 && best.similarity >= 0.4) ||
+      (best.support >= 0.85 && best.secondSupport >= 0.6 && best.similarity >= 0.68) ||
+      (best.support >= 0.75 && best.secondSupport >= 0.5 &&
+        best.similarity >= 0.8 && best.common >= 5)
+    );
   if ((strongEvidence(best) || corroborated) && !competingEvidence(claim, best))
     return {
       level: "match",

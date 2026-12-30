@@ -182,6 +182,14 @@ async function run({ essay, sources, mode }) {
             await score(active, claim, second);
             hit.secondSupport = second.support ?? 0;
             hit.secondContradiction = second.contradiction ?? 1;
+            // Ask Large about apparent contradictions too. A sentence
+            // describing a different outcome may be neutral for this claim.
+            for (const other of claim.hits.slice(1)) {
+              if (!(other.contradiction >= 0.7)) continue;
+              const check = { text: other.text };
+              await score(active, claim, check);
+              other.secondContradiction = check.contradiction ?? 1;
+            }
           }
         }
         send();
