@@ -148,6 +148,64 @@ export function findClaim(raw, rows, sources) {
       : "No close passage in the selected text. Check the source or try its full text.",
   };
 }
+// Compare a single explicit count only when the surrounding statement agrees.
+// Keep percentages, ranges and unrelated measurements in manual review.
+function countFrame(text) {
+  const line = normalize(text).replace(/\b[a-z]\s*=\s*(?=\d)/g, "");
+  const match = line.match(/^([^\d%]+ )([1-9]\d*) ([a-z][a-z -]*)$/);
+  if (
+    !match ||
+    /\b(?:roughly|nearly|around|minimum|maximum|at most|more|less|about|over|under|approximately|at least|up to|not|than|or|between|may|might)\b/.test(
+      line,
+    )
+  )
+    return;
+  return { prefix: match[1], value: match[2], unit: match[3] };
+}
+
+function directEvidence(clean, text) {
+  const claim = countFrame(clean);
+  if (!claim) return;
+  const passage = normalize(text);
+  // PDF extractors sometimes prepend a section number and heading.
+  const start = passage.lastIndexOf(claim.prefix);
+  if (
+    start >= 0 &&
+    (!start || /^\d[\d.]* [^.!?]+: $/.test(passage.slice(0, start)))
+  ) {
+    const source = countFrame(passage.slice(start));
+    if (
+      source &&
+      source.prefix === claim.prefix &&
+      source.unit === claim.unit &&
+      source.value !== claim.value
+    )
+      return {
+        level: "contradicted",
+        reason: `Your sentence says ${claim.value} ${claim.unit}. The source says ${source.value} ${source.unit}.`,
+      };
+  }
+}
+
+function evaluationEvidence(clean, text) {
+  const task = normalize(clean).match(
+    /^(?:(?:the authors|we) (?:tested|evaluated|assessed) (?:the|their) model|the model was (?:tested|evaluated|assessed)) on ((?:two|three|four|five|six|seven|eight|nine|ten|[1-9]\d*) (?:[a-z-]+ ){1,5}(?:tasks|benchmarks|datasets))$/,
+  )?.[1];
+  if (!task) return;
+  const source = normalize(text);
+  const prefix = "experiments on " + task + " ";
+  if (
+    source.startsWith(prefix) &&
+    /^(?:show|showed|demonstrate|demonstrated) (?:that )?(?:these|our|the|this) models?\b/.test(
+      source.slice(prefix.length),
+    )
+  )
+    return {
+      level: "match",
+      reason: `The source reports experiments on ${task}. This supports the evaluation described in your sentence.`,
+    };
+}
+
 export function verdict(claim) {
   if (!claim.hits.length) return { level: "missing", reason: claim.reason };
   const best = claim.hits[0];
@@ -163,6 +221,13 @@ export function verdict(claim) {
       level: "match",
       reason: "Same sentence in the source. Check the surrounding context.",
     };
+  if (!best.fragment) {
+    const count = directEvidence(claim.clean, best.text);
+    if (count) return count;
+    const evaluation = evaluationEvidence(claim.clean, best.text);
+    if (evaluation && !claim.hits.some((h) => h.contradiction >= 0.7))
+      return evaluation;
+  }
   const numbers = (t) => t.match(/[-+]?\d+(?:[.,]\d+)*%?/g) || [];
   const neg = (t) =>
     /\b(no|never|not|without|neither|none|cannot|failed to)\b|n['’]t\b/i.test(

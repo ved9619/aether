@@ -50,6 +50,7 @@ main.checker {
   --fg: #764901;
 }
 .missing,
+.contradicted,
 .conflict {
   --tone: #ffe4df;
   --fg: #922f26;

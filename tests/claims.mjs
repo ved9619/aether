@@ -41,3 +41,43 @@ assert.deepEqual(splitEssay("First claim. [2] Next sentence."), [
   "First claim [2].",
   "Next sentence.",
 ]);
+
+const citations = [
+  {
+    auto: true,
+    number: 1,
+    authors: ["A. Lee"],
+    year: 2023,
+    pages: [
+      "Experiments on three image classification tasks show our model outperforms the baseline.",
+      "3.1 Architecture Encoder: The encoder has N = 6 identical layers. Each layer has two parts.",
+    ],
+  },
+];
+const indexed = indexSources(citations);
+function assess(raw) {
+  const claim = findClaim(raw, indexed, citations);
+  return verdict(claim);
+}
+const mismatch = assess("The encoder has 12 identical layers [1].");
+assert.equal(mismatch.level, "contradicted");
+assert.match(mismatch.reason, /12 identical layers.*6 identical layers/);
+assert.equal(assess("Each layer has two parts [1].").level, "match");
+assert.equal(
+  assess("We tested the model on three image classification tasks (Lee, 2023).")
+    .level,
+  "match",
+);
+assert.equal(
+  assess("We tested the model on four image classification tasks [1].").level,
+  "review",
+);
+assert.equal(
+  assess("The decoder has 12 identical layers [1].").level,
+  "review",
+);
+assert.equal(
+  assess("The encoder has about 12 identical layers [1].").level,
+  "review",
+);
+assert.equal(assess("The encoder has 12 identical layers.").level, "review");

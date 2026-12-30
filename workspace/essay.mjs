@@ -10,8 +10,9 @@ const add = (node, tag, text, cls = "") => {
   return e;
 };
 const labels = {
-  match: "Match",
+  match: "Supported",
   review: "Needs review",
+  contradicted: "Contradicted",
   conflict: "Possible conflict",
   missing: "No match",
 };
