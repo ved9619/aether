@@ -291,7 +291,7 @@ with sync_playwright() as pw:
         assert p.is_editable("#essay")
     p.click("#theme")
     assert p.evaluate(
-        "getComputedStyle(document.documentElement).getPropertyValue('--bg').trim()==='#0f1e1c'"
+        "getComputedStyle(document.documentElement).getPropertyValue('--bg').trim()==='#1c1c1a'"
     )
     p.click("#theme")
     p.set_viewport_size(dict(width=390, height=830))
@@ -328,3 +328,16 @@ with sync_playwright() as pw:
     assert p.evaluate("document.documentElement.scrollWidth<=390")
     assert not errors, errors
     print("Dedicated essay, discovery and library pages passed")
+    for route in ("", "check", "discover", "library", "projects", "ask", "write", "essay", "about"):
+        p.goto(url + (route + ".html" if route else ""))
+        p.wait_for_selector("main h1:visible")
+        assert "Academic Evidence Toolkit for Higher Education and Research" in p.inner_text("body")
+        assert p.locator('#rail [aria-current="page"]').count() == 1
+        for width in (320, 940, 1380):
+            p.set_viewport_size(dict(width=width, height=800))
+            assert p.evaluate("document.documentElement.scrollWidth<=innerWidth"), (route, width)
+    p.set_viewport_size(dict(width=390, height=830))
+    p.click("#menu")
+    p.wait_for_selector("#destinations #helpNav")
+    assert not errors, errors
+    print("Workspace branding, navigation and responsive layouts passed")

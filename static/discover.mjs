@@ -103,45 +103,13 @@ const guides = [
     ],
   ],
 ];
-function illustration(i) {
-  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-  svg.setAttribute("viewBox", "0 0 300 130");
-  svg.setAttribute("aria-hidden", "true");
-  for (let n = 0; n < 29; n++) {
-    const t = n / 28;
-    const path = document.createElementNS(svg.namespaceURI, "path");
-    path.setAttribute("fill", "none");
-    path.setAttribute("stroke", "currentColor");
-    path.setAttribute("opacity", 0.35 + 0.65 * t);
-    path.setAttribute(
-      "d",
-      [
-        "M5 " +
-          (26 + 77 * t) +
-          " C100 " +
-          (-75 + 270 * t) +
-          " 189 " +
-          (215 - 280 * t) +
-          " 295 " +
-          (30 + 74 * t),
-        "M" + (12 + t * 148) + " 64 l63 -55 63 55 -63 55 Z",
-        "M" +
-          (22 + t * 256) +
-          " 10 a" +
-          (12 + 44 * Math.sin(t * Math.PI)) +
-          " 55 0 1 1 0 110 a" +
-          (12 + 44 * Math.sin(t * Math.PI)) +
-          " 55 0 1 1 0 -110",
-      ][i],
-    );
-    svg.append(path);
-  }
-  return svg;
-}
 for (const [i, [name, desc]] of guides.entries()) {
   const a = link($("guides"), "", "#guide=" + i, "guide");
-  a.append(illustration(i));
-  add(a, "h3", name + " ↗");
+  add(a, "span", String(i + 1).padStart(2, "0")).setAttribute(
+    "aria-hidden",
+    "true",
+  );
+  add(a, "h3", name);
   add(a, "p", desc);
 }
 const key = "aether:shelf:v1";

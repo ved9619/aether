@@ -38,7 +38,7 @@ nav {
   gap: 32px;
 }
 a {
-  color: #05614d;
+  color: var(--accent, #05614d);
   font-weight: 600;
   text-decoration: none;
 }
@@ -54,7 +54,7 @@ a:hover {
 }
 .brand span,
 em {
-  color: #08785c;
+  color: var(--accent, #08785c);
 }
 nav b {
   padding: 3px 8px;
@@ -79,7 +79,7 @@ select,
 #lab a {
   padding: 9px 15px;
   background: white;
-  border: 1px solid #ccd9d2;
+  border: 1px solid var(--edge, #ccd9d2);
   border-radius: 10px;
   font-size: 14px;
   font-weight: 600;
@@ -87,8 +87,8 @@ select,
 }
 button:hover,
 .pill:hover {
-  background: #e1f6e9;
-  border-color: #85b39d;
+  background: var(--tint, #e1f6e9);
+  border-color: var(--edge, #85b39d);
   text-decoration: none;
 }
 button:disabled {
@@ -104,7 +104,7 @@ button:disabled {
   padding-top: clamp(42px, 7vw, 90px);
 }
 small {
-  color: #357361;
+  color: var(--accent, #357361);
   font:
     600 11px/1.6 ui-monospace,
     monospace;
@@ -129,7 +129,7 @@ h2 {
 p,
 footer,
 #suggest {
-  color: #516762;
+  color: var(--muted, #516762);
 }
 #intro p {
   font-size: 17px;
@@ -141,7 +141,7 @@ footer,
 }
 #finder {
   background: white;
-  border: 1px solid #bdcec3;
+  border: 1px solid var(--edge, #bdcec3);
   border-radius: 18px;
   box-shadow: 0 9px 24px #1239320b;
   padding: 9px 9px 9px 20px;
@@ -152,7 +152,7 @@ footer,
 }
 input,
 textarea {
-  border: 1px solid #dae2db;
+  border: 1px solid var(--edge, #dae2db);
   border-radius: 10px;
   background: white;
   padding: 10px;
@@ -202,51 +202,59 @@ textarea {
   flex-wrap: wrap;
 }
 #guides {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 18px;
-  margin: 18px 0 36px;
+  border-top: 1px solid var(--ink);
+  margin: 16px 0 36px;
 }
 .guide {
-  display: block;
-  border-radius: 18px;
-  padding: 25px;
-  overflow: hidden;
-  transition: transform 0.2s;
-  color: #18362e;
+  display: grid;
+  grid-template-columns: 40px minmax(190px, 1fr) 1.6fr auto;
+  gap: 12px;
+  align-items: center;
+  padding: 20px 4px;
+  border-bottom: 1px solid var(--line);
 }
-.guide:hover {
-  transform: translateY(-4px);
-  text-decoration: none;
+.guide span {
+  color: var(--muted);
+  font:
+    14px ui-monospace,
+    monospace;
 }
 .guide h3 {
-  font: normal 30px/1.05 Georgia;
-  letter-spacing: -1px;
-  margin: 14px 0 10px;
+  margin: 0;
+  font:
+    normal 25px/1.2 Georgia,
+    serif;
+  letter-spacing: -0.03em;
+  color: var(--ink);
 }
 .guide p {
-  color: inherit;
-  font-size: 14px;
+  margin: 0;
+  font-size: 15px;
+  color: var(--muted);
 }
-.guide svg {
-  display: block;
-  width: 100%;
-  height: 130px;
+.guide::after {
+  content: "→";
+  color: var(--accent);
+  font-size: 20px;
 }
-.guide:nth-child(1) {
-  background: #113f39;
-  color: #dbfce9;
+.guide:hover {
+  background: var(--tint);
+  text-decoration: none;
 }
-.guide:nth-child(2) {
-  background: #e0defb;
-  color: #372d65;
-}
-.guide:nth-child(3) {
-  background: #f8dfc5;
-  color: #62391f;
+@media (max-width: 720px) {
+  .guide {
+    grid-template-columns: 26px 1fr auto;
+    gap: 5px 8px;
+  }
+  .guide p {
+    grid-column: 2;
+  }
+  .guide::after {
+    grid-area: 1/3;
+  }
 }
 #lab {
-  border-top: 1px solid #cfdbd2;
+  border-top: 1px solid var(--line, #cfdbd2);
   padding: 26px 0;
 }
 footer {
@@ -282,7 +290,7 @@ article h3 {
   margin: 8px 0;
 }
 article h3 a {
-  color: #112f29;
+  color: var(--ink, #112f29);
 }
 .authors {
   font-size: 14px;
@@ -301,13 +309,13 @@ article button {
   font-size: 13px;
 }
 article button[aria-pressed="true"] {
-  background: #daf3e6;
+  background: var(--tint, #daf3e6);
 }
 details {
   margin-top: 9px;
 }
 summary {
-  color: #096453;
+  color: var(--accent, #096453);
   cursor: pointer;
   font-weight: 600;
 }
@@ -394,14 +402,8 @@ dialog::backdrop {
   #finder input {
     font-size: 15px;
   }
-  #guides {
-    grid-template-columns: 1fr;
-  }
   #home {
     margin-top: 45px;
-  }
-  .guide svg {
-    height: 98px;
   }
   #lab {
     display: grid;
@@ -434,8 +436,8 @@ blockquote {
   color: #344e46;
 }
 mark {
-  background: #d7f5df;
-  color: #18392f;
+  background: var(--tint, #d7f5df);
+  color: var(--ink, #18392f);
   border-radius: 3px;
 }
 #scopeRow,
@@ -459,7 +461,7 @@ mark {
 }
 .projectBanner {
   justify-content: space-between;
-  background: #e0f2e9;
+  background: var(--tint, #e0f2e9);
   padding: 22px;
   border-radius: 18px;
   margin-bottom: 28px;
@@ -500,13 +502,13 @@ mark {
 #advanced summary,
 #options summary,
 .more summary {
-  color: #42685e;
+  color: var(--muted, #42685e);
   font-weight: 500;
   cursor: pointer;
 }
 #pdfStart {
   margin: 0 auto 48px;
-  color: #516762;
+  color: var(--muted, #516762);
 }
 #home {
   margin-top: 26px;
@@ -551,7 +553,7 @@ mark {
   margin: 10px 0;
 }
 .quickAI {
-  background: #e3f3e9;
+  background: var(--tint, #e3f3e9);
   border-radius: 12px;
   padding: 12px;
 }

@@ -97,6 +97,13 @@ if (current) {
   selected.setAttribute("aria-current", "page");
   document.body.dataset.view = current;
 }
+const compact = matchMedia("(max-width: 920px)");
+function placeHelp() {
+  const target = compact.matches ? "#destinations" : ".railEnd";
+  nav.querySelector(target).append(document.getElementById("helpNav"));
+}
+placeHelp();
+compact.addEventListener("change", placeHelp);
 const menu = document.getElementById("menu");
 function toggle(open) {
   nav.classList.toggle("expanded", open);

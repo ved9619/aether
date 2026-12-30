@@ -31,21 +31,19 @@
     </header>
     <main>
       <div id="intro">
-        <div class="eyebrow">Discover</div>
-        <h1>Find your next <em>paper.</em></h1>
+        <h1>Discover papers</h1>
         <p>Search by topic, title or keyword across academic indexes.</p>
       </div>
       <form id="finder" role="search">
-        <span aria-hidden="true">⌕</span
-        ><input
+        <input
           type="search"
           required
           maxlength="120"
           id="q"
           aria-label="Search research papers"
-          placeholder="What are you researching?"
+          placeholder="Topic, title or author"
           autocomplete="off"
-        /><button>Search <span>↗</span></button>
+        /><button>Search</button>
       </form>
       <details id="advanced">
         <summary>Search filters</summary>
@@ -85,15 +83,14 @@
           <a href="./check.html">Check a reference →</a>
         </div>
         <div class="row">
-          <h2>Start with a reading guide</h2>
-          <small>4 PAPERS EACH</small>
+          <h2>Reading guides</h2>
+          <small>4 papers per guide</small>
         </div>
         <div id="guides"></div>
       </div>
       <div id="workspace" hidden>
         <div id="libraryIntro" hidden>
-          <div class="eyebrow">My library</div>
-          <h1>Saved <em>papers.</em></h1>
+          <h1>My library</h1>
           <p>Save papers from Discover or import your existing references.</p>
           <a href="./discover.html">Find papers →</a>
         </div>
@@ -105,7 +102,7 @@
             type="file"
             hidden
             accept=".ris,.bib,.bibtex,.txt"
-          /><button id="toProject">Add visible to project</button>
+          /><button id="toProject">Add these papers to a project</button>
         </div>
         <div class="row">
           <h2 id="heading"></h2>
