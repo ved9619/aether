@@ -1,6 +1,7 @@
 import {
   indexSources,
   countEvidence,
+  expandCounts,
   splitEssay,
   findClaim,
   rerank,
@@ -46,7 +47,7 @@ async function load(device) {
 }
 async function score(engine, claim, hit) {
   hit.deep = ["deep", "large"].includes(engine.device);
-  const inputs = engine.tokenizer(hit.text, { text_pair: claim.clean });
+  const inputs = engine.tokenizer(expandCounts(hit.text), { text_pair: expandCounts(claim.clean) });
   if (inputs.input_ids.dims[1] > 512) return;
   const { logits } = await engine.model(inputs);
   const values = Array.from(logits.data);
@@ -56,6 +57,42 @@ async function score(engine, claim, hit) {
     if (label.toUpperCase() === "ENTAILMENT") hit.support = weights[i] / total;
     if (label.toUpperCase() === "CONTRADICTION")
       hit.contradiction = weights[i] / total;
+  }
+}
+// For borderline results require agreement in both passage orders.
+// Keep the original excerpts separate so page links remain exact.
+async function corroborate(engine, claim) {
+  const [first, ...others] = claim.hits;
+  if (!first || first.deep || first.fragment || claim.multiple || claim.uncited ||
+      !(first.support >= 0.8 && first.contradiction < 0.1 && first.similarity >= 0.65) ||
+      verdict(claim).level !== "review" ||
+      /\b(?:only|every|always|exclusively|never|all|none)\b/i.test(claim.clean)) return;
+  for (const [i, h] of others.entries()) {
+    if (h.source !== first.source || h.fragment || h.common < 3 ||
+        !(h.support >= 0.6 && h.contradiction < 0.1)) continue;
+    const forward = { text: first.text + " " + h.text };
+    const reverse = { text: h.text + " " + first.text };
+    await score(engine, claim, forward);
+    if (!(forward.support >= 0.95)) continue;
+    await score(engine, claim, reverse);
+    if (reverse.support >= 0.95) {
+      first.paired = i + 2;
+      // A comparison can describe the opposite property of a different
+      // subject. Verify the main clause before treating that as neutral.
+      const subject = claim.clean.match(/^([A-Z][\w-]{2,})\s/)?.[1];
+      if (!subject) break;
+      for (const other of others) {
+        if (!(other.contradiction >= 0.7) || !/^Unlike\b/.test(other.text)) continue;
+        const marker = ", " + subject + " ";
+        const start = other.text.lastIndexOf(marker);
+        if (start < 0) continue;
+        const main = { text: other.text.slice(start + 2) };
+        await score(engine, claim, main);
+        if (main.support >= 0.6 && main.contradiction < 0.05)
+          other.contrastChecked = true;
+      }
+      break;
+    }
   }
 }
 // Score a bounded shortlist on device. Never expand the citation scope.
@@ -97,6 +134,10 @@ async function semanticSearch(claims, deep) {
       const quantities = c.clean.match(/\b\d+(?:\.\d+)?%?/g) || [];
       const rank = (h) =>
         (countEvidence(c.clean, h.text) ? 1 : 0) +
+        (h.anchor ? 0.2 : 0) +
+        (h.anchor && /\b(?:and|alongside|as well as)\b/i.test(h.text) &&
+          /\b(?:train\w*|pre-?train\w*|corpus)\b/i.test(h.text) &&
+          /\btrain\w*/i.test(c.clean) ? 0.3 : 0) +
         h.similarity +
         0.15 * h.coverage +
         (quantities.length &&
@@ -108,7 +149,7 @@ async function semanticSearch(claims, deep) {
           ? 0.1
           : 0);
       const sorted = c.candidates
-        .filter((h) => h.similarity >= 0.55 || c.hits.includes(h) || countEvidence(c.clean, h.text))
+        .filter((h) => h.anchor || h.similarity >= 0.55 || c.hits.includes(h) || countEvidence(c.clean, h.text))
         .sort((a, b) => rank(b) - rank(a));
       c.hits = sorted.slice(0, deep ? 6 : 3);
       if (cache.size > 1024) cache.clear();
@@ -169,6 +210,7 @@ async function run({ essay, sources, mode }) {
           );
           for (const h of claim.hits) await score(active, claim, h);
           rerank(claim);
+          await corroborate(active, claim);
           if (device !== "large" && count % Math.max(5, Math.ceil(pending.length / 10)) === 0) send();
         }
         if (device === "large") {

@@ -299,10 +299,8 @@ function draw(claims) {
   const unmapped = claims.filter((c) => c.level === "uncited").length;
   $("citationHelp").hidden = !unmapped;
   $("citationHelp").textContent =
-    unmapped +
-    " of " +
-    claims.length +
-    " sentences lack a linked citation. Add [1], [2] or (Author, year) next to each sourced claim. Copied footnote links may lose their numbers. These sentences have not been verified.";
+    "Missing citations in " + unmapped + " of " + claims.length + " sentences." +
+    " Add [1] or (Author, year) next to each sourced claim. Copied footnote links may lose their numbers.";
   $("stats").replaceChildren();
   for (const [level, label] of Object.entries(labels)) {
     const count = claims.filter((c) => c.level === level).length;

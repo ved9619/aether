@@ -1,4 +1,4 @@
-// Keep the evidence verbatim. Normalization is only for retrieval.
+// Keep displayed evidence verbatim. Expand count units only for comparison.
 const stop = new Set(
   "a an the to of and or for it as is was were at in by from with on are have has had that this these there using study paper showed found results after during both much also can could would should".split(
     " ",
@@ -30,10 +30,16 @@ for (const group of [
   const forms = group.split(" ");
   for (const token of forms) roots.set(token, forms[0]);
 }
+// Expand magnitude suffixes only in count contexts. Do not convert
+// measurements like 5 M solutions or identifiers like GPT-3.
+export function expandCounts(text) {
+  return text.replace(/\b(\d+(?:\.\d+)?)([MBK])(?=\s+(?:parameters|users|people|examples|records|participants|tokens|samples|images|words|documents|accounts)\b)/g,
+    (_, value, unit) => value + " " + ({M:"million",B:"billion",K:"thousand"})[unit]);
+}
 const words = (text) =>
   new Set(
     (
-      text
+      expandCounts(text)
         .toLowerCase()
         .replace(/\bpre[- ]train/g, "pretrain")
         .match(/[\p{L}\p{N}]+/gu) || []
@@ -133,6 +139,9 @@ export function findClaim(raw, rows, sources, semantic = false, limit = 8) {
   }
   const clean = [...refs, ...authorRefs]
     .reduce((t, m) => t.replace(m[0], ""), raw)
+    .replace(/\b(?:introduced|proposed|developed) by [A-Z][\p{L}'-]+ et al\.\s{2,}/gu,
+      phrase => authorRefs.length && ids.length && ids.every(id => id >= 0 && id === ids[0]) ? " " : phrase)
+    .replace(/\s+/g, " ")
     .replace(/\s+([.,!?])/g, "$1")
     .trim();
   const keys = words(clean);
@@ -158,6 +167,8 @@ export function findClaim(raw, rows, sources, semantic = false, limit = 8) {
       reason: "Use a complete, shorter sentence for this check.",
     };
   const hits = [];
+  const anchors = /\b(only|exclusively|solely)\b/i.test(clean) ? [...new Set(clean.match(/\b[A-Z][\p{L}]{4,}\b/gu) || [])]
+    .filter(t => !clean.startsWith(t) && !/^[A-Z]+$/.test(t)) : [];
   for (const row of rows) {
     if (ids.length && !ids.includes(row.source)) continue;
     let common = 0;
@@ -177,7 +188,9 @@ export function findClaim(raw, rows, sources, semantic = false, limit = 8) {
     )
       continue;
     const { text, source, page, fragment } = row;
+    const anchor = anchors.some(t => row.keys.has(t.toLowerCase()));
     hits.push({
+      anchor,
       source,
       page,
       text,
@@ -185,7 +198,7 @@ export function findClaim(raw, rows, sources, semantic = false, limit = 8) {
       coverage,
       common,
       fragment,
-      score: exact ? 2 : coverage + (0.2 * common) / row.keys.size,
+      score: exact ? 2 : (anchor ? 0.3 : 0) + coverage + (0.2 * common) / row.keys.size,
     });
   }
   hits.sort((a, b) => b.score - a.score);
@@ -302,7 +315,7 @@ function strongEvidence(hit) {
 function competingEvidence(claim, best) {
   return claim.hits.some(
     (h) =>
-      h.contradiction >= 0.7 &&
+      h.contradiction >= 0.7 && !(best.paired && h.contrastChecked) &&
       !(best.secondSupport >= 0.5 && h.secondContradiction < 0.08 &&
         h.common < best.common && h.similarity < best.similarity) &&
       !(
@@ -405,6 +418,10 @@ export function verdict(claim) {
     return unsure(
       "The quantities may refer to different groups or measures. Check each value against its label.",
     );
+  const magnitudes = (t) => [...expandCounts(t).matchAll(/\b(\d+(?:\.\d+)?)\s+(thousand|million|billion|trillion)\b/gi)]
+    .map(m => m[0].toLowerCase().replace(/\s+/g, " "));
+  if (magnitudes(claim.clean).some(x => !magnitudes(best.text).includes(x)) && !(best.contradiction >= 0.85))
+    return unsure("The quantity or its scale differs. Compare the full values and units.");
   const mismatch = numbers(claim.clean).some(
     (n) => !numbers(best.text).includes(n),
   );
@@ -416,6 +433,10 @@ export function verdict(claim) {
     };
   if (mismatch)
     return unsure("A number or percentage differs from the closest passage.");
+  if (best.anchor && best.contradiction >= 0.8 &&
+      /\b(?:only|exclusively|solely)\b/i.test(claim.clean) &&
+      /\b(?:and|alongside|as well as)\b/i.test(best.text))
+    return { level: "conflict", reason: "The claim says only one source was used. Check the additional items listed in the passage." };
   // A comparison of subgroups is unsafe if its qualifier cannot be aligned.
   const qualifier = claim.clean.match(
     /\b(?:more|less|higher|lower|greater|smaller)\s+([a-z]+ly)\b(?=\s+[a-z]+(?:ed|ing)\b)/i,
@@ -547,12 +568,27 @@ export function verdict(claim) {
       (best.support >= 0.75 && best.secondSupport >= 0.5 &&
         best.similarity >= 0.8 && best.common >= 5)
     );
+  if (best.paired && !competingEvidence(claim, best))
+    return { level: "match", reason: "The model found likely support when reading passages 1 and " +
+      best.paired + " together. Check that both discuss the same result." };
   if ((strongEvidence(best) || corroborated) && !competingEvidence(claim, best))
     return {
       level: "match",
       reason:
         "Local AI found likely support in the first passage. Verify before citing.",
     };
+  const percentage = claim.clean.match(/\b\d+(?:\.\d+)?%/g);
+  if (percentage?.length === 1) {
+    const agreeing = claim.hits.filter(h => h.source === best.source &&
+      h.page === best.page && h.text.match(/\b\d+(?:\.\d+)?%/g)?.includes(percentage[0]));
+    if (agreeing.length > 1)
+      return unsure("Two passages on this page mention " + percentage[0] +
+        ". Check what was measured and how the sample was selected.");
+  }
+  if (best.support != null && best.support >= 0.7 && competingEvidence(claim, best))
+    return unsure("The model reads the passages differently. Check whether they describe the same conditions.");
+  if (best.support != null && best.similarity >= 0.6)
+    return unsure("The passage is related, but the model could not verify the whole sentence. Check each part against the excerpts.");
   return unsure(
     best.support == null
       ? "Related wording found. Compare the source with your claim."
