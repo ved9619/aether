@@ -149,6 +149,8 @@ function stop() {
 }
 function reset() {
   stop();
+  $("recheckDeep").hidden = true;
+  $("recheckDeep").onclick = null;
   results = [];
   $("papers").hidden = true;
   $("papers").replaceChildren();
@@ -451,6 +453,10 @@ $("reviewForm").onsubmit = async (e) => {
       : [{ title: "Pasted source", pages: [$("evidence").value.trim()] }];
   if (!essay || (!online() && !sources.some((s) => s.pages.some(Boolean))))
     return status("Enter essay text and include at least one readable source.");
+  analyze(essay, mode);
+};
+function analyze(essay, mode) {
+  $("recheckDeep").hidden = true;
   $("start").disabled = true;
   $("stop").hidden = false;
   const fail = () => {
@@ -479,6 +485,14 @@ $("reviewForm").onsubmit = async (e) => {
       if (data.fallback || data.error) return fail();
       if (data.done) {
         stop();
+        if (["webgpu", "wasm"].includes(data.used) && results.some(c => c.level === "review")) {
+          $("recheckDeep").hidden = false;
+          $("recheckDeep").onclick = () => {
+            $("mode").value = "deep";
+            preview();
+            analyze(essay, "deep");
+          };
+        }
         const engine = {
           webgpu: "Local AI · WebGPU",
           large: "DeBERTa Base + Large · CPU",
@@ -503,7 +517,7 @@ $("reviewForm").onsubmit = async (e) => {
   } catch {
     fail();
   }
-};
+}
 try {
   projects = await store("getAll");
   for (const p of projects) $("collection").add(new Option(p.name, p.id));

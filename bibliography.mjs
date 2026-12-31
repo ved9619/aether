@@ -232,10 +232,14 @@ export async function resolveEntry(entry, signal, full = false) {
     }
     if (!doi) return fail("No DOI found");
     base.id = doi;
+    // Bound remote index waits so arXiv can still use its direct PDF.
+    const indexSignal = full && doi.startsWith("10.48550/arxiv.")
+      ? AbortSignal.any([signal, AbortSignal.timeout(8000)])
+      : signal;
     let indexed,
       offline = false;
     try {
-      indexed = await openAlex(doi, signal);
+      indexed = await openAlex(doi, indexSignal);
     } catch {
       if (signal.aborted) throw Error();
     }
@@ -243,7 +247,7 @@ export async function resolveEntry(entry, signal, full = false) {
     if (!indexed?.abstract && !paper) {
       try {
         paper = doi.startsWith("10.48550/arxiv.")
-          ? await arxivRecord(doi, signal)
+          ? await arxivRecord(doi, indexSignal)
           : (await lookup(doi, "Crossref", signal)).find(
               (m) => m.level === "found",
             )?.paper;
@@ -288,17 +292,34 @@ export async function resolveEntry(entry, signal, full = false) {
         if (signal.aborted) throw Error();
       }
     }
+    const arxiv = doi.match(/^10\.48550\/arxiv\.(\d{4}\.\d{4,5})$/i)?.[1];
+    if (!p && full && arxiv && offline && !signal.aborted) {
+      // Still require the title on the PDF first page in readOpenPaper.
+      const guide = (await request("./guides.json", signal).catch(() => null))?.[arxiv];
+      if (guide?.id === arxiv) {
+        p = { ...guide, provider: "Local catalog", family: guide.authors[0].split(",")[0] };
+      } else {
+        const title = entry.text.replace(identifier, "")
+          .match(/\((?:19|20)\d{2}\)\.?\s+(.+?)\.?\s*$/)?.[1];
+        if (title?.length >= 20 && title.split(/\s+/).length >= 4)
+          p = { title, authors: [], provider: "arXiv PDF" };
+      }
+      if (p) base.note = "Index unavailable. Check the citation details against the PDF.";
+    }
     if (!p) return fail(offline ? "Index unavailable" : "Record unavailable");
     if (entry.doi) {
       const extra = entry.text
         .replace(identifier, "")
         .replace(/[^\p{L}]/gu, "");
-      if (
-        extra.length > 12 &&
-        assess(entry.text.replace(identifier, "") + " " + doi, { ...p, doi })
-          .warnings.length
-      )
-        return fail("Citation details differ from DOI record");
+      if (extra.length > 12) {
+        const { warnings } = assess(entry.text.replace(identifier, "") + " " + doi, { ...p, doi });
+        if (warnings.length) {
+          if (!arxiv || warnings.some((w) => w !== "Year differs"))
+            return fail("Citation details differ from DOI record");
+          base.note = [base.note, "The arXiv record lists " + p.year +
+            ". Check whether your citation uses a later publication year."].filter(Boolean).join(" ");
+        }
+      }
     }
     const abstract = clean(p.abstract);
     return {

@@ -12,6 +12,9 @@ for (const group of [
   "increase increases increased increasing rose rise risen grew",
   "decrease decreases decreased decreasing fell fall declined reduced reduction",
   "train training trained",
+  "parallel parallelism parallelize parallelized parallelization parallelizable",
+  "recurrence recurrent",
+  "convolution convolutions convolutional",
   "easy easier easily",
   "deep deeper deepest depth",
   "learn learns learning learned learnt",
@@ -81,6 +84,10 @@ export function indexSources(sources) {
   return rows;
 }
 export function splitEssay(text) {
+  // Ignore a standalone title-case heading, never a cited or punctuated claim.
+  const first = text.trim().match(/^([^\n]+)\n\s*\n(?=\S)/);
+  if (first && /^(?:[A-Z][a-zA-Z-]*|\b(?:a|an|and|of|in|on|to|for|the)\b)(?: +(?:[A-Z][a-zA-Z-]*|a|an|and|of|in|on|to|for|the)){1,13}$/.test(first[1]))
+    text = text.trim().slice(first[0].length);
   return sentences(
     text
       .trim()
@@ -196,6 +203,23 @@ export function findClaim(raw, rows, sources, semantic = false, limit = 8) {
 }
 // Compare a single explicit count only when the surrounding statement agrees.
 // Keep percentages, ranges and unrelated measurements in manual review.
+const smallCounts = "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty".split(" ");
+function countText(text) {
+  return text.replace(/\b[a-z]+\b/gi, (word) => {
+    const n = smallCounts.indexOf(word.toLowerCase());
+    return n < 0 ? word : String(n);
+  });
+}
+// Prefer a passage naming the same subject and counted object even if
+// the source and essay disagree on the count.
+export function countEvidence(clean, text) {
+  const frame = /\b([a-z]{3,}) (?:consists? of|consisted of|contains?|contained|has|had|(?:is|was) (?:made up|composed) of) (?:a stack of )?(?:[a-z] = )?(\d+) ((?:[a-z-]+ ){0,2}[a-z-]+)$/;
+  const a = countText(normalize(clean)).match(frame);
+  const b = countText(normalize(text)).match(frame);
+  if (!a || !b || a[1] !== b[1] || a[3] !== b[3] || a[2] === b[2]) return;
+  return { level: "conflict", reason: "Check the " + a[1] + " count. Your sentence says " +
+    a[2] + " " + a[3] + ". The passage says " + b[2] + "." };
+}
 function countFrame(text) {
   const line = normalize(text).replace(/\b[a-z]\s*=\s*(?=\d)/g, "");
   const match = line.match(/^([^\d%]+ )([1-9]\d*) ([a-z][a-z -]*)$/);
@@ -297,6 +321,7 @@ export function rerank(claim) {
     claim.multiple ||
     claim.uncited ||
     directEvidence(claim.clean, top.text) ||
+    countEvidence(claim.clean, top.text) ||
     evaluationEvidence(claim.clean, top.text)
   )
     return;
@@ -352,6 +377,8 @@ export function verdict(claim) {
   if (!best.fragment) {
     const count = directEvidence(claim.clean, best.text);
     if (count) return count;
+    const difference = countEvidence(claim.clean, best.text);
+    if (difference) return difference;
     const evaluation = evaluationEvidence(claim.clean, best.text);
     if (evaluation && !claim.hits.some((h) => h.contradiction >= 0.7))
       return evaluation;
