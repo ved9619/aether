@@ -151,3 +151,14 @@ assert.equal(pasted.entries.length, 2);
 assert.equal(pasted.body.trim(), "We observed differences [1]. Another result followed [2].");
 assert.equal(parseEssay("A model1.\nReferences\nFirst work ↩").recovered, 0);
 assert.equal(parseEssay("Example2. Earlier1.\nReferences\nFirst ↩ Second ↩").recovered, 0);
+
+assert.deepEqual(locations({
+  best_oa_location: {is_oa:true, landing_page_url:"https://arxiv.org/abs/2401.12345v2"},
+  locations: [
+    {is_oa:true, pdf_url:"https://arxiv.org/pdf/2401.12345v2.pdf"},
+    {is_oa:true, landing_page_url:"https://zenodo.org/records/22/files/article.pdf"},
+    {is_oa:true, landing_page_url:"https://zenodo.org/records/22"},
+    {is_oa:true, pdf_url:"https://user@zenodo.org/article.pdf"},
+    {is_oa:true, pdf_url:"https://arxiv.org.example.org/a.pdf"},
+  ],
+}).pdfs, ["https://arxiv.org/pdf/2401.12345v2","https://zenodo.org/records/22/files/article.pdf"]);

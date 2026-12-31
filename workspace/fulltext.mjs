@@ -28,10 +28,15 @@ const repositories = new Set([
 export function locations(x) {
   const pmcid = x.ids?.pmcid?.match(/(?:^|\/)(?:PMC)?(\d+)\/?$/i)?.[1];
   const pdfs = [];
-  for (const loc of x.locations || []) {
-    if (!loc.is_oa || !loc.pdf_url) continue;
+  for (const loc of [x.best_oa_location, ...(x.locations || [])]) {
+    if (!loc?.is_oa) continue;
+    const candidate = loc.pdf_url || loc.landing_page_url;
+    if (!candidate) continue;
     try {
-      const u = new URL(loc.pdf_url);
+      const u = new URL(candidate);
+      if (u.hostname === "arxiv.org" && /^\/abs\/\d{4}\.\d{4,5}(v\d+)?$/.test(u.pathname))
+        u.pathname = u.pathname.replace("/abs/", "/pdf/");
+      else if (!loc.pdf_url && !/\.pdf$/i.test(u.pathname)) continue;
       if (
         u.protocol !== "https:" ||
         u.port ||
@@ -240,46 +245,41 @@ export async function readOpenPaper(source, links, signal) {
   const urls = new Set(links.pdfs || []);
   if (arxiv) urls.add("https://arxiv.org/pdf/" + arxiv);
   if (/^PMC\d+$/.test(links.pmcid)) {
-    const url =
-      "https://www.ebi.ac.uk/europepmc/webservices/rest/" +
-      links.pmcid +
-      "/fullTextXML?format=xml";
-    try {
-      const found = article(
-        new TextDecoder().decode(
-          await bytes(
-            url,
-            AbortSignal.any([signal, AbortSignal.timeout(6000)]),
-            10e6,
-          ),
-        ),
-        source.id,
-      );
-      if (found)
-        return {
-          ...found,
-          link: "https://europepmc.org/articles/" + links.pmcid,
-        };
-    } catch {}
-  }
-  if (/^PMC\d+$/.test(links.pmcid) && source.id && !signal.aborted) {
-    try {
-      const paper = await ncbiRecord(links.pmcid, signal, true, source.id);
-      if (paper?.kind)
-        return {
-          pages: paper.pages,
-          labels: paper.labels,
-          kind: paper.kind,
-          provider: paper.provider,
-          link: paper.link,
-        };
-    } catch {}
+    const id = links.pmcid;
+    const version = id + ".1";
+    const mirrors = [
+      ["Europe PMC", "https://www.ebi.ac.uk/europepmc/webservices/rest/" + id + "/fullTextXML?format=xml"],
+      ["PMC Open Access", "https://pmc-oa-opendata.s3.amazonaws.com/" + version + "/" + version + ".xml"],
+    ];
+    // Give each mirror its own budget. Require the requested DOI in the body metadata.
+    if (source.id && !signal.aborted) {
+      const stop = new AbortController();
+      try {
+        return await Promise.any(mirrors.map(async ([provider, url]) => {
+          const child = AbortSignal.any([signal, stop.signal, AbortSignal.timeout(7000)]);
+          const data = await bytes(url, child, 10e6);
+          const found = article(new TextDecoder().decode(data), source.id);
+          if (!found) throw Error("Unverified article");
+          return { ...found, provider, link: "https://pmc.ncbi.nlm.nih.gov/articles/" + id + "/" };
+        }));
+      } catch { /* Try NCBI and then the indexed PDFs. */ }
+      finally { stop.abort(); }
+    }
+    if (source.id && !signal.aborted) {
+      try {
+        const paper = await ncbiRecord(id, AbortSignal.any([signal, AbortSignal.timeout(6000)]), true, source.id);
+        if (paper?.kind) {
+          const { pages, labels, kind, provider, link } = paper;
+          return { pages, labels, kind, provider, link };
+        }
+      } catch {}
+    }
   }
   for (const link of [...urls].slice(0, 3)) {
     if (signal.aborted) break;
     try {
       const found = await pdfPaper(
-        await bytes(link, signal, 25e6),
+        await bytes(link, AbortSignal.any([signal, AbortSignal.timeout(12000)]), 25e6),
         source,
         signal,
       );
