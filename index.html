@@ -84,17 +84,18 @@
         <div class="row">
           <label for="mode">Analysis</label
           ><select id="mode">
-            <option value="auto">Local AI · WebGPU or CPU</option>
+            <option value="deep" selected>Deep check · default (~290 MB)</option>
+            <option value="auto">Quick check · WebGPU or CPU</option>
             <option value="large">DeBERTa Base + Large · experimental (~940 MB)</option>
-            <option value="deep">Deep check · complex paraphrases (~290 MB)</option>
+
             <option value="wasm">Local AI · CPU only</option>
             <option value="text">Passages only · no AI</option>
           </select>
         </div>
         <p id="privacy" class="fine">
-          AI compares passages on this device. It loads MiniLM and MobileBERT from Hugging
+          Deep check runs locally on CPU and downloads about 290 MB on first use. Quick check loads MiniLM and MobileBERT from Hugging
           Face on first use (~122 MB on WebGPU or ~50 MB on CPU, plus a 21 MB
-          runtime). DeBERTa Base + Large is experimental and downloads about 940 MB. Deep check uses DeBERTa Base instead of MobileBERT. It runs on the CPU, takes longer and downloads about 290 MB in total on first use.
+          runtime). DeBERTa Base + Large is experimental and downloads about 940 MB.
         </p>
         <!-- options-end -->
             </div>

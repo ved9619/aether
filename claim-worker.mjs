@@ -9,6 +9,17 @@ import {
 } from "./claims.mjs";
 const status = (message) => postMessage({ message });
 let active;
+async function withDownloadRetry(start) {
+  try {
+    return await start();
+  } catch (error) {
+    if (!/failed to fetch|networkerror|load failed|fetch failed/i.test(error.message))
+      throw error;
+    status("Model download interrupted. Retrying once…");
+    await new Promise(resolve => setTimeout(resolve, 1500));
+    return start();
+  }
+}
 async function load(device) {
   const { AutoTokenizer, AutoModelForSequenceClassification, env } =
     await import("./inference/transformers.min.js");
@@ -59,6 +70,56 @@ async function score(engine, claim, hit) {
       hit.contradiction = weights[i] / total;
   }
 }
+// Text and page references remain separate in the report. A pair must
+// support the claim in both orders and belong to the same cited work.
+async function combineEvidence(engine, claim) {
+  const [first, ...rest] = claim.hits;
+  if (!first || first.fragment || claim.uncited || claim.multiple ||
+      verdict(claim).level !== "review" || !(first.contradiction < 0.1) ||
+      first.common < 3 || first.similarity < 0.6 ||
+      /\b(only|exclusively|all|never|every|always|solely)\b/i.test(claim.clean)) return;
+  const numbers = claim.clean.match(/\b\d+(?:\.\d+)?%/g) || [];
+  const same = h => numbers.length === 1 &&
+    h.text.match(/\b\d+(?:\.\d+)?%/g)?.includes(numbers[0]);
+  for (const [index, h] of rest.entries()) {
+    if (h.source !== first.source || h.fragment || h.common < 3 ||
+        !(h.contradiction < 0.1)) continue;
+    const repeated = same(first) && same(h) && first.page === h.page;
+    if (!repeated && !(h.support >= 0.8 && h.similarity >= 0.6)) continue;
+    const a = {text: first.text + " " + h.text};
+    const b = {text: h.text + " " + first.text};
+    const threshold = repeated ? 0.85 : 0.97;
+    await score(engine, claim, a);
+    if (!(a.support >= threshold && a.contradiction < 0.04)) continue;
+    await score(engine, claim, b);
+    if (!(b.support >= threshold && b.contradiction < 0.04)) continue;
+    first.paired = index + 2;
+    // A much weaker hit about another topic shouldn't override two
+    // independently strong passages unless it still conflicts in context.
+    if (first.support >= 0.95 && h.support >= 0.95) {
+      for (const other of rest) {
+        if (!(other.contradiction >= 0.7 && other.source === first.source &&
+              other.common < Math.min(first.common,h.common) &&
+              other.similarity < Math.min(first.similarity,h.similarity))) continue;
+        // Three strong excerpts can outweigh a low-coverage passage
+        // without a competing value or explicit negation.
+        const consensus = claim.hits.filter(x => x.source === first.source &&
+          x.support >= 0.95 && x.contradiction < 0.02 && x.common > other.common);
+        if (consensus.length >= 3 && other.coverage <= 0.3 &&
+            other.contradiction < 0.9 && !/\d/.test(claim.clean) &&
+            !/\b(?:not|no|never|without|neither|instead|unlike)\b/i.test(other.text)) {
+          other.contrastChecked = true;
+          continue;
+        }
+        const context = {text: other.text + " " + first.text};
+        await score(engine, claim, context);
+        if (context.support >= 0.95 && context.contradiction < 0.02)
+          other.contrastChecked = true;
+      }
+    }
+    break;
+  }
+}
 // For borderline results require agreement in both passage orders.
 // Keep the original excerpts separate so page links remain exact.
 async function corroborate(engine, claim) {
@@ -103,7 +164,7 @@ async function semanticSearch(claims, deep) {
   if (!pending.length) return;
   status("Loading local paraphrase search…");
   const { pipeline } = await import("./inference/transformers.min.js");
-  const embed = await pipeline(
+  const embed = await withDownloadRetry(() => pipeline(
     "feature-extraction",
     "Xenova/all-MiniLM-L6-v2",
     {
@@ -111,7 +172,7 @@ async function semanticSearch(claims, deep) {
       dtype: "q8",
       device: "wasm",
     },
-  );
+  ));
   const cache = new Map();
   try {
     for (const [i, c] of pending.entries()) {
@@ -194,7 +255,7 @@ async function run({ essay, sources, mode }) {
         ? ["webgpu", "wasm"]
         : ["wasm"]) {
       try {
-        active = await load(device === "large" ? "deep" : device);
+        active = await withDownloadRetry(() => load(device === "large" ? "deep" : device));
         let count = 0;
         for (const claim of pending) {
           status(
@@ -210,14 +271,15 @@ async function run({ essay, sources, mode }) {
           );
           for (const h of claim.hits) await score(active, claim, h);
           rerank(claim);
-          await corroborate(active, claim);
+          if (device === "deep") await combineEvidence(active, claim);
+          else await corroborate(active, claim);
           if (device !== "large" && count % Math.max(5, Math.ceil(pending.length / 10)) === 0) send();
         }
         if (device === "large") {
           // Only one model in memory at a time. Double-check the leading
           // evidence after Base has evaluated and ranked all six passages.
           await active.model.dispose();
-          active = await load("large");
+          active = await withDownloadRetry(() => load("large"));
           count = 0;
           for (const claim of pending) {
             status("Large model · Verifying " + ++count + " of " + pending.length);
