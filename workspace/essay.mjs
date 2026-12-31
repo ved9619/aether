@@ -299,8 +299,7 @@ function draw(claims) {
   const unmapped = claims.filter((c) => c.level === "uncited").length;
   $("citationHelp").hidden = !unmapped;
   $("citationHelp").textContent =
-    (unmapped === 1 ? "One sentence has no linked citation." :
-      unmapped + " sentences have no linked citation.") +
+    "Missing citations in " + unmapped + " of " + claims.length + " sentences." +
     " Add [1] or (Author, year) next to each sourced claim. Copied footnote links may lose their numbers.";
   $("stats").replaceChildren();
   for (const [level, label] of Object.entries(labels)) {
