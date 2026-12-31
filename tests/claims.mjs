@@ -301,3 +301,10 @@ const timeLimit = {
 assert.equal(verdict(timeLimit).level, "review");
 timeLimit.clean = "The latest available year was 2012.";
 assert.equal(verdict(timeLimit).level, "match");
+const eligibility = {
+  clean: "Applicants must have both a degree and work experience.",
+  hits: [{...scaleClaim.hits[0], text: "Applicants need a degree or work experience."}],
+};
+assert.equal(verdict(eligibility).level, "review");
+eligibility.hits[0].text = "Applicants need both a degree and work experience.";
+assert.equal(verdict(eligibility).level, "match");

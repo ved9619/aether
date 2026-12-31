@@ -99,3 +99,23 @@ Run `python tests/fullpapers.py --mode deep --replication --gate` after building
 | `--replication` | 16/20 | 0/20 | 16/20 | 0/20 |
 
 The first runs used successive development versions. Each batch was committed before scoring. The last batch alone was fresh for the final checker. Revised results use saved model outputs replayed through the final decision rules for the first three batches. The first false match confused a mean with a standard deviation. Remaining misses include age restrictions, hypotheses, subgroup statistics and changes expressed per standard deviation. The strict gate failed. These hand-authored pairs measure verification given an article body, not end-to-end citation discovery or model pretraining novelty.
+
+### Default checker audit
+
+The benchmark reads the homepage mode when no override is supplied. For example, run
+`python tests/fullpapers.py --holdout20 --gate` after building the site. The strict gate
+requires more than 90% recall and zero misleading claims marked as supported.
+
+| Batch flag | Supported on first run | False matches on first run | Supported on replay | False matches on replay |
+| --- | ---: | ---: | ---: | ---: |
+| `--prospective30` | 24/30 | 1/30 | 27/30 | 0/30 |
+| `--independent30` | 25/30 | 1/30 | 28/30 | 0/30 |
+| `--final20` | 19/20 | 1/20 | 19/20 | 0/20 |
+| `--holdout20` | 16/20 | 1/20 | 16/20 | 0/20 |
+
+Each batch used papers absent from earlier batches. First runs tested successive versions.
+The final decision rules were developed using these examples and replayed on saved
+model outputs. The resulting 90/100 replay does not measure performance on new papers.
+The last first-run false match turned alternative eligibility criteria into simultaneous
+requirements. The checker now flags this wording for human review. None of these first
+runs passed the strict gate. Always check the cited passages.

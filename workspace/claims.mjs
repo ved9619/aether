@@ -470,6 +470,11 @@ export function verdict(claim) {
   const inverted = best.deep && best.support >= 0.97 && a && b &&
     a[1] === b[4] && a[4] === b[1] && a[3] === b[3] && a[2] !== b[2];
   // High similarity can survive a reversal of a single adjective.
+  // A disjunction in eligibility criteria does not establish that
+  // every condition must hold simultaneously.
+  if (/\b(?:requir\w*|mandatory|necessary|must|need\w*)\b/i.test(claim.clean) &&
+      /\bboth\b.+\band\b/i.test(claim.clean) && /\bor\b/i.test(best.text))
+    return unsure("The passage lists alternatives. Check whether both conditions are required.");
   const temporalBounds = [
     [/\b(?:most recent|latest|last)\s+(?:available\s+)?(?:year|period|date|wave|survey|record|data)\b/i,
      /\b(?:more recent|newer|later|subsequent)\s+(?:available\s+)?(?:years?|periods?|dates?|waves?|surveys?|records?|data)\b/i],
