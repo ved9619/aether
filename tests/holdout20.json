@@ -1,0 +1,142 @@
+[
+  {
+    "field": "hearing research",
+    "pmc": "PMC11975182",
+    "doi": "10.1111/coa.14268",
+    "positive": "The team applied the CLB procedure independently to each ear when identifying possible NIHL cases",
+    "negative": "The team pooled both ears before applying the CLB procedure to identify NIHL cases"
+  },
+  {
+    "field": "hearing research",
+    "pmc": "PMC11396291",
+    "doi": "10.1186/s13023-024-03299-3",
+    "positive": "One patient was late to begin walking and one reported a negative hearing screen at birth",
+    "negative": "No patient experienced delayed walking"
+  },
+  {
+    "field": "hearing research",
+    "pmc": "PMC11486336",
+    "doi": "10.1080/07853890.2024.2411014",
+    "positive": "ETLs did not differ significantly between ears",
+    "negative": "ETLs differed significantly between ears"
+  },
+  {
+    "field": "hearing research",
+    "pmc": "PMC11445684",
+    "doi": "10.1001/jamanetworkopen.2024.36723",
+    "positive": "The study definition of hypertension included self-reported treated hypertension or blood pressure above 140/90 mm Hg",
+    "negative": "The study definition required both self-reported treated hypertension and blood pressure above 140/90 mm Hg"
+  },
+  {
+    "field": "hearing research",
+    "pmc": "PMC11755536",
+    "doi": "10.3390/audiolres15010002",
+    "positive": "A single positive diagnostic criterion was sufficient for a cCMV diagnosis",
+    "negative": "A cCMV diagnosis required every diagnostic criterion to be positive"
+  },
+  {
+    "field": "learning motivation",
+    "pmc": "PMC11487975",
+    "doi": "10.1186/s12909-024-06177-5",
+    "positive": "Participants filled out the shortened MEQ along with the MSLQ",
+    "negative": "Participants completed the MSLQ but did not complete the MEQ"
+  },
+  {
+    "field": "learning motivation",
+    "pmc": "PMC11683091",
+    "doi": "10.3389/fpsyg.2024.1447680",
+    "positive": "Greater autonomy and control over learning were linked to significant gains in student self-efficacy",
+    "negative": "Greater autonomy and control over learning were linked to significant declines in student self-efficacy"
+  },
+  {
+    "field": "learning motivation",
+    "pmc": "PMC11526294",
+    "doi": "10.1590/1518-8345.6919.4338",
+    "positive": "Respondents could choose from three options including an intermediate response of more or less true",
+    "negative": "Each item allowed only a binary true or false response"
+  },
+  {
+    "field": "learning motivation",
+    "pmc": "PMC11581323",
+    "doi": "10.1371/journal.pone.0314088",
+    "positive": "Confidence in personal abilities made external rewards more appealing and strengthened extrinsic motivation",
+    "negative": "Confidence in personal abilities made external rewards less appealing and weakened extrinsic motivation"
+  },
+  {
+    "field": "learning motivation",
+    "pmc": "PMC11568340",
+    "doi": "10.1038/s41598-024-79776-3",
+    "positive": "Highly proactive individuals typically show greater motivation to learn because they seek personal growth and pursue goals",
+    "negative": "Highly proactive individuals typically show less motivation to learn because they avoid pursuing goals"
+  },
+  {
+    "field": "water scarcity",
+    "pmc": "PMC11336099",
+    "doi": "10.1038/s41467-024-51302-z",
+    "positive": "Global AFirstWS rose from the 1930s and peaked around the 1980s",
+    "negative": "Global AFirstWS peaked around the 1930s and fell continuously through the 1980s"
+  },
+  {
+    "field": "water scarcity",
+    "pmc": "PMC11681686",
+    "doi": "10.1186/s12870-024-05751-9",
+    "positive": "The correlogram used circle size and color to convey positive and negative correlations",
+    "negative": "The correlogram used only numeric labels without color or size cues to indicate correlation direction"
+  },
+  {
+    "field": "water scarcity",
+    "pmc": "PMC11219772",
+    "doi": "10.1038/s41598-024-65155-5",
+    "positive": "Total abstraction equaled total withdrawal and fell short of gross demand",
+    "negative": "Total abstraction exceeded gross demand"
+  },
+  {
+    "field": "water scarcity",
+    "pmc": "PMC11644549",
+    "doi": "10.3390/plants13233354",
+    "positive": "Both seed yield and biological yield declined significantly in untreated plants facing mild to severe water scarcity",
+    "negative": "Untreated plants experiencing mild to severe water scarcity showed a significant increase in both seed and biological yield"
+  },
+  {
+    "field": "water scarcity",
+    "pmc": "PMC11227540",
+    "doi": "10.1038/s41467-024-49929-z",
+    "positive": "The most cost-effective management strategy was investment in wastewater treatment plants",
+    "negative": "Investment in wastewater treatment plants was the least cost-effective management strategy"
+  },
+  {
+    "field": "physical fitness",
+    "pmc": "PMC11682354",
+    "doi": "10.1038/s41598-024-82610-5",
+    "positive": "Lung capacity and standing long jump scores differed significantly between pretest and posttest",
+    "negative": "Lung capacity and standing long jump scores were unchanged between pretest and posttest"
+  },
+  {
+    "field": "physical fitness",
+    "pmc": "PMC11457409",
+    "doi": "10.1186/s12889-024-20237-x",
+    "positive": "The authors reported all data using means and standard deviations",
+    "negative": "The authors reported all data using medians and interquartile ranges"
+  },
+  {
+    "field": "physical fitness",
+    "pmc": "PMC11609571",
+    "doi": "10.3389/fpubh.2024.1473775",
+    "positive": "Average household income was significantly and positively correlated with physical cultural capital",
+    "negative": "Average household income was significantly and negatively correlated with physical cultural capital"
+  },
+  {
+    "field": "physical fitness",
+    "pmc": "PMC11619429",
+    "doi": "10.1186/s12887-024-04929-2",
+    "positive": "The team examined the full texts of the remaining 318 citations in greater detail",
+    "negative": "The team reviewed only abstracts for the remaining 318 citations"
+  },
+  {
+    "field": "physical fitness",
+    "pmc": "PMC11628724",
+    "doi": "10.1002/hsr2.70243",
+    "positive": "Mean ages in the early middle and late adolescent athlete groups were 12 and 15.8 and 18.7 years respectively",
+    "negative": "Early adolescent athletes averaged 18.7 years while late adolescent athletes averaged 12 years"
+  }
+]

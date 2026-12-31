@@ -470,6 +470,15 @@ export function verdict(claim) {
   const inverted = best.deep && best.support >= 0.97 && a && b &&
     a[1] === b[4] && a[4] === b[1] && a[3] === b[3] && a[2] !== b[2];
   // High similarity can survive a reversal of a single adjective.
+  const temporalBounds = [
+    [/\b(?:most recent|latest|last)\s+(?:available\s+)?(?:year|period|date|wave|survey|record|data)\b/i,
+     /\b(?:more recent|newer|later|subsequent)\s+(?:available\s+)?(?:years?|periods?|dates?|waves?|surveys?|records?|data)\b/i],
+    [/\b(?:earliest|first)\s+(?:available\s+)?(?:year|period|date|wave|survey|record|data)\b/i,
+     /\b(?:earlier|prior|previous)\s+(?:available\s+)?(?:years?|periods?|dates?|waves?|surveys?|records?|data)\b/i],
+  ];
+  if (temporalBounds.some(([limit, beyond]) =>
+    limit.test(best.text) && beyond.test(claim.clean)))
+    return unsure("The source gives a time boundary. Check whether the claim assumes information beyond that boundary.");
   const polarities = [
     [/\binclud(?:e[ds]?|ing)\b/i, /\bexclud(?:e[ds]?|ing)\b/i],
     [/\b(enhanc\w+|increas\w+|boost\w*|rais\w+|grow\w*)\b/i,

@@ -294,3 +294,10 @@ groupsCheck.hits[0].text = "Deviations were not greater than 3 units.";
 assert.equal(verdict(groupsCheck).level, "match");
 groupsCheck.clean = "Deviations were greater than 3 units.";
 assert.notEqual(verdict(groupsCheck).level, "match");
+const timeLimit = {
+  clean: "The team used 2012 despite having newer records.",
+  hits: [{...scaleClaim.hits[0], text: "2012 was the latest year with usable records."}],
+};
+assert.equal(verdict(timeLimit).level, "review");
+timeLimit.clean = "The latest available year was 2012.";
+assert.equal(verdict(timeLimit).level, "match");
