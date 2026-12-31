@@ -260,3 +260,22 @@ const countCheck = {
 assert.equal(verdict(countCheck).level, "conflict");
 countCheck.hits[0].text = "The network contains a stack of N = 6 identical filters.";
 assert.equal(verdict(countCheck).level, "review");
+
+const { expandCounts } = await import("../workspace/claims.mjs");
+assert.equal(expandCounts("340M parameters"), "340 million parameters");
+assert.equal(expandCounts("5M solution"), "5M solution");
+const sizeClaim = {
+  clean: "The study included 5 billion records.",
+  hits: [{...scaleClaim.hits[0], text: "The study included 5M records."}],
+};
+assert.equal(verdict(sizeClaim).level, "review");
+sizeClaim.clean = "The study included 5 million records.";
+assert.equal(verdict(sizeClaim).level, "match");
+const citedWork = [{number: 1, year: 2020, authors: ["Lee, J."], auto: true,
+  pages: ["The design improves stability."]}];
+const attributed = findClaim("The design introduced by Lee et al. (2020) improves stability [1].",
+  indexSources(citedWork), citedWork);
+assert.equal(attributed.clean, "The design improves stability.");
+const wrongAuthor = findClaim("The design introduced by Doe et al. (2020) improves stability [1].",
+  indexSources(citedWork), citedWork);
+assert.equal(verdict(wrongAuthor).level, "unavailable");
