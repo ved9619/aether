@@ -1,5 +1,6 @@
 import {
   indexSources,
+  abstractWindows,
   countEvidence,
   expandCounts,
   splitEssay,
@@ -212,7 +213,11 @@ async function semanticSearch(claims, deep) {
       const sorted = c.candidates
         .filter((h) => h.anchor || h.similarity >= 0.55 || c.hits.includes(h) || countEvidence(c.clean, h.text))
         .sort((a, b) => rank(b) - rank(a));
-      c.hits = sorted.slice(0, deep ? 6 : 3);
+      c.hits = sorted.filter(h => !h.window).slice(0, deep ? 6 : 3);
+      // Keep all single-sentence checks. Only accept a window as extra evidence
+      // when both sentences contribute and the complete quote is closely related.
+      const windowHit = sorted.find(h => h.window && h.similarity >= 0.62);
+      if (windowHit && c.hits.length) c.hits.push(windowHit);
       if (cache.size > 1024) cache.clear();
     }
   } finally {
@@ -235,6 +240,8 @@ async function run({ essay, sources, mode }) {
   send();
   if (mode !== "text") {
     try {
+      if (["deep", "large"].includes(mode))
+        for (const c of claims) c.candidates?.push(...abstractWindows(c, sources));
       await semanticSearch(claims, ["deep", "large"].includes(mode));
     } catch (error) {
       console.warn("Using lexical retrieval", error.message);

@@ -329,3 +329,24 @@ assert.equal(verdict({...compound, uncited:true}).level,"uncited");
 assert.equal(verdict({...compound, multiple:true}).level,"review");
 assert.equal(verdict({clean:"Income rather than employment predicted the outcome.",
   hits:[{text:"Income predicted the outcome."}]}).reason.includes("both sides"), true);
+
+import { abstractWindows } from "../workspace/claims.mjs";
+const abstract = "The survey recorded travel time. Riders reported shorter commutes.";
+const open = [{auto:true, number:1, pages:[abstract]}];
+const linked = findClaim("Survey riders reported shorter travel time [1].",indexSources(open),open,true);
+assert.deepEqual(abstractWindows(linked,open).map(h => h.text), [abstract]);
+assert.deepEqual(abstractWindows(linked,[{auto:true,pages:[abstract.replace(". ",".\n")]}]),[]);
+assert.deepEqual(abstractWindows({...linked,multiple:true},open),[]);
+assert.deepEqual(abstractWindows({...linked,uncited:true},open),[]);
+
+const measured = {clean:"Atlas-7 has 12 million sensors.", hits:[
+  {page:1, deep:true, support:0.94, contradiction:0.01,
+    text:"We tested the 12 million sensor Atlas-7 alongside its predecessors."},
+  {page:2, support:0.92, contradiction:0.01, text:"Atlas-7 has 12 million sensors in this configuration."},
+  {page:3, contradiction:0.92, text:"We used smaller devices with 4 million sensors compared with Atlas-7."},
+]};
+assert.equal(verdict(measured).level,"match");
+measured.hits[2].text="Atlas-7 actually has 4 million sensors.";
+assert.notEqual(verdict(measured).level,"match");
+measured.clean="Atlas-7 has 22 million sensors.";
+assert.notEqual(verdict(measured).level,"match");

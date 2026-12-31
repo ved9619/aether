@@ -10,7 +10,9 @@ if "public" not in sys.argv:
     threading.Thread(target=server.serve_forever, daemon=True).start()
     url = "http://127.0.0.1:%d/" % server.server_port
 with sync_playwright() as pw:
-    b = pw.chromium.launch(channel="chrome")
+    b = (pw.firefox.launch() if "--firefox" in sys.argv else
+         pw.webkit.launch() if "--webkit" in sys.argv else
+         pw.chromium.launch(channel="chrome"))
     p = b.new_page(viewport=dict(width=1440, height=930))
     p.set_default_timeout(20000)
     errors = []
@@ -19,7 +21,11 @@ with sync_playwright() as pw:
     p.goto(url + "#guide=0")
     for i in range(2):
         c = p.locator("article").nth(i)
-        c.locator(".more summary").click()
+        c.locator(".more summary").evaluate("el => el.scrollIntoView({block: 'center', behavior: 'instant'})")
+        if "--webkit" in sys.argv:
+            c.locator(".more summary").press("Enter")
+        else:
+            c.locator(".more summary").click()
         c.get_by_text("Add to project").click()
         if not i:
             p.fill(".projectPick input", "Literature review")
@@ -244,7 +250,8 @@ with sync_playwright() as pw:
     p.wait_for_selector("#results .missing")
     assert "Abstract only" in p.inner_text("#papers")
     variant = "pdf"
-    sample = b.new_page()
+    printer = pw.chromium.launch(channel="chrome")
+    sample = printer.new_page()
     sample.set_content(
         "<h1>Solar power</h1><p>"
         + "A rooftop study in summer. " * 40
@@ -254,6 +261,7 @@ with sync_playwright() as pw:
     )
     pdf = sample.pdf()
     sample.close()
+    printer.close()
     p.route(
         "https://arxiv.org/pdf/**",
         lambda route: route.fulfill(content_type="application/pdf", body=pdf),
