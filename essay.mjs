@@ -62,7 +62,7 @@ function preview() {
     $("autoDemo").hidden = !online();
   }
   if (!online()) return;
-  const { entries, body } = parseEssay($("essay").value);
+  const { entries, body, recovered } = parseEssay($("essay").value);
   $("detected").textContent = entries.length
     ? entries.length +
       (entries.length === 1 ? " reference" : " references") +
@@ -72,6 +72,8 @@ function preview() {
     $("detected").textContent =
       entries.length +
       " references found but no inline citations. Add [1] or (Author, year) after claims.";
+  if (recovered) $("detected").textContent =
+    entries.length + " references · " + recovered + " inferred footnotes · Check numbering";
   $("queries").replaceChildren();
   for (const e of entries)
     add($("queries"), "li", "[" + e.number + "] " + (e.error || e.query));
@@ -260,6 +262,7 @@ function filterClaims() {
     row.hidden = !(
       value === "all" ||
       value === level ||
+      (value === "cited" && level !== "uncited") ||
       (value === "linked" && !["uncited", "unavailable"].includes(level)) ||
       (value === "attention" &&
         ["conflict", "contradicted", "review", "missing"].includes(level))
@@ -292,6 +295,10 @@ $("expandClaims").onclick = () => {
   updateExpansion();
 };
 function draw(claims) {
+  if (!results.length && claims.length >= 10) {
+    const cited = claims.filter(c => c.level !== "uncited").length;
+    if (cited && cited < claims.length / 2) $("claimFilter").value = "cited";
+  }
   results = claims;
   const open = new Set(
     [...$("results").children].flatMap((el, i) => (el.open ? [i] : [])),
@@ -498,6 +505,13 @@ function analyze(essay, mode) {
           wasm: "Local AI · CPU",
           text: "Passages only · no model needed",
         }[data.used];
+        const linked = results.filter(c => !["uncited", "unavailable"].includes(c.level));
+        if (!linked.length && results.length) {
+          status(results.every(c => c.uncited)
+            ? "No citations linked. AI did not run. Add [1] or (Author, year) after a sourced claim."
+            : "No linked source text available. Check the references or paste source passages.");
+          return;
+        }
         status(
           engine +
             " · " +
