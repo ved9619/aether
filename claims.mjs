@@ -471,6 +471,7 @@ export function verdict(claim) {
     a[1] === b[4] && a[4] === b[1] && a[3] === b[3] && a[2] !== b[2];
   // High similarity can survive a reversal of a single adjective.
   const polarities = [
+    [/\binclud(?:e[ds]?|ing)\b/i, /\bexclud(?:e[ds]?|ing)\b/i],
     [/\b(enhanc\w+|increas\w+|boost\w*|rais\w+|grow\w*)\b/i,
      /\b(reduc\w+|decreas\w+|declin\w+|lower\w*|diminish\w*)\b/i],
     [/\bpositive\b/i, /\bnegative\b/i],
@@ -500,13 +501,31 @@ export function verdict(claim) {
     return unsure(
       "The source limits this finding to a particular condition. Verify that the claim preserves it.",
     );
+  // Compare negation in the relevant clause. "Not greater than"
+  // expresses an upper bound, while "whether ... or not" is conditional.
+  let scoped = best.text;
+  if (best.deep && best.support >= 0.95 && best.contradiction < 0.02) {
+    if (/\bat most\b/i.test(claim.clean))
+      scoped = scoped.replace(/\bnot (?:greater|more) than\b/gi, "at most");
+    if (/\b(?:unchanged|same|unaffected)\b/i.test(claim.clean) &&
+        /\bwhether\b[^.!?]*\bor not\b/i.test(scoped))
+      scoped = scoped.replace(/\bor not\b/gi, "");
+    const range = claim.clean.match(/\bbetween (\d+) and (\d+)\b/i);
+    if (range) {
+      const bands = scoped.split(/,\s*(?:and\s+)?(?=\d+\s*[-–]\s*\d+)/);
+      const selected = bands.filter(t => new RegExp("\\b" + range[1] +
+        "\\s*[-–]\\s*" + range[2] + "\\b").test(t));
+      if (bands.length > 1 && selected.length === 1 && !neg(bands[0].split(/\d+\s*[-–]/)[0]))
+        scoped = selected[0];
+    }
+  }
   if (
     neg(claim.clean) !== neg(
       best.deep && best.support >= 0.97
-        ? best.text
+        ? scoped
             .replace(/\(\s*(?:no\s*(?:or|\/|,)\s*yes|yes\s*(?:or|\/|,)\s*no)\s*\)/gi, "")
             .replace(/\b0\s*=\s*no\s+(?=\w)/gi, "0 = ")
-        : best.text,
+        : scoped,
     ) &&
     !(
       best.deep &&
