@@ -12,9 +12,10 @@ const add = (node, tag, text, cls = "") => {
 const labels = {
   match: "Supported",
   review: "Needs review",
+  partial: "Partially supported",
   contradicted: "Contradicted",
   conflict: "Possible conflict",
-  missing: "No passage found",
+  missing: "Insufficient evidence",
   unavailable: "Source unavailable",
   uncited: "No citation linked",
 };
@@ -254,6 +255,26 @@ function evidence(h) {
           : "")
   );
 }
+function suggestSearch(item, text) {
+  const panel = add(item, "details", "", "context");
+  add(panel, "summary", "Find possible sources");
+  add(panel, "p", "Edit the keywords before searching. Discover sends the terms below to research indexes and may save them in browser history. Suggestions are not verified citations.");
+  const input = add(panel, "input", "");
+  input.setAttribute("aria-label", "Search keywords");
+  input.maxLength = 120;
+  input.autocomplete = "off";
+  input.spellcheck = false;
+  input.value = [...new Set(text.toLowerCase().match(/\p{L}{5,}/gu) || [])]
+    .filter(t => !/^(these|those|could|would|which|their|there|about|study|found|using|shows)$/.test(t))
+    .slice(0, 5).join(" ").slice(0,120);
+  const button = add(panel, "button", "Send keywords to Discover ↗");
+  button.type = "button";
+  button.onclick = () => {
+    const q = input.value.trim();
+    if (!q) return input.focus();
+    window.open("./discover.html#" + new URLSearchParams({q}), "_blank", "noopener,noreferrer");
+  };
+}
 function filterClaims() {
   const value = $("claimFilter").value;
   let shown = 0;
@@ -265,7 +286,7 @@ function filterClaims() {
       (value === "cited" && level !== "uncited") ||
       (value === "linked" && !["uncited", "unavailable"].includes(level)) ||
       (value === "attention" &&
-        ["conflict", "contradicted", "review", "missing"].includes(level))
+        ["conflict", "contradicted", "review", "partial", "missing"].includes(level))
     );
     if (!row.hidden) shown++;
   }
@@ -321,6 +342,7 @@ function draw(claims) {
     add(summary, "b", labels[c.level]);
     add(summary, "span", c.raw);
     add(item, "p", c.reason);
+    if (c.level === "uncited") suggestSearch(item, c.clean);
     for (const hit of c.hits) {
       add(item, "h3", evidence(hit));
       add(item, "blockquote", hit.text);

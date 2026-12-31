@@ -68,6 +68,7 @@ function sentences(text) {
     .map((x) => x.trim())
     .filter(Boolean);
 }
+const statistics = new WeakMap();
 export function indexSources(sources) {
   const rows = [];
   sources.forEach((s, i) =>
@@ -87,6 +88,15 @@ export function indexSources(sources) {
       }
     }),
   );
+  // Binary term frequencies prevent keyword repetition dominating short passages.
+  const stats = sources.map(() => ({ n: 0, length: 0, df: new Map() }));
+  for (const row of rows) {
+    const stat = stats[row.source];
+    stat.n++;
+    stat.length += row.keys.size;
+    for (const key of row.keys) stat.df.set(key, (stat.df.get(key) || 0) + 1);
+  }
+  statistics.set(rows, stats);
   return rows;
 }
 export function splitEssay(text) {
@@ -171,8 +181,14 @@ export function findClaim(raw, rows, sources, semantic = false, limit = 8) {
     .filter(t => !clean.startsWith(t) && !/^[A-Z]+$/.test(t)) : [];
   for (const row of rows) {
     if (ids.length && !ids.includes(row.source)) continue;
-    let common = 0;
-    for (const k of keys) if (row.keys.has(k)) common++;
+    const stat = statistics.get(rows)?.[row.source];
+    let common = 0, weight = 0;
+    for (const k of keys) if (row.keys.has(k)) {
+      common++;
+      if (stat) weight += Math.log((stat.n + 1) / (stat.df.get(k) + 0.5));
+    }
+    const bm25 = stat && weight ? weight * 2.2 /
+      (1 + 1.2 * (0.25 + 0.75 * row.keys.size * stat.n / stat.length)) : 0;
     const exact = !row.fragment && normalize(row.text) === normalize(clean);
     const coverage = common / keys.size;
     if (base.uncited && !exact && (common < 3 || coverage < 0.55)) continue;
@@ -183,7 +199,7 @@ export function findClaim(raw, rows, sources, semantic = false, limit = 8) {
         semantic &&
         !base.multiple &&
         !base.uncited &&
-        (common || rows.length <= 40)
+        (common || (stat?.n ?? rows.length) <= 40)
       )
     )
       continue;
@@ -191,6 +207,7 @@ export function findClaim(raw, rows, sources, semantic = false, limit = 8) {
     const anchor = anchors.some(t => row.keys.has(t.toLowerCase()));
     hits.push({
       anchor,
+      bm25,
       source,
       page,
       text,
@@ -202,12 +219,20 @@ export function findClaim(raw, rows, sources, semantic = false, limit = 8) {
     });
   }
   hits.sort((a, b) => b.score - a.score);
+  // Reciprocal rank fusion changes retrieval only, never NLI confidence.
+  let candidates;
+  if (semantic) {
+    const ranks = new Map([...hits].sort((a,b) => b.bm25 - a.bm25).map((h,i) => [h,i]));
+    const fused = new Map(hits.map((h,i) => [h, (i === 0 ? 1 : 0) +
+      1 / (12 + i) + 1.2 / (12 + ranks.get(h))]));
+    candidates = [...hits].sort((a,b) => fused.get(b) - fused.get(a)).slice(0, limit);
+  }
   const lexical = hits.filter(
     (h) => h.exact || (h.common >= 2 && h.coverage >= 0.25),
   );
   return {
     ...base,
-    candidates: semantic ? hits.slice(0, limit) : undefined,
+    candidates,
     hits: lexical.slice(0, 3),
     reason: lexical.length
       ? ""
@@ -371,7 +396,29 @@ function swappedQuantities(claim, passage) {
     );
   });
 }
+// Only split explicit independent clauses. Never promote a whole claim from a part.
+export function clauses(text) {
+  const parts = text.split(/;\s+|,\s+(?:and|but|whereas|while)\s+/i);
+  return parts.length === 2 && parts.every(t =>
+    words(t).size >= 3 && /\b(?:is|are|was|were|has|have|had|\w{3,}ed)\b/i.test(t))
+    ? parts : [];
+}
 export function verdict(claim) {
+  const result = wholeVerdict(claim);
+  if (result.level !== "review" || claim.multiple) return result;
+  const parts = clauses(claim.clean);
+  if (parts.length) {
+    const matches = parts.map(t => claim.hits.find(h =>
+      !h.fragment && normalize(h.text) === normalize(t)));
+    if (matches.filter(Boolean).length === 1) {
+      const i = matches.findIndex(Boolean);
+      return {level:"partial", reason:"The source contains “" + parts[i] +
+        "”. Check the remaining statement separately: “" + parts[1-i] + "”."};
+    }
+  }
+  return result;
+}
+function wholeVerdict(claim) {
   if (claim.unavailable) return { level: "unavailable", reason: claim.reason };
   if (claim.uncited)
     return {
@@ -520,7 +567,7 @@ export function verdict(claim) {
       !/\bpower\b/i.test(best.text))
     return unsure("The passage discusses robustness. It does not establish the claim about statistical power. Check the full paper for a power comparison.");
   const contrast = claim.clean.split(/\brather than\b/i);
-  if (contrast.length === 2 && neg(contrast[1]) && !neg(contrast[0]) && !neg(best.text))
+  if (contrast.length === 2 && !neg(contrast[0]) && !neg(best.text))
     return unsure("Check both sides of the comparison. The closest passage may support the first part without establishing the alternative was rejected.");
   // Compare negation in the relevant clause. "Not greater than"
   // expresses an upper bound, while "whether ... or not" is conditional.

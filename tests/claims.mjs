@@ -320,3 +320,12 @@ for (const [sentence, passage, reason] of [
   assert.equal(result.level, "review");
   assert.match(result.reason, reason);
 }
+
+const part = "Patient satisfaction increased after treatment";
+const compound = {clean:part + ", but hospital admissions decreased after discharge.",
+  hits:[{text:part+".", support:0.1}]};
+assert.equal(verdict(compound).level,"partial");
+assert.equal(verdict({...compound, uncited:true}).level,"uncited");
+assert.equal(verdict({...compound, multiple:true}).level,"review");
+assert.equal(verdict({clean:"Income rather than employment predicted the outcome.",
+  hits:[{text:"Income predicted the outcome."}]}).reason.includes("both sides"), true);

@@ -229,6 +229,7 @@ with sync_playwright() as pw:
         )
 
     p.route("https://www.ebi.ac.uk/**", article)
+    p.route("https://pmc-oa-opendata.s3.amazonaws.com/**", article)
     p.fill(
         "#essay", "Peak production occurred at noon [1].\nReferences\n[1] 10.1234/solar"
     )
@@ -323,6 +324,13 @@ with sync_playwright() as pw:
     p.wait_for_function("!document.querySelector('#start').disabled")
     p.click("#expandClaims")
     assert p.locator("#results > details:not([open])").count() == 0
+    p.evaluate("window.open = url => {window.proposedSearch = url}")
+    p.get_by_text("Find possible sources", exact=True).click()
+    assert not p.evaluate("window.proposedSearch")
+    p.get_by_label("Search keywords", exact=True).fill("solar energy")
+    p.get_by_text("Send keywords to Discover ↗", exact=True).click()
+    assert p.evaluate("window.proposedSearch") == "./discover.html#q=solar+energy"
+    assert len(lookups) == 1
     p.click("#expandClaims")
     assert p.locator("#results > details[open]").count() == 0
     with p.expect_download() as review:
