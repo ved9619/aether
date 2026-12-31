@@ -515,6 +515,13 @@ export function verdict(claim) {
     return unsure(
       "The source limits this finding to a particular condition. Verify that the claim preserves it.",
     );
+  // Explain incomplete evidence before treating conditional wording as a reversal.
+  if (/\bpower\b/i.test(claim.clean) && /\brobustness\b/i.test(best.text) &&
+      !/\bpower\b/i.test(best.text))
+    return unsure("The passage discusses robustness. It does not establish the claim about statistical power. Check the full paper for a power comparison.");
+  const contrast = claim.clean.split(/\brather than\b/i);
+  if (contrast.length === 2 && neg(contrast[1]) && !neg(contrast[0]) && !neg(best.text))
+    return unsure("Check both sides of the comparison. The closest passage may support the first part without establishing the alternative was rejected.");
   // Compare negation in the relevant clause. "Not greater than"
   // expresses an upper bound, while "whether ... or not" is conditional.
   let scoped = best.text;
