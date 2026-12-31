@@ -129,3 +129,18 @@ assert.equal(footnotes.entries[2].web, "https://example.org");
 assert.match(footnotes.body, /result\. \[1\]/);
 assert.match(footnotes.body, /finding \[2\]/);
 assert.match(footnotes.body, /CO²/);
+
+const lookup = async (title) => {
+  const { entries } = parseEssay("An example [1].\nReferences\n[1] Lee et al. (2021). " + title + ". arXiv:2001.12345");
+  return resolveEntry(entries[0], new AbortController().signal, true);
+};
+global.fetch = async (url) => {
+  if (url !== "./guides.json") throw Error("Offline");
+  return Response.json({"2001.12345": {
+    id: "2001.12345", title: "Research on River Systems", year: 2020, authors: ["Lee, Jane"],
+  }});
+};
+const recovered = await lookup("Research on River Systems");
+assert.ok(recovered.links);
+assert.match(recovered.note, /2020/);
+assert.equal((await lookup("Unrelated Work on Trees")).links, undefined);

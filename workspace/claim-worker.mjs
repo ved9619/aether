@@ -1,5 +1,6 @@
 import {
   indexSources,
+  countEvidence,
   splitEssay,
   findClaim,
   rerank,
@@ -95,6 +96,7 @@ async function semanticSearch(claims, deep) {
           .reduce((sum, v, k) => sum + v * vector[k], 0);
       const quantities = c.clean.match(/\b\d+(?:\.\d+)?%?/g) || [];
       const rank = (h) =>
+        (countEvidence(c.clean, h.text) ? 1 : 0) +
         h.similarity +
         0.15 * h.coverage +
         (quantities.length &&
@@ -106,7 +108,7 @@ async function semanticSearch(claims, deep) {
           ? 0.1
           : 0);
       const sorted = c.candidates
-        .filter((h) => h.similarity >= 0.55 || c.hits.includes(h))
+        .filter((h) => h.similarity >= 0.55 || c.hits.includes(h) || countEvidence(c.clean, h.text))
         .sort((a, b) => rank(b) - rank(a));
       c.hits = sorted.slice(0, deep ? 6 : 3);
       if (cache.size > 1024) cache.clear();

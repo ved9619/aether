@@ -250,3 +250,13 @@ const reversal = {
   hits: [{ ...dual.hits[0], text: "Digital payments enhanced revenue." }],
 };
 assert.equal(verdict(reversal).level, "review");
+
+assert.deepEqual(splitEssay("An Introduction to Research\n\nEvidence matters [1]."), ["Evidence matters [1]."]);
+assert.equal(splitEssay("An Introduction [1].\n\nEvidence matters.").length, 2);
+const countCheck = {
+  clean: "The original instrument contained twelve identical filters.",
+  hits: [{ text: "The instrument contains a stack of N = 6 identical filters." }],
+};
+assert.equal(verdict(countCheck).level, "conflict");
+countCheck.hits[0].text = "The network contains a stack of N = 6 identical filters.";
+assert.equal(verdict(countCheck).level, "review");
