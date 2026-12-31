@@ -1,0 +1,142 @@
+[
+  {
+    "field": "kidney disease",
+    "pmc": "PMC11610343",
+    "doi": "10.1080/0886022x.2024.2432541",
+    "positive": "The researchers defined PVD using ultrasound evidence of arterial disease outside the heart",
+    "negative": "PVD was defined solely by arterial disease within the heart"
+  },
+  {
+    "field": "kidney disease",
+    "pmc": "PMC11590276",
+    "doi": "10.1186/s12913-024-11953-6",
+    "positive": "The cost analysis used 2019 because it was the latest year with complete pathology data",
+    "negative": "The authors chose 2019 despite having complete pathology data for more recent years"
+  },
+  {
+    "field": "kidney disease",
+    "pmc": "PMC12734897",
+    "doi": "10.1097/itx.0000000000000076",
+    "positive": "Patients with CKD-aP appear to have elevated inflammatory marker levels",
+    "negative": "Patients with CKD-aP appear to have lower inflammatory marker levels"
+  },
+  {
+    "field": "kidney disease",
+    "pmc": "PMC11639517",
+    "doi": "10.1590/1806-9282.20240644",
+    "positive": "The authors reported that the typical working age population accounted for 86.91% of the sample",
+    "negative": "The authors reported that the typical working age population accounted for 68.91% of the sample"
+  },
+  {
+    "field": "kidney disease",
+    "pmc": "PMC11596093",
+    "doi": "10.1093/ndt/gfae091",
+    "positive": "The researchers excluded interactions backed solely by co-occurrence or computational gene fusion or neighborhood expression data",
+    "negative": "The researchers retained interactions supported only by co-occurrence data"
+  },
+  {
+    "field": "reading comprehension",
+    "pmc": "PMC11674485",
+    "doi": "10.3390/brainsci14121174",
+    "positive": "The control group consistently scored higher than the RCD group",
+    "negative": "The RCD group consistently scored higher than the controls"
+  },
+  {
+    "field": "reading comprehension",
+    "pmc": "PMC11765946",
+    "doi": "10.3390/jintelligence13010004",
+    "positive": "The team explained the study aims and details to officials at each university-associated senior club",
+    "negative": "The team withheld the study aims from senior club officials"
+  },
+  {
+    "field": "reading comprehension",
+    "pmc": "PMC10982812",
+    "doi": "10.3389/fpsyt.2024.1292018",
+    "positive": "VIQ did not differ significantly between AUT-EXP and AUT-WLC",
+    "negative": "There was a statistically significant difference in VIQ between AUT-EXP and AUT-WLC"
+  },
+  {
+    "field": "reading comprehension",
+    "pmc": "PMC11506231",
+    "doi": "10.3390/children11101245",
+    "positive": "The study found no statistically significant relationship between rates of omission and commission errors",
+    "negative": "The study found a statistically significant relationship between rates of omission and commission errors"
+  },
+  {
+    "field": "reading comprehension",
+    "pmc": "PMC10785498",
+    "doi": "10.1186/s12888-023-05372-w",
+    "positive": "Heightened frontal lobe activity is frequently linked to compulsive disorders",
+    "negative": "Heightened frontal lobe activity is unrelated to compulsive disorders"
+  },
+  {
+    "field": "microplastics",
+    "pmc": "PMC11643646",
+    "doi": "10.3390/molecules29235776",
+    "positive": "Animals relying on spatial strategies scored higher on the cognitive index than animals using serial or failure strategies",
+    "negative": "Animals using serial strategies scored higher on the cognitive index than those using spatial strategies"
+  },
+  {
+    "field": "microplastics",
+    "pmc": "PMC11891633",
+    "doi": "10.1002/anie.202421438",
+    "positive": "The team chose PVC1 for further investigation because it was the most abundant of the similar sequences",
+    "negative": "The team chose PVC1 because it was the least abundant of the similar sequences"
+  },
+  {
+    "field": "microplastics",
+    "pmc": "PMC11644253",
+    "doi": "10.3390/polym16233271",
+    "positive": "The vertical coordinate was measured in centimeters with upward defined as positive",
+    "negative": "The vertical coordinate was defined as positive in the downward direction"
+  },
+  {
+    "field": "microplastics",
+    "pmc": "PMC11564128",
+    "doi": "10.1002/ece3.70041",
+    "positive": "The researchers also assessed extracellular \u03b2-glucosidase activity as an additional indicator related to bacterial community structure",
+    "negative": "The researchers excluded extracellular \u03b2-glucosidase activity from their measurements"
+  },
+  {
+    "field": "microplastics",
+    "pmc": "PMC11678566",
+    "doi": "10.3390/molecules29245987",
+    "positive": "Lake water lacks specific standards for COD BOD and TOC",
+    "negative": "Specific standards for COD BOD and TOC were available for lake water"
+  },
+  {
+    "field": "occupational health",
+    "pmc": "PMC11661017",
+    "doi": "10.13075/ijomeh.1896.02349",
+    "positive": "Nationwide employee medical examinations fell by more than 1.7% from 2019 to 2022",
+    "negative": "Nationwide employee medical examinations rose by more than 1.7% from 2019 to 2022"
+  },
+  {
+    "field": "occupational health",
+    "pmc": "PMC11647026",
+    "doi": "10.3389/fpubh.2024.1514996",
+    "positive": "Physical workplace hazards were positively linked to muscle bone or joint pain",
+    "negative": "Physical workplace hazards were negatively linked to muscle bone or joint pain"
+  },
+  {
+    "field": "occupational health",
+    "pmc": "PMC11562672",
+    "doi": "10.23749/mdl.v115i5.16286",
+    "positive": "The authors assessed items using communalities ranging from 0 to 1 with larger values reflecting more communality",
+    "negative": "The authors assessed items using communalities ranging from 0 to 1 with larger values reflecting less communality"
+  },
+  {
+    "field": "occupational health",
+    "pmc": "PMC11371762",
+    "doi": "10.3389/fpubh.2024.1399081",
+    "positive": "The team evaluated n-Hexane exposure using the EPA model for non-carcinogenic risk",
+    "negative": "The team assessed n-Hexane using exclusively a carcinogenic risk model"
+  },
+  {
+    "field": "occupational health",
+    "pmc": "PMC12026343",
+    "doi": "10.1016/j.envint.2024.109209",
+    "positive": "Descriptive analysis of the responses included panel demographics and summary measures such as medians and interquartile ranges",
+    "negative": "Panel demographics were excluded from the descriptive analysis"
+  }
+]

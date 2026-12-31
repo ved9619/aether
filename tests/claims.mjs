@@ -283,3 +283,14 @@ stats.clean = "The average score was 1.18 with a standard deviation of 2.49.";
 assert.equal(verdict(stats).level, "review");
 stats.clean = "The average score was 2.49 with a standard deviation of 1.18.";
 assert.equal(verdict(stats).level, "match");
+
+const groupsCheck = {
+  clean: "The survey excludes part-time workers.",
+  hits: [{...scaleClaim.hits[0], text: "The survey includes part-time workers."}],
+};
+assert.equal(verdict(groupsCheck).level, "review");
+groupsCheck.clean = "Deviations were at most 3 units.";
+groupsCheck.hits[0].text = "Deviations were not greater than 3 units.";
+assert.equal(verdict(groupsCheck).level, "match");
+groupsCheck.clean = "Deviations were greater than 3 units.";
+assert.notEqual(verdict(groupsCheck).level, "match");
