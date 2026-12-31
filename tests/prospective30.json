@@ -1,0 +1,212 @@
+[
+  {
+    "field": "life satisfaction",
+    "pmc": "PMC11591536",
+    "doi": "10.3390/bs14111042",
+    "positive": "An average item-to-total correlation of 0.6 suggested moderate consistency among statements",
+    "negative": "An average item-to-total correlation of 0.6 indicated perfect consistency among statements"
+  },
+  {
+    "field": "life satisfaction",
+    "pmc": "PMC11466866",
+    "doi": "10.3389/fpsyg.2024.1434373",
+    "positive": "The authors noted limitations in earlier comparisons of the antecedents of LS and EWB",
+    "negative": "The authors found no prior studies comparing antecedents of LS and EWB"
+  },
+  {
+    "field": "life satisfaction",
+    "pmc": "PMC11706680",
+    "doi": "10.1017/pen.2024.4",
+    "positive": "The researchers used just the primary emotion scales despite additional experimental items in ANPS 3.1",
+    "negative": "The researchers analyzed every experimental item in ANPS 3.1"
+  },
+  {
+    "field": "life satisfaction",
+    "pmc": "PMC11727214",
+    "doi": "10.3390/diseases12120305",
+    "positive": "Only participants without ASD showed a significant inverse association",
+    "negative": "Only participants with ASD showed a significant inverse association"
+  },
+  {
+    "field": "life satisfaction",
+    "pmc": "PMC11617295",
+    "doi": "10.1016/j.ssmph.2024.101727",
+    "positive": "The researchers coded incomes between 50,000 and 60,000 NTD using the midpoint of 55,000 NTD",
+    "negative": "The researchers assigned incomes between 50,000 and 60,000 NTD a value of 60,000 NTD"
+  },
+  {
+    "field": "myopia",
+    "pmc": "PMC11463711",
+    "doi": "10.1167/tvst.13.10.11",
+    "positive": "High myopia prevalence rises more steeply when myopia itself is more prevalent",
+    "negative": "High myopia prevalence rises more slowly as myopia becomes more prevalent"
+  },
+  {
+    "field": "myopia",
+    "pmc": "PMC11587909",
+    "doi": "10.1167/iovs.65.13.49",
+    "positive": "The authors corrected for a mismatch between 8.8 years of average follow-up and the five-year age bands",
+    "negative": "The authors used 8.8-year age bands to match five years of average follow-up"
+  },
+  {
+    "field": "myopia",
+    "pmc": "PMC11538286",
+    "doi": "10.1038/s41598-024-78300-x",
+    "positive": "The team measured changes in axial length at the fovea even when stimulation was confined to the periphery",
+    "negative": "During peripheral stimulation axial length changes were measured exclusively in the periphery"
+  },
+  {
+    "field": "myopia",
+    "pmc": "PMC11669525",
+    "doi": "10.3389/fmed.2024.1483069",
+    "positive": "Four participants could be assessed for refraction only while wearing glasses",
+    "negative": "Four participants could be assessed for refraction only after removing their glasses"
+  },
+  {
+    "field": "myopia",
+    "pmc": "PMC11672007",
+    "doi": "10.1136/bjo-2024-325448",
+    "positive": "Higher FAR values indicate more school building space",
+    "negative": "Higher FAR values indicate less school building space"
+  },
+  {
+    "field": "urbanization",
+    "pmc": "PMC11663479",
+    "doi": "10.1002/ece3.70743",
+    "positive": "The researchers tested whether the groups had equal multivariate dispersions using betadisper",
+    "negative": "The team assumed equal multivariate dispersions without conducting a test"
+  },
+  {
+    "field": "urbanization",
+    "pmc": "PMC11334585",
+    "doi": "10.1186/s13071-024-06411-5",
+    "positive": "More than 45% of dogs had gone over a year without deworming",
+    "negative": "Less than 45% of dogs had gone over a year without deworming"
+  },
+  {
+    "field": "urbanization",
+    "pmc": "PMC11407305",
+    "doi": "10.1021/acsestwater.4c00214",
+    "positive": "A clockwise loop corresponded to a positive HI and a counterclockwise loop to a negative HI",
+    "negative": "A clockwise loop corresponded to a negative HI and a counterclockwise loop to a positive HI"
+  },
+  {
+    "field": "urbanization",
+    "pmc": "PMC11685899",
+    "doi": "10.1038/s41598-024-81712-4",
+    "positive": "Energy use was described as the most useful indicator of environmental contamination in Turkey",
+    "negative": "Energy use was described as the least useful indicator of environmental contamination in Turkey"
+  },
+  {
+    "field": "urbanization",
+    "pmc": "PMC10995124",
+    "doi": "10.1038/s41598-024-58625-3",
+    "positive": "A greater indicator value reflects a higher degree of land or population urbanization",
+    "negative": "A greater indicator value reflects a lower degree of land or population urbanization"
+  },
+  {
+    "field": "solar energy",
+    "pmc": "PMC11494216",
+    "doi": "10.1038/s41598-024-73769-y",
+    "positive": "Greater spring solar resources contribute to the resilience of the national electricity system in both scenarios",
+    "negative": "Greater spring solar resources undermine the resilience of the national electricity system in both scenarios"
+  },
+  {
+    "field": "solar energy",
+    "pmc": "PMC11442945",
+    "doi": "10.1038/s41598-024-74433-1",
+    "positive": "The Bahir Dar solar dataset could inform agricultural planning and decisions about solar panel placement",
+    "negative": "The dataset was described as unsuitable for agricultural planning or choosing solar panel locations"
+  },
+  {
+    "field": "solar energy",
+    "pmc": "PMC11935179",
+    "doi": "10.1002/smsc.202400167",
+    "positive": "Reducing InP thickness from 500 to 15 \u03bcm changed photo-generated current density by only about 3.17%",
+    "negative": "Reducing InP thickness from 500 to 15 \u03bcm changed photo-generated current density by about 31.7%"
+  },
+  {
+    "field": "solar energy",
+    "pmc": "PMC11643723",
+    "doi": "10.3390/ma17235969",
+    "positive": "Open-space measurements offer a more realistic assessment of EH system performance under actual environmental conditions",
+    "negative": "Open-space measurements give a less realistic assessment of EH system performance under actual environmental conditions"
+  },
+  {
+    "field": "solar energy",
+    "pmc": "PMC11656716",
+    "doi": "10.1021/acs.est.4c06363",
+    "positive": "The six similar ponds selected for the experiment lacked fish and were dominated by macrophytes",
+    "negative": "Fish were present in all six experimental ponds"
+  },
+  {
+    "field": "teacher burnout",
+    "pmc": "PMC11505325",
+    "doi": "10.3390/bs14100878",
+    "positive": "Male and female teachers differed significantly in sample size",
+    "negative": "The study enrolled equal numbers of male and female teachers"
+  },
+  {
+    "field": "teacher burnout",
+    "pmc": "PMC11598534",
+    "doi": "10.3389/fpsyg.2024.1495743",
+    "positive": "Higher student behavioral engagement was linked to reduced teacher burnout",
+    "negative": "Higher student behavioral engagement was linked to increased teacher burnout"
+  },
+  {
+    "field": "teacher burnout",
+    "pmc": "PMC10973147",
+    "doi": "10.3389/fpsyg.2024.1351912",
+    "positive": "The hypothesis predicts a direct inverse relationship between psychological capital and teacher burnout",
+    "negative": "The hypothesis predicts a direct positive relationship between psychological capital and teacher burnout"
+  },
+  {
+    "field": "teacher burnout",
+    "pmc": "PMC10215590",
+    "doi": "10.3390/bs13050367",
+    "positive": "Teachers averaged 14.55 years of experience with a standard deviation of 8.509",
+    "negative": "Teachers averaged 8.509 years of experience with a standard deviation of 14.55"
+  },
+  {
+    "field": "teacher burnout",
+    "pmc": "PMC10525575",
+    "doi": "10.3390/bs13090772",
+    "positive": "Internal accountability may relate negatively to teacher burnout and positively to external accountability",
+    "negative": "Internal accountability may relate positively to teacher burnout and negatively to external accountability"
+  },
+  {
+    "field": "oral health",
+    "pmc": "PMC11888712",
+    "doi": "10.4103/jpbs.jpbs_1038_24",
+    "positive": "The researchers used Chrome in incognito mode to reduce bias from Google accounts",
+    "negative": "The researchers searched while signed into personal Google accounts"
+  },
+  {
+    "field": "oral health",
+    "pmc": "PMC11805212",
+    "doi": "10.4103/jpbs.jpbs_1281_24",
+    "positive": "Most studies regarded geriatric assessment as essential for preventing comorbidities",
+    "negative": "Most studies judged geriatric assessment unnecessary for preventing comorbidities"
+  },
+  {
+    "field": "oral health",
+    "pmc": "PMC11711074",
+    "doi": "10.1111/ggi.15035",
+    "positive": "The authors used Mann\u2013Whitney U and chi-square tests to compare group characteristics before and after OHAT introduction",
+    "negative": "The authors relied exclusively on paired t tests to compare the groups before and after OHAT introduction"
+  },
+  {
+    "field": "oral health",
+    "pmc": "PMC11515730",
+    "doi": "10.1186/s12877-024-05469-1",
+    "positive": "Most studies in the review identified associations without establishing causality",
+    "negative": "Most studies in the review established causal effects"
+  },
+  {
+    "field": "oral health",
+    "pmc": "PMC11709038",
+    "doi": "10.4103/jfmpc.jfmpc_1061_24",
+    "positive": "The GOHAI contains 12 questions of which nine are negative and three positive",
+    "negative": "The GOHAI contains 12 questions of which three are negative and nine positive"
+  }
+]
