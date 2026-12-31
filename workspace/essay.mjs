@@ -306,7 +306,7 @@ function draw(claims) {
   const unmapped = claims.filter((c) => c.level === "uncited").length;
   $("citationHelp").hidden = !unmapped;
   $("citationHelp").textContent =
-    "Missing citations in " + unmapped + " of " + claims.length + " sentences." +
+    "No citation linked for " + unmapped + " of " + claims.length + " sentences. These were skipped." +
     " Add [1] or (Author, year) next to each sourced claim. Copied footnote links may lose their numbers.";
   $("stats").replaceChildren();
   for (const [level, label] of Object.entries(labels)) {
@@ -516,10 +516,10 @@ function analyze(essay, mode) {
           engine +
             " · " +
             results.length +
-            " sentences reviewed · " +
+            " sentences scanned · " +
             results.filter((c) => !["uncited", "unavailable"].includes(c.level))
               .length +
-            " with a readable source",
+            " checked against readable sources",
         );
         if (!$("status").closest("[hidden]"))
           $("status").scrollIntoView({ block: "start" });

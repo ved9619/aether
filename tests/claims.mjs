@@ -308,3 +308,15 @@ const eligibility = {
 assert.equal(verdict(eligibility).level, "review");
 eligibility.hits[0].text = "Applicants need both a degree and work experience.";
 assert.equal(verdict(eligibility).level, "match");
+
+for (const [sentence, passage, reason] of [
+  ["Welch's test handles unequal variances and loses very little power when variances are equal",
+   "Welch's test controls errors when the assumption of equal variances is not met and loses little robustness when assumptions are met.", /statistical power/],
+  ["Estimation with effect sizes and confidence intervals, rather than a binary significant/not significant verdict, is recommended",
+   "Recommended practices include estimation based on effect sizes and confidence intervals.", /both sides/],
+]) {
+  const source = [{ pages: [passage] }];
+  const result = verdict(findClaim(sentence + " [1].", indexSources(source), source));
+  assert.equal(result.level, "review");
+  assert.match(result.reason, reason);
+}
