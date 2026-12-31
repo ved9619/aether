@@ -45,6 +45,7 @@ main.checker {
   --tone: #d8f4df;
   --fg: #145730;
 }
+.partial,
 .review {
   --tone: #ffedc4;
   --fg: #764901;
@@ -223,3 +224,5 @@ main.checker {
   font-size: 14px;
   color: var(--muted);
 }
+
+#results .context input { width: 100%; min-width: 0; margin-bottom: .75rem; }
