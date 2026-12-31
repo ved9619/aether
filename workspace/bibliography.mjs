@@ -21,7 +21,9 @@ export function parseEssay(text) {
       /^[ \t]*(?:#+\s*)?(?:references(?: cited)?|bibliography|works cited|reference list|footnotes|sources and notes)[ \t]*:?[ \t]*$/im,
     );
   const entries = [];
-  const bibliography = parts[1] || "";
+  const bibliography = (parts[1] || "").split(
+    /(?:^|\n|↩[︎️]?)\s*(?:#+\s*)?(?:\[\d+\]\s*)?graduate attributes(?:\s+directly developed|\s*(?=\n|$))/i,
+  )[0];
   const notes = bibliography.includes("↩");
   const lines = bibliography
     .split(notes ? /↩[︎️]?/ : /\n/)
@@ -78,7 +80,18 @@ export function parseEssay(text) {
       ...entries.map((e) => e.number),
       ...Array.from(parts[0].matchAll(/\[(\d+)\]/g), (m) => Number(m[1])),
     ) + 1;
+  // Plain-text clipboard copies can turn superscripts into word1.
+  // Require an ordered series tied to existing entries, never a lone digit.
+  const suffix = /\b([a-z]{4,})([1-9]\d{0,2})(?=[.!?](?:\s|$))/g;
+  const mapped = [...parts[0].matchAll(suffix)].filter(m =>
+    entries.some(e => e.number === Number(m[2]) && !e.error));
+  const distinct = [...new Set(mapped.map(m => Number(m[2])))];
+  const recover = distinct.length >= 2 && distinct.every((n, i) => n === i + 1) &&
+    mapped.every((m, i) => !i || Number(m[2]) >= Number(mapped[i-1][2]));
+  const recovered = recover ? mapped.length : 0;
   const normalized = parts[0]
+    .replace(suffix, (token, word, n) =>
+      recover && distinct.includes(Number(n)) ? word + " [" + n + "]" : token)
     .replace(/\[\^(\d+)\]/g, "[$1]")
     .replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]+/g, (m, i, t) => {
       const n = Number([...m].map((x) => "⁰¹²³⁴⁵⁶⁷⁸⁹".indexOf(x)).join(""));
@@ -102,7 +115,7 @@ export function parseEssay(text) {
       (token.endsWith(".") ? "." : "")
     );
   });
-  return { entries, body };
+  return { entries, body, recovered };
 }
 async function request(url, signal) {
   const r = await fetch(url, {
@@ -307,12 +320,36 @@ export async function resolveEntry(entry, signal, full = false) {
       if (p) base.note = "Index unavailable. Check the citation details against the PDF.";
     }
     if (!p) return fail(offline ? "Index unavailable" : "Record unavailable");
+    p = { ...p, title: clean(p.title) };
     if (entry.doi) {
       const extra = entry.text
         .replace(identifier, "")
         .replace(/[^\p{L}]/gu, "");
       if (extra.length > 12) {
-        const { warnings } = assess(entry.text.replace(identifier, "") + " " + doi, { ...p, doi });
+        const citation = entry.text.replace(identifier, "");
+        const check = t => assess(t + " " + doi, { ...p, doi }).warnings;
+        let warnings = check(citation);
+        // A possessive on an organization acronym can vary by citation style.
+        if (warnings.length && /\b[A-Z]{2,}['’]s\b/.test(citation)) {
+          const alternative = check(citation.replace(/\b([A-Z]{2,})['’]s\b/g, "$1"));
+          if (!alternative.length) {
+            warnings = [];
+            base.note = "Minor title variation. Check the wording against the linked record.";
+          }
+        }
+        if (!arxiv && warnings.length === 1 && warnings[0] === "Year differs") {
+          const year = citation.match(/\b(?:19|20)\d{2}\b/)?.[0];
+          try {
+            const record = (await request("https://api.crossref.org/works/" +
+              encodeURI(doi), signal))?.message;
+            const print = record?.["published-print"]?.["date-parts"]?.[0]?.[0];
+            if (record?.DOI?.toLowerCase() === doi && print && String(print) === year) {
+              warnings = [];
+              base.note = "Crossref confirms the print year " + year +
+                ". The indexed publication year is " + p.year + ".";
+            }
+          } catch { /* Keep unconfirmed mismatches blocked. */ }
+        }
         if (warnings.length) {
           if (!arxiv || warnings.some((w) => w !== "Year differs"))
             return fail("Citation details differ from DOI record");

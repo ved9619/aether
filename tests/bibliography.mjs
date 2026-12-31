@@ -144,3 +144,10 @@ const recovered = await lookup("Research on River Systems");
 assert.ok(recovered.links);
 assert.match(recovered.note, /2020/);
 assert.equal((await lookup("Unrelated Work on Trees")).links, undefined);
+
+const pasted = parseEssay("We observed differences1. Another result followed2.\nReferences\nFirst work ↩ Second work ↩ Graduate Attributes Directly developed Critical Thinker");
+assert.equal(pasted.recovered, 2);
+assert.equal(pasted.entries.length, 2);
+assert.equal(pasted.body.trim(), "We observed differences [1]. Another result followed [2].");
+assert.equal(parseEssay("A model1.\nReferences\nFirst work ↩").recovered, 0);
+assert.equal(parseEssay("Example2. Earlier1.\nReferences\nFirst ↩ Second ↩").recovered, 0);
