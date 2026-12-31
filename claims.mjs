@@ -99,6 +99,38 @@ export function indexSources(sources) {
   statistics.set(rows, stats);
   return rows;
 }
+// Context windows are additional candidates only. Preserve exact offsets so
+// a combined quote cannot silently cross a section, page or paragraph.
+export function abstractWindows(claim, sources) {
+  if (claim.multiple || claim.uncited || !claim.candidates?.length) return [];
+  const first = claim.candidates[0];
+  const source = sources[first.source];
+  if (!source?.auto || source.kind || source.pages.length !== 1) return [];
+  const page = source.pages[0];
+  const query = words(claim.clean);
+  const result = [];
+  for (const paragraph of page.split(/\n+/)) {
+    let prev, start, offset = 0;
+    for (const line of sentences(paragraph)) {
+      const at = paragraph.indexOf(line, offset);
+      if (at < 0) break;
+      offset = at + line.length;
+      const terms = words(line);
+      const overlap = [...query].filter(k => terms.has(k)).length;
+      if (prev && offset - start <= 650) {
+        const text = paragraph.slice(start, offset);
+        const keys = words(text);
+        const common = [...query].filter(k => keys.has(k)).length;
+        if (common >= 2 && common > prev && common > overlap)
+          result.push({text, common, coverage:common / query.size, page:1,
+            source:first.source, window:true, fragment:false, exact:false});
+      }
+      prev = overlap;
+      start = at;
+    }
+  }
+  return result.sort((a,b) => b.common - a.common).slice(0, 3);
+}
 export function splitEssay(text) {
   // Ignore a standalone title-case heading, never a cited or punctuated claim.
   const first = text.trim().match(/^([^\n]+)\n\s*\n(?=\S)/);
@@ -338,6 +370,33 @@ function strongEvidence(hit) {
     hit.coverage >= 0.55 ||
     (hit.common >= 5 && hit.coverage >= 0.45 && hit.support >= 0.95)
   );
+}
+// A named system and a comparison group may have different sizes.
+// Require a directly bound quantity and corroboration from a second passage.
+function namedQuantity(claim, best) {
+  const frame = normalize(claim.clean).match(/^([a-z][\w-]{1,30}) (?:has|had|contains|contained) (\d+(?:\.\d+)? (?:million|billion|thousand|trillion)) ([a-z]{3,})s$/);
+  if (!frame || !best.deep || best.fragment || best.window ||
+      !(best.support >= 0.9 && best.contradiction < 0.03)) return;
+  const [,name,value,unit] = frame;
+  if (!/\d/.test(name)) return;
+  const direct = normalize(best.text).replace(/\b([a-z]+) \1\b/g,"$1");
+  if (!direct.includes("the " + value + " " + unit + " " + name + " ") ||
+      /\b(no|not|never|without|unlike|hypothetical|would|could|might|incorrect\w*)\b/.test(direct)) return;
+  const confirm = claim.hits.find(h => h.source === best.source && h.page !== best.page &&
+    !h.fragment && !h.window && h.text !== best.text && h.support >= 0.9 && h.contradiction < 0.03 &&
+    normalize(h.text).split(/[^a-z0-9_-]/).includes(name) &&
+    new RegExp("\\b" + value.replace(".", "\\.") + " " + unit + "s?\\b").test(normalize(h.text)));
+  if (!confirm) return;
+  const conflicts = claim.hits.filter(h => h.contradiction >= 0.7);
+  if (conflicts.some(h => {
+    const text = normalize(h.text);
+    const parts = text.split(/\b(?:compare(?:d|s)? (?:their (?:performance|results|accuracy) )?(?:with|to)|in comparison (?:with|to))\s+/);
+    return parts.length !== 2 || parts[1]?.split(/ in | on | under | during /)[0] !== name || parts[0].includes(name) ||
+      !/\b(?:smaller|larger|other|alternative|different)\s+\w+/.test(parts[0]) ||
+      /\b(?:not|no|never|without)\b/.test(text);
+  })) return;
+  return {level:"match",reason:"Passage 1 gives the count for the named system. Passage " +
+    (claim.hits.indexOf(confirm)+1) + " also reports this quantity. Check the comparison groups separately."};
 }
 function competingEvidence(claim, best) {
   return claim.hits.some(
@@ -662,6 +721,8 @@ function wholeVerdict(claim) {
       (best.support >= 0.75 && best.secondSupport >= 0.5 &&
         best.similarity >= 0.8 && best.common >= 5)
     );
+  const countMatch = namedQuantity(claim, best);
+  if (countMatch) return countMatch;
   if (best.paired && !competingEvidence(claim, best))
     return { level: "match", reason: "The model found likely support when reading passages 1 and " +
       best.paired + " together. Check that both discuss the same result." };
