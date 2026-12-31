@@ -296,6 +296,8 @@ function strongEvidence(hit) {
     // Similarity alone cannot establish entailment. In deep mode require
     // agreement on meaning, and stronger inference for weaker retrieval.
     return (
+      (hit.similarity >= 0.7 && hit.support >= 0.88 && hit.common >= 6 &&
+        hit.contradiction < 0.02 && /\d/.test(hit.text)) ||
       (hit.similarity >= 0.82 && hit.support >= 0.85 && hit.common >= 5) ||
       (hit.similarity >= 0.57 && hit.support >= 0.975 && hit.common >= 4) ||
       (hit.similarity >= 0.72 && hit.support >= 0.9) ||
@@ -399,7 +401,7 @@ export function verdict(claim) {
   const numbers = (t) =>
     t.replace(/(\d)\s+%/g, "$1%").match(/[-+]?\d+(?:[.,]\d+)*%?/g) || [];
   const neg = (t) =>
-    /\b(no|never|not(?! only\b)|lack(?:s|ed|ing)?|omit(?:s|ted|ting)?|non[- ]?(?:significant|randomi[sz]ed|randomi[sz]ation)|without|neither|none|cannot|failed to)\b|n['’]t\b/i.test(
+    /\b(no|never|not(?! only\b)|lack(?:s|ed|ing)?|omit(?:s|ted|ting)?|non[- ]?(?:significant|randomi[sz]ed|randomi[sz]ation)|without|neither|none|cannot|failed to|rather than|(?:fish|pain|odor|speech|sugar|home|job|child|caregiver)less)\b|n['’]t\b/i.test(
       t,
     );
   // The same sentence often reports a mean and its dispersion.
@@ -411,7 +413,12 @@ export function verdict(claim) {
       ? /\b(?:standard deviation|SD)\b\s*(?:of|was|is|=|:)?\s*([-+]?\d+(?:[.,]\d+)*%?)/gi
       : /\b(?:standard error|SE)\b\s*(?:of|was|is|=|:)?\s*([-+]?\d+(?:[.,]\d+)*%?)/gi;
     const values = [...best.text.matchAll(pattern)].map((m) => m[1]);
-    if (!numbers(claim.clean).some((n) => values.includes(n)))
+    // Bind values to their labels before comparing. The mean and SD may
+    // both occur in both sentences but have exchanged roles.
+    const stated = [...claim.clean.matchAll(pattern)].map(m => m[1]);
+    if (!stated.length && numbers(claim.clean).length === 1)
+      stated.push(...numbers(claim.clean));
+    if (!stated.length || stated.some(n => !values.includes(n)))
       return unsure("Check which number is the standard deviation or standard error.");
   }
   if (swappedQuantities(claim.clean, best.text))

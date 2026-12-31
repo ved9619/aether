@@ -8,10 +8,10 @@ parser = argparse.ArgumentParser()
 parser.add_argument("--public", action="store_true")
 parser.add_argument("--worker", default="claim-worker.mjs")
 parser.add_argument("--cache", type=Path)
-parser.add_argument("--mode", default="auto")
+parser.add_argument("--mode", help="Override the published homepage default")
 parser.add_argument("--gate", action="store_true", help="Require >90% recall and no false supports")
 selection = parser.add_mutually_exclusive_group()
-groups = ["fields", "fullpapers", "confirmation", "holdout", "validation", "prospective", "replication", "transfer", "combined", "adjudication", "verification", "prospective30"]
+groups = ["fields", "fullpapers", "confirmation", "holdout", "validation", "prospective", "replication", "transfer", "combined", "adjudication", "verification", "prospective30", "independent30"]
 for group in groups[2:]:
     selection.add_argument("--" + group, dest="batch", action="store_const", const=group)
 parser.set_defaults(batch="fullpapers")
@@ -47,7 +47,12 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as pw:
             c["xml"] = file.read_text()
     b = pw.chromium.launch(channel="chrome")
     p = b.new_page()
+    p.on("requestfailed", lambda req: print(req.failure, req.url.split("?")[0][:140]))
+    p.on("response", lambda r: print(r.status,r.url.split("?")[0][:140]) if r.status>=400 else None)
     p.goto(url)
+    if not args.mode:
+        args.mode = p.input_value("#mode")
+    print("Selected mode", args.mode, flush=True)
     p.on(
         "console",
         lambda m: print(m.text[:140]) if m.type in ("warning", "error") else None,

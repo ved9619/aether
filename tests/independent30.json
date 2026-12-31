@@ -1,0 +1,212 @@
+[
+  {
+    "field": "job stress",
+    "pmc": "PMC11591421",
+    "doi": "10.3390/bs14111076",
+    "positive": "Psychological capital significantly boosts engagement at work",
+    "negative": "Psychological capital significantly reduces engagement at work"
+  },
+  {
+    "field": "job stress",
+    "pmc": "PMC10985848",
+    "doi": "10.1186/s12888-024-05670-x",
+    "positive": "During confirmatory factor analysis the team dropped item 7 because its standardized loading fell below 0.50",
+    "negative": "The team retained item 7 despite its standardized loading falling below 0.50"
+  },
+  {
+    "field": "job stress",
+    "pmc": "PMC11877976",
+    "doi": "10.1177/21650799241282787",
+    "positive": "After reverse coding larger values reflected greater stress",
+    "negative": "After reverse coding larger values reflected lower stress"
+  },
+  {
+    "field": "job stress",
+    "pmc": "PMC11593833",
+    "doi": "10.3390/healthcare12222293",
+    "positive": "Greater job stress corresponded to higher ratings on the four-point Likert scale",
+    "negative": "Greater job stress corresponded to lower ratings on the four-point Likert scale"
+  },
+  {
+    "field": "job stress",
+    "pmc": "PMC11129736",
+    "doi": "10.2147/ndt.s453055",
+    "positive": "On each subscale a larger score denotes greater stress",
+    "negative": "On each subscale a larger score denotes less stress"
+  },
+  {
+    "field": "peer support",
+    "pmc": "PMC11805877",
+    "doi": "10.1007/s10995-024-04033-y",
+    "positive": "Despite favorable views of peer support among pediatric subspecialists referrals were far from universal",
+    "negative": "Pediatric subspecialists universally referred families to peer support"
+  },
+  {
+    "field": "peer support",
+    "pmc": "PMC11604121",
+    "doi": "10.1093/occmed/kqae091",
+    "positive": "The university's PGR designation encompasses anyone enrolled in doctoral studies",
+    "negative": "The university's PGR designation excludes students enrolled in doctoral studies"
+  },
+  {
+    "field": "peer support",
+    "pmc": "PMC11451998",
+    "doi": "10.1371/journal.pone.0309148",
+    "positive": "Some aspects of virtual stroke peer support left recipients feeling like less of a priority",
+    "negative": "Recipients unanimously felt prioritized by every aspect of virtual stroke peer support"
+  },
+  {
+    "field": "peer support",
+    "pmc": "PMC11657413",
+    "doi": "10.1016/j.hctj.2024.100085",
+    "positive": "Adjusting for covariates such as gender and enrollment age left the general pattern of results unchanged",
+    "negative": "Adding gender and enrollment age as covariates reversed the general pattern of results"
+  },
+  {
+    "field": "peer support",
+    "pmc": "PMC11680672",
+    "doi": "10.1007/s00520-024-09119-5",
+    "positive": "Scores between 15 and 46 were interpreted as possible growth",
+    "negative": "Scores between 15 and 46 indicated no growth"
+  },
+  {
+    "field": "academic achievement",
+    "pmc": "PMC11613931",
+    "doi": "10.1186/s12909-024-06402-1",
+    "positive": "The authors called for more research on VR's impact on clinical performance given inconsistencies at higher evaluation levels",
+    "negative": "The authors considered further research on VR and clinical performance unnecessary"
+  },
+  {
+    "field": "academic achievement",
+    "pmc": "PMC11636715",
+    "doi": "10.5964/ejop.12755",
+    "positive": "Commitment showed the strongest positive correlation with academic achievement in the study discussed",
+    "negative": "Commitment showed the strongest negative correlation with academic achievement in the study discussed"
+  },
+  {
+    "field": "academic achievement",
+    "pmc": "PMC11376577",
+    "doi": "10.1371/journal.pone.0309838",
+    "positive": "Dataset choice depends heavily on researchers' aims because no guidelines are universally accepted",
+    "negative": "Universally accepted guidelines dictate the best dataset regardless of research aims"
+  },
+  {
+    "field": "academic achievement",
+    "pmc": "PMC11727768",
+    "doi": "10.3390/jintelligence12120123",
+    "positive": "The authors suggested that the PISA 2015 findings might extend to other samples",
+    "negative": "The authors ruled out the possibility of reproducing the PISA 2015 results in other samples"
+  },
+  {
+    "field": "academic achievement",
+    "pmc": "PMC11391039",
+    "doi": "10.1038/s41598-024-72178-5",
+    "positive": "The study found no association between bereavement and poorer school performance or academic underachievement",
+    "negative": "The study found a significant association between bereavement and poorer school performance"
+  },
+  {
+    "field": "air quality",
+    "pmc": "PMC11598109",
+    "doi": "10.3390/toxics12110815",
+    "positive": "The authors summarized continuous variables using medians and ranges because the data were not normally distributed",
+    "negative": "The authors summarized continuous variables using means and standard deviations because the data were normally distributed"
+  },
+  {
+    "field": "air quality",
+    "pmc": "PMC11297238",
+    "doi": "10.1038/s41598-024-68972-w",
+    "positive": "The two VMD models with nine components showed closer agreement between actual and predicted values than other models",
+    "negative": "The two VMD models with nine components showed worse agreement between actual and predicted values than other models"
+  },
+  {
+    "field": "air quality",
+    "pmc": "PMC12009735",
+    "doi": "10.1038/s41370-024-00711-9",
+    "positive": "The three replicate weight measurements differed by at most 1 \u00b5g",
+    "negative": "The three replicate weight measurements differed by more than 1 \u00b5g"
+  },
+  {
+    "field": "air quality",
+    "pmc": "PMC11392267",
+    "doi": "10.1371/journal.pone.0306303",
+    "positive": "The researchers applied multiple linear regression to reproduce annual average AQI values in Catalonia",
+    "negative": "The researchers used multiple linear regression exclusively to reproduce hourly AQI values in Catalonia"
+  },
+  {
+    "field": "air quality",
+    "pmc": "PMC11618472",
+    "doi": "10.1001/jamanetworkopen.2024.49005",
+    "positive": "The model assumed a normally distributed random error with a mean of zero",
+    "negative": "The model assumed a uniformly distributed random error"
+  },
+  {
+    "field": "childhood obesity",
+    "pmc": "PMC11313718",
+    "doi": "10.3390/nu16152538",
+    "positive": "Participation offered respondents no direct benefits",
+    "negative": "Respondents received direct benefits from participating in the study"
+  },
+  {
+    "field": "childhood obesity",
+    "pmc": "PMC11681364",
+    "doi": "10.1016/j.obpill.2024.100148",
+    "positive": "Women with obesity face greater discrimination in the context of public stigma and body shaming",
+    "negative": "Men with obesity face greater discrimination than women in the context of public stigma and body shaming"
+  },
+  {
+    "field": "childhood obesity",
+    "pmc": "PMC11584255",
+    "doi": "10.1155/2024/9224425",
+    "positive": "The paper identified depression and smoking among the factors associated with overweight or obesity",
+    "negative": "The paper found neither smoking nor depression to be associated with overweight or obesity"
+  },
+  {
+    "field": "childhood obesity",
+    "pmc": "PMC11319039",
+    "doi": "10.11606/s1518-8787.2024058005632",
+    "positive": "Comprehensive care was linked to building a more just and supportive society",
+    "negative": "The authors ruled out any connection between comprehensive care and a more just and supportive society"
+  },
+  {
+    "field": "childhood obesity",
+    "pmc": "PMC11428901",
+    "doi": "10.1186/s12913-024-11532-9",
+    "positive": "Healthcare professionals perceived physical as well as social and mental burdens of obesity in many families",
+    "negative": "Healthcare professionals perceived only physical burdens of obesity in families"
+  },
+  {
+    "field": "road safety",
+    "pmc": "PMC11684278",
+    "doi": "10.1186/s40359-024-02315-2",
+    "positive": "Interviews continued until no new themes emerged",
+    "negative": "The team ended interviews while new themes were still emerging"
+  },
+  {
+    "field": "road safety",
+    "pmc": "PMC11452539",
+    "doi": "10.1038/s41598-024-73069-5",
+    "positive": "A larger removal effect indicates a more influential decision criterion",
+    "negative": "A larger removal effect indicates a less influential decision criterion"
+  },
+  {
+    "field": "road safety",
+    "pmc": "PMC11374619",
+    "doi": "10.3389/fpubh.2024.1413031",
+    "positive": "The MCDM method is described as yielding consistent results under comparable conditions",
+    "negative": "The MCDM method is described as yielding inconsistent results under comparable conditions"
+  },
+  {
+    "field": "road safety",
+    "pmc": "PMC11507166",
+    "doi": "10.3390/geriatrics9050136",
+    "positive": "Research cited in the paper suggests that males tend to show higher sensation seeking",
+    "negative": "Research cited in the paper suggests that males tend to show lower sensation seeking"
+  },
+  {
+    "field": "road safety",
+    "pmc": "PMC10765170",
+    "doi": "10.1002/cl2.1367",
+    "positive": "The space categories cover interventions involving people and vehicles as well as the wider environment",
+    "negative": "The space categories exclude interventions involving vehicles"
+  }
+]

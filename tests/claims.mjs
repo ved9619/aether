@@ -279,3 +279,7 @@ assert.equal(attributed.clean, "The design improves stability.");
 const wrongAuthor = findClaim("The design introduced by Doe et al. (2020) improves stability [1].",
   indexSources(citedWork), citedWork);
 assert.equal(verdict(wrongAuthor).level, "unavailable");
+stats.clean = "The average score was 1.18 with a standard deviation of 2.49.";
+assert.equal(verdict(stats).level, "review");
+stats.clean = "The average score was 2.49 with a standard deviation of 1.18.";
+assert.equal(verdict(stats).level, "match");
