@@ -131,7 +131,7 @@ async function openAlex(doi, signal) {
   const x = await request(
     "https://api.openalex.org/works/https://doi.org/" +
       encodeURI(doi) +
-      "?select=id,title,publication_year,doi,is_retracted,authorships,abstract_inverted_index,ids,locations",
+      "?select=id,title,publication_year,doi,is_retracted,authorships,abstract_inverted_index,ids,locations,best_oa_location",
     signal,
   );
   if (!x || doiOf(x.doi || "") !== doi) return null;
@@ -269,7 +269,7 @@ export async function resolveEntry(entry, signal, full = false) {
       }
     }
     let p = indexed?.abstract ? indexed : paper || indexed;
-    if (!p?.abstract && !doi.startsWith("10.48550/")) {
+    if ((!p?.abstract || (full && !indexed?.links?.pmcid && !indexed?.links?.pdfs?.length)) && !doi.startsWith("10.48550/")) {
       try {
         const u = new URL(
           "https://www.ebi.ac.uk/europepmc/webservices/rest/search",
@@ -277,9 +277,9 @@ export async function resolveEntry(entry, signal, full = false) {
         u.searchParams.set("query", 'DOI:"' + doi + '"');
         u.searchParams.set("format", "json");
         u.searchParams.set("resultType", "core");
-        const d = await request(u, signal);
+        const d = await request(u, AbortSignal.any([signal, AbortSignal.timeout(4500)]));
         const record = d?.resultList?.result?.find(
-          (r) => doiOf(r.doi || "") === doi && r.abstractText,
+          (r) => doiOf(r.doi || "") === doi && (r.abstractText || (full && r.pmcid)),
         );
         if (record) {
           if (
@@ -296,8 +296,8 @@ export async function resolveEntry(entry, signal, full = false) {
               p?.authors ||
               record.authorList?.author?.map((a) => a.fullName) ||
               [],
-            abstract: record.abstractText,
-            provider: "Europe PMC",
+            abstract: p?.abstract || record.abstractText,
+            provider: p?.abstract ? p.provider : "Europe PMC",
             pmcid: record.pmcid,
           };
         }
