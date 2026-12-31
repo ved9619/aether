@@ -401,7 +401,7 @@ export function verdict(claim) {
   const numbers = (t) =>
     t.replace(/(\d)\s+%/g, "$1%").match(/[-+]?\d+(?:[.,]\d+)*%?/g) || [];
   const neg = (t) =>
-    /\b(no|never|not(?! only\b)|lack(?:s|ed|ing)?|omit(?:s|ted|ting)?|non[- ]?(?:significant|randomi[sz]ed|randomi[sz]ation)|without|neither|none|cannot|failed to|rather than|(?:fish|pain|odor|speech|sugar|home|job|child|caregiver)less)\b|n['’]t\b/i.test(
+    /\b(no|never|not(?! only\b)|lack(?:s|ed|ing)?|omit(?:s|ted|ting)?|non[- ]?(?:significant|randomi[sz]ed|randomi[sz]ation)|without|neither|none|cannot|failed to|(?<!^)rather than|(?:fish|pain|odor|speech|sugar|home|job|child|caregiver)less)\b|n['’]t\b/i.test(
       t,
     );
   // The same sentence often reports a mean and its dispersion.
